@@ -65,9 +65,9 @@ internal class InjectionState(
 
     val summary: String
         get() = when (health) {
-            Health.OK -> "注入正常"
+            Health.OK -> "Wstrzykiwanie działa prawidłowo"
             Health.PENDING -> checks.first { !it.ok }.detail
-            Health.FAILED -> checks.first { !it.ok }.title + "异常"
+            Health.FAILED -> "Problem: " + checks.first { !it.ok }.title
         }
 
     companion object {
@@ -77,36 +77,36 @@ internal class InjectionState(
         fun read(context: Context): InjectionState {
             val checks = ArrayList<Check>()
             val lsposed = MasterFilters.visibleToCamera(context)
-            checks += Check("LSPosed", lsposed, if (lsposed) "已激活" else "未激活，请在 LSPosed 勾选相机、相册与系统框架")
+            checks += Check("LSPosed", lsposed, if (lsposed) "Aktywny" else "Nieaktywny — zaznacz Aparat, Galerię i Framework systemu w LSPosed")
             val mounted = moduleMounted()
-            checks += Check("KSU 模块", mounted, if (mounted) "相机库已挂载" else "未挂载，请确认模块已启用并重启手机")
+            checks += Check("Moduł KSU", mounted, if (mounted) "Biblioteki aparatu zamontowane" else "Niezamontowany — upewnij się, że moduł jest włączony i uruchom ponownie telefon")
             val updated = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
             // A process still running hooks from the previous module APK only needs a restart.
             var stale = 0
             var shutters: Long? = null
             var shuttersToday: Long? = null
-            for ((label, report) in listOf("相机" to CameraReport.fetch(context), "相册" to GalleryReport.fetch(context))) {
-                if (label == "相机" && report != null) {
+            for ((label, report) in listOf("Aparat" to CameraReport.fetch(context), "Galeria" to GalleryReport.fetch(context))) {
+                if (label == "Aparat" && report != null) {
                     shutters = report.getLong(DiagnosticsContract.KEY_SHUTTER_COUNT, -1L).takeIf { it >= 0 }
                     shuttersToday = report.getLong(DiagnosticsContract.KEY_SHUTTER_TODAY, -1L).takeIf { it >= 0 }
                 }
                 when {
                     report == null ->
-                        checks += Check("${label}注入", false, if (lsposed) "未注入，勾选作用域后重启$label" else "未注入")
+                        checks += Check("$label (wstrzykiwanie)", false, if (lsposed) "Niewstrzyknięty — zaznacz zakres i uruchom ponownie: $label" else "Niewstrzyknięty")
                     report.getString(DiagnosticsContract.KEY_MODULE_APK) != context.applicationInfo.sourceDir ||
                         report.getLong(DiagnosticsContract.KEY_START) < updated -> {
                         stale++
-                        checks += Check("${label}注入", false, "旧版运行中，请重启$label")
+                        checks += Check("$label (wstrzykiwanie)", false, "Działa starsza wersja — uruchom ponownie: $label")
                     }
                     !report.getBoolean(DiagnosticsContract.KEY_FILES_MOUNTED, true) ->
-                        checks += Check("${label}注入", false, "模块文件被卸载。请在 KernelSU 关闭对${label}的“卸载模块”后重启$label")
+                        checks += Check("$label (wstrzykiwanie)", false, "Pliki modułu zostały odmontowane. Wyłącz opcję odmontowania modułów dla aplikacji $label w KernelSU i uruchom ją ponownie")
                     else -> {
                         val missing = report.getInt(DiagnosticsContract.KEY_SYMBOLS_MISSING)
                         val errors = report.getInt(DiagnosticsContract.KEY_ERRORS)
                         checks += when {
-                            missing > 0 -> Check("${label}注入", false, "$missing 个符号未匹配，当前${label}版本不兼容")
-                            errors > 0 -> Check("${label}注入", false, "$errors 处异常，请导出日志反馈")
-                            else -> Check("${label}注入", true, "已注入，" + report.getInt(DiagnosticsContract.KEY_SYMBOLS_RESOLVED) + " 个符号")
+                            missing > 0 -> Check("$label (wstrzykiwanie)", false, "Brak dopasowania dla $missing symboli — obecna wersja aplikacji $label jest niekompatybilna")
+                            errors > 0 -> Check("$label (wstrzykiwanie)", false, "Wystąpiło błędów: $errors — wyeksportuj logi, aby zgłosić problem")
+                            else -> Check("$label (wstrzykiwanie)", true, "Wstrzyknięty, symbole: " + report.getInt(DiagnosticsContract.KEY_SYMBOLS_RESOLVED))
                         }
                     }
                 }
@@ -154,7 +154,7 @@ internal object AppRestart {
     fun stop(apps: List<Pair<String, String>>): String? {
         for ((packageName, _) in apps) {
             if (rootCommand("am force-stop $packageName") == null) {
-                return "无 Root 授权，请在应用信息页强行停止" + apps.joinToString("与") { it.second }
+                return "Brak uprawnień root — wymuś zatrzymanie w informacjach o aplikacji: " + apps.joinToString(" oraz ") { it.second }
             }
         }
         return null
@@ -169,9 +169,9 @@ internal object AppRestart {
         if (rootCommand("am force-stop $packageName") == null) {
             context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            return "无 Root 授权，请在应用信息页强行停止后重开$label"
+            return "Brak uprawnień root — wymuś zatrzymanie w informacjach o aplikacji i otwórz ponownie: $label"
         }
-        val launch = context.packageManager.getLaunchIntentForPackage(packageName) ?: return "${label}已结束，找不到${label}入口"
+        val launch = context.packageManager.getLaunchIntentForPackage(packageName) ?: return "Zatrzymano $label, ale nie znaleziono ikony uruchomienia"
         Thread.sleep(300)
         context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         return null
@@ -226,7 +226,7 @@ internal fun rootCommand(command: String, timeoutSeconds: Long = 8): String? = t
 
 /** The exported log: a zip with the state, the camera state and log lines, settings and, with root, system logs. */
 internal object LogExport {
-    fun fileName(): String = "OmniCam-Opus-日志-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date()) + ".zip"
+    fun fileName(): String = "OmniCam-Opus-logi-" + SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date()) + ".zip"
 
     /** Writes the zip; blocks for up to ~20 s when root logs are collected. */
     fun write(context: Context, output: OutputStream) {
@@ -236,43 +236,43 @@ internal object LogExport {
                 zip.write(text.toByteArray())
                 zip.closeEntry()
             }
-            put("概要.txt", summary(context))
+            put("podsumowanie.txt", summary(context))
             val report = CameraReport.fetch(context)
-            put("相机.txt", if (report == null) "相机未被注入或无法连接\n" else
+            put("aparat.txt", if (report == null) "Aparat nie został wstrzyknięty lub brak połączenia\n" else
                 report.keySet().filter { it != DiagnosticsContract.KEY_LOG && it != DiagnosticsContract.KEY_MASTER_STOCK }.sorted().joinToString("\n") { "$it = ${report.get(it)}" } +
                     "\n\n" + report.getString(DiagnosticsContract.KEY_LOG).orEmpty() + "\n")
-            put("设置.txt", settings(context))
-            runCatching { MasterFilters.store(context).configText() }.getOrNull()?.let { put("大师滤镜配置.txt", it) }
-            put("应用日志.txt", ownLogcat())
+            put("ustawienia.txt", settings(context))
+            runCatching { MasterFilters.store(context).configText() }.getOrNull()?.let { put("filtry-master.txt", it) }
+            put("log-aplikacji.txt", ownLogcat())
             val lspd = rootCommand("for f in \$(ls -t /data/adb/lspd/log/*.log 2>/dev/null | head -4); do echo \"== \$f\"; tail -n 3000 \"\$f\"; done", 15)
             if (lspd != null) put("LSPosed.txt", lspd)
             val logcat = rootCommand("logcat -d -b main,system,crash -t 20000", 15)
             if (logcat != null) put("logcat.txt", logcat)
-            LogCapture.read(context)?.let { put("logcat-记录.txt", it) }
+            LogCapture.read(context)?.let { put("logcat-nagranie.txt", it) }
         }
     }
 
     private fun summary(context: Context): String = buildString {
         val state = InjectionState.read(context)
-        appendLine("导出时间  " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()))
-        appendLine("模块版本  " + version(context, context.packageName))
-        appendLine("相机版本  " + version(context, MasterFilterContract.CAMERA_PACKAGE))
-        appendLine("相册版本  " + version(context, "com.coloros.gallery3d"))
-        appendLine("设备      ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
-        appendLine("系统      Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-        appendLine("构建      ${Build.DISPLAY}")
-        appendLine("指纹      ${Build.FINGERPRINT}")
-        appendLine("Root 日志 " + if (rootCommand("id") != null) "已收集" else "无 Root 授权，未收集")
+        appendLine("Data eksportu   " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date()))
+        appendLine("Wersja modułu   " + version(context, context.packageName))
+        appendLine("Wersja aparatu  " + version(context, MasterFilterContract.CAMERA_PACKAGE))
+        appendLine("Wersja galerii  " + version(context, "com.coloros.gallery3d"))
+        appendLine("Urządzenie      ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+        appendLine("System          Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
+        appendLine("Kompilacja      ${Build.DISPLAY}")
+        appendLine("Odcisk (FP)     ${Build.FINGERPRINT}")
+        appendLine("Logi root       " + if (rootCommand("id") != null) "Zebrano" else "Brak uprawnień root, nie zebrano")
         appendLine()
-        appendLine("注入状态  " + state.summary)
-        for (check in state.checks) appendLine((if (check.ok) "  [正常] " else "  [异常] ") + check.title + "：" + check.detail)
+        appendLine("Stan wstrzyk.   " + state.summary)
+        for (check in state.checks) appendLine((if (check.ok) "  [OK] " else "  [BŁĄD] ") + check.title + ": " + check.detail)
     }
 
     private fun version(context: Context, packageName: String): String = try {
         val info = context.packageManager.getPackageInfo(packageName, 0)
         "${info.versionName} (${info.longVersionCode})"
     } catch (_: Exception) {
-        "未安装"
+        "Niezainstalowana"
     }
 
     /** All module settings; the licence itself stays out. */
