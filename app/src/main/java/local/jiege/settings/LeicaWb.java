@@ -23,7 +23,7 @@ public final class LeicaWb {
 
     static MasterStyle.Param kelvinParam(String key) {
         return new MasterStyle.Param(
-            "wb_kelvin", key, "手动色温", " K", 1, 0, KELVIN_STEPS.length - 1, DEFAULT_KELVIN_INDEX,
+            "wb_kelvin", key, "Ręczna temperatura barwowa", " K", 1, 0, KELVIN_STEPS.length - 1, DEFAULT_KELVIN_INDEX,
             "", 1);
     }
 
