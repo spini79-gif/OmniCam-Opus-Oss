@@ -118,7 +118,7 @@ import local.jiege.settings.DiagnosticsContract
 import local.jiege.settings.ModuleSettings
 
 private const val CAMERA_PACKAGE = "com.oplus.camera"
-private val DIAGNOSTIC_PLACEHOLDERS = listOf("LSPosed", "KSU 模块", "相机注入", "相册注入")
+private val DIAGNOSTIC_PLACEHOLDERS = listOf("LSPosed", "Moduł KSU", "Aparat (wstrzykiwanie)", "Galeria (wstrzykiwanie)")
 private val APERTURE_OPEN_RATIOS = listOf(0.46f, 0.37f, 0.28f, 0.20f, 0.12f, 0.06f)
 
 /** The leaf shutter of the Hasselblad XCD V and P lenses has ten blades. */
@@ -234,13 +234,13 @@ internal fun HomeScreen(
         item(key = "diagnostics") {
             val checks = state.value?.checks
             val red = if (CouiTheme.isDark) CouiColor.Night.RED else CouiColor.Day.RED
-            UiGroup(title = "运行诊断", modifier = cardModifier) {
+            UiGroup(title = "Diagnostyka działania", modifier = cardModifier) {
                 if (checks == null) {
                     DIAGNOSTIC_PLACEHOLDERS.forEachIndexed { idx, title ->
                         UiInfoRow(
                             title = title,
-                            summary = "正在读取运行状态",
-                            value = "检查中",
+                            summary = "Odczytywanie stanu działania",
+                            value = "Sprawdzanie",
                         )
                         if (idx < DIAGNOSTIC_PLACEHOLDERS.lastIndex) UiDivider()
                     }
@@ -250,7 +250,7 @@ internal fun HomeScreen(
                             title = check.title,
                             summary = check.detail,
                             summaryColor = if (check.ok) CouiTheme.colorScheme.onSurfaceVariant else red,
-                            value = if (check.ok) "正常" else "异常",
+                            value = if (check.ok) "OK" else "Błąd",
                             valueColor = if (check.ok) CouiTheme.colorScheme.onSurfaceVariant else red,
                         )
                         if (idx < checks.lastIndex) UiDivider()
@@ -258,8 +258,8 @@ internal fun HomeScreen(
                 }
                 UiDivider()
                 CouiNavRow(
-                    title = "日志与调试",
-                    summary = "系统日志、诊断包导出与帧转储",
+                    title = "Logi i debugowanie",
+                    summary = "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
                     onClick = onOpenLog,
                 )
             }
@@ -268,14 +268,14 @@ internal fun HomeScreen(
             DistributionUi.HomeVerificationSlot(cardModifier)
         }
         item(key = "device_info") {
-            UiGroup(title = "版本与设备", modifier = cardModifier) {
-                UiInfoRow(icon = InfoModuleIcon, title = "模块版本", value = moduleVersion)
+            UiGroup(title = "Wersje i urządzenie", modifier = cardModifier) {
+                UiInfoRow(icon = InfoModuleIcon, title = "Wersja modułu", value = moduleVersion)
                 UiDivider()
-                UiInfoRow(icon = CameraIcon, title = "相机版本", value = cameraVersion)
+                UiInfoRow(icon = CameraIcon, title = "Wersja aparatu", value = cameraVersion)
                 UiDivider()
-                UiInfoRow(icon = GalleryIcon, title = "相册版本", value = galleryVersion)
+                UiInfoRow(icon = GalleryIcon, title = "Wersja galerii", value = galleryVersion)
                 UiDivider()
-                UiInfoRow(icon = PhoneIcon, title = "设备型号", value = "${Build.MANUFACTURER} ${Build.MODEL}")
+                UiInfoRow(icon = PhoneIcon, title = "Model urządzenia", value = "${Build.MANUFACTURER} ${Build.MODEL}")
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -402,7 +402,7 @@ private fun StatusBannerCard(
     Box(
         modifier = modifier
             .clip(UiCardShape)
-            .semantics { contentDescription = "运行状态" }
+            .semantics { contentDescription = "Stan działania" }
             .pointerInput(onOpenEasterEgg) {
                 detectTapGestures { tap ->
                     // The lens as drawn below: centred 34dp in from the right edge and 76dp down, out to its scale.
@@ -553,8 +553,8 @@ private fun StatusBannerCard(
                 // Right where the long ticks end, on the radius of the tick each line belongs to.
                 val radius = tickInner + tickLong + 4.dp.toPx()
                 val lines = listOf(
-                    textMeasurer.measure("有效快门", captionStyle) to SHUTTER_CAPTION_DEG,
-                    textMeasurer.measure("${shutterCount}次", valueStyle) to SHUTTER_VALUE_DEG,
+                    textMeasurer.measure("Migawki", captionStyle) to SHUTTER_CAPTION_DEG,
+                    textMeasurer.measure("$shutterCount szt.", valueStyle) to SHUTTER_VALUE_DEG,
                 )
                 for ((layout, degrees) in lines) {
                     val phi = degrees * (PI / 180.0)
@@ -672,7 +672,7 @@ private fun StatusBannerCard(
                 snapIris()
                 scope.launch {
                     val problem = withContext(Dispatchers.IO) {
-                        AppRestart.stop(listOf(CAMERA_PACKAGE to "相机", DiagnosticsContract.GALLERY_PACKAGE to "相册"))
+                        AppRestart.stop(listOf(CAMERA_PACKAGE to "Aparat", DiagnosticsContract.GALLERY_PACKAGE to "Galeria"))
                     }
                     if (problem != null) {
                         Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
@@ -691,18 +691,18 @@ private fun StatusBannerCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(44.dp),
-                onFirstClick = { if (merging) initialise() else restartApp(CAMERA_PACKAGE, "相机") },
-                onSecondClick = { restartApp(DiagnosticsContract.GALLERY_PACKAGE, "相册") },
+                onFirstClick = { if (merging) initialise() else restartApp(CAMERA_PACKAGE, "Aparat") },
+                onSecondClick = { restartApp(DiagnosticsContract.GALLERY_PACKAGE, "Galeria") },
                 first = {
                     if (!merging) {
                         UiIcon(imageVector = CameraIcon, tint = buttonTextColor, modifier = Modifier.size(16.dp))
                     }
                     UiCaptionText(
                         text = when {
-                            initialising -> "正在初始化…"
-                            merging -> "初始化"
-                            busyTarget == CAMERA_PACKAGE -> "正在重启…"
-                            else -> "重启相机"
+                            initialising -> "Inicjalizacja…"
+                            merging -> "Zainicjuj"
+                            busyTarget == CAMERA_PACKAGE -> "Restartowanie…"
+                            else -> "Restart aparatu"
                         },
                         color = buttonTextColor,
                         fontSizeSp = 13.5f,
@@ -714,7 +714,7 @@ private fun StatusBannerCard(
                 second = {
                     UiIcon(imageVector = GalleryIcon, tint = buttonTextColor, modifier = Modifier.size(16.dp))
                     UiCaptionText(
-                        text = if (busyTarget == DiagnosticsContract.GALLERY_PACKAGE) "正在重启…" else "重启相册",
+                        text = if (busyTarget == DiagnosticsContract.GALLERY_PACKAGE) "Restartowanie…" else "Restart galerii",
                         color = buttonTextColor,
                         fontSizeSp = 13.5f,
                         fontWeight = FontWeight.Medium,
@@ -802,13 +802,13 @@ private fun FilmFortuneEasterEggDialog(
     val primaryColors = CouiDialogDefaults.primaryActionColors(scheme.accent)
 
     val drawStatus = when {
-        shutterToday == null -> "读不到快门计数"
-        available > 0 -> "可抽 $available 次"
-        else -> "再拍 ${draws.shotsToNext(shutterToday)} 张可抽一次"
+        shutterToday == null -> "Nie można odczytać licznika migawki"
+        available > 0 -> "Dostępne losowania: $available"
+        else -> "Zrób jeszcze ${draws.shotsToNext(shutterToday)} zdj., aby wylosować kartę"
     }
     val footer = when {
-        pending != null -> "已收 ${collected.size}/${CAMERA_FORTUNES.size}" + if (pending in collected) " · 这张已经有了" else ""
-        browsed != null -> "第 ${viewPos.coerceIn(0, newestFirst.lastIndex) + 1}/${newestFirst.size} 张 · $drawStatus"
+        pending != null -> "Zebrano ${collected.size}/${CAMERA_FORTUNES.size}" + if (pending in collected) " · Masz już tę kartę" else ""
+        browsed != null -> "Karta ${viewPos.coerceIn(0, newestFirst.lastIndex) + 1}/${newestFirst.size} · $drawStatus"
         else -> ""
     }
 
@@ -822,9 +822,9 @@ private fun FilmFortuneEasterEggDialog(
         if (newestFirst.isNotEmpty()) viewPos = (viewPos + 1) % newestFirst.size
     }
 
-    val close = CouiDialogAction(text = "关闭", onClick = onDismiss)
+    val close = CouiDialogAction(text = "Zamknij", onClick = onDismiss)
     val drawAction = CouiDialogAction(
-        text = "抽一张",
+        text = "Wylosuj kartę",
         enabled = available > 0,
         style = CouiDialogActionStyle.Primary,
         colors = primaryColors,
@@ -837,7 +837,7 @@ private fun FilmFortuneEasterEggDialog(
         // A card on the table: it counts only when it is taken.
         pending != null -> {
             confirm = CouiDialogAction(
-                text = "收下",
+                text = "Zachowaj",
                 style = CouiDialogActionStyle.Primary,
                 colors = primaryColors,
                 onClick = {
@@ -846,7 +846,7 @@ private fun FilmFortuneEasterEggDialog(
                 },
             )
             dismiss = CouiDialogAction(
-                text = "放弃",
+                text = "Odrzuć",
                 onClick = {
                     draws.putBack()
                     revision++
@@ -857,11 +857,11 @@ private fun FilmFortuneEasterEggDialog(
         browsed != null && available > 0 -> {
             confirm = drawAction
             dismiss = close
-            neutral = if (newestFirst.size > 1) CouiDialogAction(text = "下一张", onClick = ::nextCard) else null
+            neutral = if (newestFirst.size > 1) CouiDialogAction(text = "Następna", onClick = ::nextCard) else null
         }
         browsed != null && newestFirst.size > 1 -> {
             confirm = CouiDialogAction(
-                text = "下一张",
+                text = "Następna",
                 style = CouiDialogActionStyle.Primary,
                 colors = primaryColors,
                 onClick = ::nextCard,
@@ -871,7 +871,7 @@ private fun FilmFortuneEasterEggDialog(
         }
         browsed != null -> {
             confirm = CouiDialogAction(
-                text = "关闭",
+                text = "Zamknij",
                 style = CouiDialogActionStyle.Primary,
                 colors = primaryColors,
                 onClick = onDismiss,
@@ -888,7 +888,7 @@ private fun FilmFortuneEasterEggDialog(
 
     Dialog(
         onDismissRequest = onDismiss,
-        title = entry?.title ?: "抽一张卡",
+        title = entry?.title ?: "Wylosuj kartę",
         dark = dark,
         material = material,
         backdrop = backdrop,
@@ -916,7 +916,7 @@ private fun FilmFortuneEasterEggDialog(
             ) {
                 if (shutterToday == null) {
                     UiCaptionText(
-                        text = "读不到快门计数，先打开相机拍几张。",
+                        text = "Nie można odczytać licznika migawki — otwórz aparat i zrób kilka zdjęć.",
                         color = scheme.onSurfaceVariant,
                         fontSizeSp = 14f,
                         fontWeight = FontWeight.Normal,
@@ -925,7 +925,7 @@ private fun FilmFortuneEasterEggDialog(
                     )
                 } else {
                     UiCaptionText(
-                        text = "今天有效快门 $shutterToday 张",
+                        text = "Dzisiejsze zdjęcia: $shutterToday",
                         color = scheme.onSurface.copy(alpha = 0.88f),
                         fontSizeSp = 14.5f,
                         fontWeight = FontWeight.Normal,
@@ -942,7 +942,7 @@ private fun FilmFortuneEasterEggDialog(
                     )
                 }
                 UiCaptionText(
-                    text = "大师、XPAN 与理光模式每 $FORTUNE_DRAW_EVERY 张可抽一次，收下的卡才算数",
+                    text = "Co $FORTUNE_DRAW_EVERY zdjęć w trybach Master, XPAN i Ricoh daje 1 losowanie; liczą się zachowane karty",
                     color = scheme.onSurfaceVariant.copy(alpha = 0.7f),
                     fontSizeSp = 12f,
                     fontWeight = FontWeight.Normal,
@@ -1054,7 +1054,7 @@ internal fun LogScreen(
             exporting = false
             Toast.makeText(
                 context,
-                if (result.isSuccess) "日志已导出" else "导出失败：${result.exceptionOrNull()?.message}",
+                if (result.isSuccess) "Wyeksportowano logi" else "Błąd eksportu: ${result.exceptionOrNull()?.message}",
                 Toast.LENGTH_SHORT,
             ).show()
         }
@@ -1069,10 +1069,10 @@ internal fun LogScreen(
         overscrollEffect = overscrollEffect,
     ) {
         item(key = "system_logs") {
-            UiGroup(title = "系统日志") {
+            UiGroup(title = "Logi systemowe") {
                 CouiSwitchRow(
-                    title = "开启日志",
-                    summary = "后台持续记录，复现问题后导出",
+                    title = "Nagrywaj logi",
+                    summary = "Rejestruje w tle — wyeksportuj po odtworzeniu problemu",
                     checked = recording,
                     enabled = !exporting,
                     loading = busy,
@@ -1088,14 +1088,14 @@ internal fun LogScreen(
                             }
                             recording = withContext(Dispatchers.IO) { LogCapture.running(context.applicationContext) }
                             busy = false
-                            if (!ok) Toast.makeText(context, "没有 Root 授权，无法记录", Toast.LENGTH_SHORT).show()
+                            if (!ok) Toast.makeText(context, "Brak uprawnień root — nie można nagrywać", Toast.LENGTH_SHORT).show()
                         }
                     },
                 )
                 UiDivider()
                 CouiNavRow(
-                    title = "导出日志",
-                    summary = "打包运行状态、相机日志与当前设置",
+                    title = "Eksportuj logi",
+                    summary = "Pakuje stan działania, logi aparatu i bieżące ustawienia",
                     enabled = !busy && !exporting,
                     onClick = { exportLauncher.launch(LogExport.fileName()) },
                 )
@@ -1103,28 +1103,28 @@ internal fun LogScreen(
         }
         item(key = "dumps") {
             UiGroup(
-                title = "底层成片转储",
-                footer = "调试专用，单张帧体积巨大，日常拍摄请保持关闭。",
+                title = "Zrzuty klatek (debugowanie)",
+                footer = "Wyłącznie do debugowania — pojedyncze klatki zajmują bardzo dużo miejsca; na co dzień zostaw wyłączone.",
             ) {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.DUMP_RAW,
-                    title = "RAW 转储",
-                    summary = "HybridRaw 逐帧原始输入",
+                    title = "Zrzut RAW",
+                    summary = "Surowe dane klatki po klatce z HybridRaw",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.DUMP_CCM,
-                    title = "ccmVec 转储",
-                    summary = "白平衡与 CCM 后、Gamma 前的线性 RGB",
+                    title = "Zrzut ccmVec",
+                    summary = "Liniowe RGB po balansie bieli i CCM, przed Gamma",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.DUMP_HDRT,
-                    title = "HDRTransform 转储",
-                    summary = "大师主图与快图的 HDR 输入及 SDR 输出",
+                    title = "Zrzut HDRTransform",
+                    summary = "Wejście HDR oraz wyjście SDR dla zdjęć Master i szybkich",
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -1133,7 +1133,7 @@ internal fun LogScreen(
 
     LoadingDialog(
         visible = exporting,
-        message = "正在打包诊断日志…",
+        message = "Pakowanie logów diagnostycznych…",
         dark = dark,
         material = material,
         backdrop = backdrop,
@@ -1145,9 +1145,9 @@ private fun rememberVersionName(packageName: String): String {
     val context = LocalContext.current
     return remember(packageName) {
         try {
-            context.packageManager.getPackageInfo(packageName, 0).versionName ?: "未知"
+            context.packageManager.getPackageInfo(packageName, 0).versionName ?: "Nieznana"
         } catch (_: Exception) {
-            "未安装"
+            "Niezainstalowana"
         }
     }
 }
