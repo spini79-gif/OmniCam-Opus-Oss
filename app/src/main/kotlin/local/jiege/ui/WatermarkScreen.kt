@@ -59,8 +59,8 @@ internal fun WatermarkModesScreen(
     ) {
         item(key = "modes") {
             UiGroup(
-                title = "按模式保存",
-                footer = "开启的模式独立保存水印开关与样式；理光 GR 默认独立。",
+                title = "Zapis osobny dla trybu",
+                footer = "Włączone tryby osobno zapisują przełącznik i styl znaku wodnego; Ricoh GR jest domyślnie niezależny.",
             ) {
                 LaunchModes.WATERMARK_NAMES.forEachIndexed { idx, name ->
                     CouiSwitchRow(
@@ -135,11 +135,11 @@ internal fun ModelPresetScreen(
         overscrollEffect = overscrollEffect,
     ) {
         item(key = "presets") {
-            UiGroup(title = "机型预设") {
+            UiGroup(title = "Profile urządzeń") {
                 presets.forEachIndexed { idx, preset ->
                     CouiRadioRow(
                         title = preset.name,
-                        summary = if (preset.builtin) "内置" else "自定义",
+                        summary = if (preset.builtin) "Wbudowany" else "Własny",
                         selected = preset.id == effective,
                         onClick = {
                             selected = preset.id
@@ -161,7 +161,7 @@ internal fun ModelPresetScreen(
                                         imageVector = CouiIcons.Filled.Close,
                                         tint = scheme.onSurfaceVariant,
                                         modifier = Modifier.size(16.dp),
-                                        contentDescription = "删除",
+                                        contentDescription = "Usuń",
                                     )
                                 }
                             }
@@ -174,7 +174,7 @@ internal fun ModelPresetScreen(
         item(key = "add_row") {
             UiGroup {
                 CouiNavRow(
-                    title = "新增自定义预设",
+                    title = "Dodaj własny profil",
                     onClick = ::openAdd,
                 )
             }
@@ -192,10 +192,10 @@ internal fun ModelPresetScreen(
                     nameValue = if (updated.text.length <= 60) updated else updated.copy(text = updated.text.take(60))
                 },
                 onDismissRequest = { addVisible = false },
-                title = "新增预设",
-                message = "用于水印显示与 EXIF 机型写入",
-                placeholder = "请输入机型名称",
-                clearContentDescription = "清空",
+                title = "Dodaj profil",
+                message = "Używany na znaku wodnym oraz w danych EXIF zdjęcia",
+                placeholder = "Wpisz nazwę modelu urządzenia",
+                clearContentDescription = "Wyczyść",
                 counter = "${nameValue.text.length}/60",
                 counterIsError = tooLong,
                 dark = dark,
@@ -204,7 +204,7 @@ internal fun ModelPresetScreen(
                 backdrop = backdrop,
                 visible = addVisible,
                 confirmAction = CouiDialogAction(
-                    text = "保存预设",
+                    text = "Zapisz profil",
                     enabled = trimmed.isNotEmpty(),
                     style = CouiDialogActionStyle.Primary,
                     colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
@@ -217,7 +217,7 @@ internal fun ModelPresetScreen(
                     },
                 ),
                 dismissAction = CouiDialogAction(
-                    text = "取消",
+                    text = "Anuluj",
                     onClick = { addVisible = false },
                 ),
             )
@@ -227,18 +227,18 @@ internal fun ModelPresetScreen(
     pendingDelete?.let { preset ->
         Dialog(
             onDismissRequest = { deleteVisible = false },
-            title = "删除自定义预设",
-            message = "确定删除“${preset.name}”吗？",
+            title = "Usuń własny profil",
+            message = "Czy na pewno usunąć „${preset.name}”?",
             dark = dark,
             material = material,
             backdrop = backdrop,
             visible = deleteVisible,
             dismissAction = CouiDialogAction(
-                text = "取消",
+                text = "Anuluj",
                 onClick = { deleteVisible = false },
             ),
             confirmAction = CouiDialogAction(
-                text = "删除",
+                text = "Usuń",
                 style = CouiDialogActionStyle.Primary,
                 colors = CouiDialogDefaults.primaryActionColors(CouiDialogDefaults.colors(dark).destructive),
                 onClick = {
