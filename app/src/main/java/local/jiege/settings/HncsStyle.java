@@ -6,18 +6,18 @@ public final class HncsStyle extends MasterStyle {
         "standard", "saturated", "extra_contrast", "lighten", "old_standard", "reproduction",
     };
     static final String[] HNCS_LABELS = {
-        "标准", "高饱和", "高反差", "亮调", "经典标准", "翻拍",
+        "Standardowy", "Wysokie nasycenie", "Wysoki kontrast", "Rozjaśniony", "Klasyczny standard", "Reprodukcja",
     };
     static final String[] HNCS_SUMMARIES = {
-        "Phocus 默认标准色彩与 HDR 影调",
-        "整体色彩饱和度柔和提升（Saturated）",
-        "高光与反差层次增强（Extra contrast）",
-        "提亮中间调同时保留高光细节（Lighten）",
-        "初代哈苏胶片响应曲线（Old Standard）",
-        "线性影调与高保真色彩还原（Reproduction）",
+        "Domyślny kolor standardowy Phocus i tonalność HDR",
+        "Łagodne podbicie ogólnego nasycenia barw (Saturated)",
+        "Wzmocnione światła i głębia kontrastu (Extra contrast)",
+        "Rozjaśnia tony średnie przy zachowaniu detali w światłach (Lighten)",
+        "Pierwotna krzywa odpowiedzi filmu Hasselblad (Old Standard)",
+        "Liniowa tonalność i wierne odwzorowanie barw (Reproduction)",
     };
     private static final Choice LOOK = new Choice(
-        "色彩风格", "master_hncs_look", HNCS_IDS, HNCS_LABELS, HNCS_SUMMARIES, ALWAYS);
+        "Styl barw", "master_hncs_look", HNCS_IDS, HNCS_LABELS, HNCS_SUMMARIES, ALWAYS);
 
     public static final String GRAIN_PRESET_KEY = "master_hncs_grain_preset";
     public static final String GRAIN_TYPE_KEY = "master_hncs_grain_type";
@@ -34,28 +34,28 @@ public final class HncsStyle extends MasterStyle {
         "fine_texture", "rough_color", "tabular_grain", "artistic", "custom",
     };
     private static final String[] GRAIN_PRESET_LABELS = {
-        "关闭", "Medium ISO", "High ISO", "Slide Medium ISO", "Slide High ISO",
-        "Fine Texture", "Rough Color", "Tabular Grain", "Artistic", "自定义",
+        "Wyłączone", "Medium ISO", "High ISO", "Slide Medium ISO", "Slide High ISO",
+        "Fine Texture", "Rough Color", "Tabular Grain", "Artistic", "Własne",
     };
     private static final String[] GRAIN_PRESET_SUMMARIES = {
-        "不添加胶片颗粒（默认）",
-        "中等感光度标准颗粒 · 强度 60 · 大小 40 · 粗糙度 15",
-        "高感光度强银盐颗粒 · 强度 100 · 大小 50 · 粗糙度 30",
-        "中速反转片微彩颗粒 · 强度 70 · 大小 60 · 彩噪 15",
-        "高速反转片鲜明彩颗粒 · 强度 100 · 大小 75 · 粗糙度 50 · 彩噪 15",
-        "高光倾向精细平滑纹理 · 强度 40 · 大小 10 · 粗糙度 5",
-        "粗粝强彩色颗粒 · 强度 100 · 大小 75 · 粗糙度 100 · 彩噪 25",
-        "扁平 T 颗粒乳剂质感 · 强度 39 · 大小 77 · 粗糙度 29",
-        "柔和艺术大颗粒 · 强度 80 · 大小 80 · 粗糙度 80 · 彩噪 15",
-        "使用下方自定义颗粒参数",
+        "Bez ziarna filmowego (domyślnie)",
+        "Standardowe ziarno średniej czułości · siła 60 · rozmiar 40 · szorstkość 15",
+        "Mocne ziarno srebrowe wysokiej czułości · siła 100 · rozmiar 50 · szorstkość 30",
+        "Subtelne kolorowe ziarno średnioczułego slajdu · siła 70 · rozmiar 60 · kolor 15",
+        "Wyraźne kolorowe ziarno szybkiego slajdu · siła 100 · rozmiar 75 · szorstkość 50 · kolor 15",
+        "Drobna, gładka tekstura w światłach · siła 40 · rozmiar 10 · szorstkość 5",
+        "Grube, mocne ziarno kolorowe · siła 100 · rozmiar 75 · szorstkość 100 · kolor 25",
+        "Struktura płaskiego ziarna T-Grain · siła 39 · rozmiar 77 · szorstkość 29",
+        "Miękkie, artystyczne duże ziarno · siła 80 · rozmiar 80 · szorstkość 80 · kolor 15",
+        "Użyj własnych parametrów ziarna poniżej",
     };
 
     private static final String[] GRAIN_TYPE_IDS = {"standard", "fine", "soft"};
-    private static final String[] GRAIN_TYPE_LABELS = {"标准 (Type 1)", "高光倾向 (Type 0)", "艺术柔化 (Type 2)"};
+    private static final String[] GRAIN_TYPE_LABELS = {"Standardowy (Type 1)", "Światła (Type 0)", "Artystyczny miękki (Type 2)"};
     private static final String[] GRAIN_TYPE_SUMMARIES = {
-        "四阶谐波与柔和暗部响应（Medium / High ISO / Slide 默认）",
-        "线性振幅与强高光衰减（Fine Texture / Rough Color / Tabular）",
-        "三阶均匀尺度大颗粒（Artistic）",
+        "Cztery harmoniczne i miękka odpowiedź w cieniach (domyślne dla Medium / High ISO / Slide)",
+        "Liniowa amplituda i mocne tłumienie w światłach (Fine Texture / Rough Color / Tabular)",
+        "Trzy harmoniczne o równomiernej skali dużego ziarna (Artistic)",
     };
     // Maps UI choice index (default 0 first) to Phocus CFilmGrainFilter internal FilmGrainType integer.
     private static final int[] GRAIN_TYPE_CPP = {1, 0, 2};
@@ -74,23 +74,23 @@ public final class HncsStyle extends MasterStyle {
     };
 
     public static final Choice GRAIN_PRESET = new Choice(
-        "颗粒预设", GRAIN_PRESET_KEY, GRAIN_PRESET_IDS, GRAIN_PRESET_LABELS, GRAIN_PRESET_SUMMARIES, ALWAYS);
+        "Preset ziarna", GRAIN_PRESET_KEY, GRAIN_PRESET_IDS, GRAIN_PRESET_LABELS, GRAIN_PRESET_SUMMARIES, ALWAYS);
     public static final Choice GRAIN_TYPE = new Choice(
-        "颗粒类型", GRAIN_TYPE_KEY, GRAIN_TYPE_IDS, GRAIN_TYPE_LABELS, GRAIN_TYPE_SUMMARIES, ALWAYS);
+        "Typ ziarna", GRAIN_TYPE_KEY, GRAIN_TYPE_IDS, GRAIN_TYPE_LABELS, GRAIN_TYPE_SUMMARIES, ALWAYS);
 
     public static final Param GRAIN_AMOUNT = new Param(
-        "grain_amount", GRAIN_AMOUNT_KEY, "颗粒强度", "", 1, 0, 100, 40, "Phocus Amount（0–100）");
+        "grain_amount", GRAIN_AMOUNT_KEY, "Siła ziarna", "", 1, 0, 100, 40, "Phocus Amount (0–100)");
     public static final Param GRAIN_SIZE = new Param(
-        "grain_size", GRAIN_SIZE_KEY, "颗粒大小", "", 1, 1, 100, 40, "Phocus Size，控制谐波尺度分布与高光扩展（1–100）");
+        "grain_size", GRAIN_SIZE_KEY, "Rozmiar ziarna", "", 1, 1, 100, 40, "Phocus Size — rozkład skali harmonicznych i zasięg w światłach (1–100)");
     public static final Param GRAIN_ROUGHNESS = new Param(
-        "grain_roughness", GRAIN_ROUGHNESS_KEY, "粗糙度", "", 1, 0, 100, 15, "Phocus Roughness，USM 锐度增强颗粒边缘（0–100）");
+        "grain_roughness", GRAIN_ROUGHNESS_KEY, "Szorstkość", "", 1, 0, 100, 15, "Phocus Roughness — wyostrzenie krawędzi ziarna USM (0–100)");
     public static final Param GRAIN_COLOR = new Param(
-        "grain_color", GRAIN_COLOR_KEY, "彩色颗粒", "", 1, 0, 100, 0, "Phocus Color，0 为纯亮度银盐，大于 0 叠加 YCoCg 色度颗粒");
+        "grain_color", GRAIN_COLOR_KEY, "Ziarno kolorowe", "", 1, 0, 100, 0, "Phocus Color — 0 to czyste ziarno luminancji, powyżej 0 dodaje ziarno barwne YCoCg");
 
     public static final Param[] GRAIN_PARAMS = {GRAIN_AMOUNT, GRAIN_SIZE, GRAIN_ROUGHNESS, GRAIN_COLOR};
 
     HncsStyle() {
-        super(1, "X2D", "哈苏自然色彩解决方案");
+        super(1, "X2D", "Hasselblad Natural Colour Solution");
     }
 
     @Override public Choice[] choices() {
