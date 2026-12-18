@@ -33,19 +33,19 @@ public final class MasterAlign {
     }
 
     public static MasterStyle.Param offsetParam(int styleIndex) {
-        return new MasterStyle.Param("exposure", exposureKey(styleIndex), "偏移量", " EV", 100, -400, 400, 0);
+        return new MasterStyle.Param("exposure", exposureKey(styleIndex), "Przesunięcie EV", " EV", 100, -400, 400, 0);
     }
 
     public static MasterStyle.Param wbTempParam(int styleIndex) {
         return new MasterStyle.Param(
-            "wb_temp", wbTempKey(styleIndex), "色温偏移", " K", 1, -800, 800, 0,
-            "冷调 (蓝) ← 0 → 暖调 (琥珀)，引擎内白点适应，不改变手机 AWB", 0);
+            "wb_temp", wbTempKey(styleIndex), "Przesunięcie temperatury", " K", 1, -800, 800, 0,
+            "Chłodny (niebieski) ← 0 → Ciepły (bursztynowy), adaptacja punktu bieli w silniku bez zmiany AWB telefonu", 0);
     }
 
     public static MasterStyle.Param wbTintParam(int styleIndex) {
         return new MasterStyle.Param(
-            "wb_tint", wbTintKey(styleIndex), "青品偏移", "", 1, -50, 50, 0,
-            "青绿 ← 0 → 品红，引擎内白点适应，不改变手机 AWB", 0);
+            "wb_tint", wbTintKey(styleIndex), "Przesunięcie cyjan–magenta", "", 1, -50, 50, 0,
+            "Cyjan–zieleń ← 0 → Magenta, adaptacja punktu bieli w silniku bez zmiany AWB telefonu", 0);
     }
 
     public static boolean isExposureKey(String key) {
@@ -73,13 +73,13 @@ public final class MasterAlign {
     public static final int HIGH = 3;
     public static final int WHITE = 4;
 
-    public static final String[] LABELS = {"不对齐", "中灰", "中间调", "高光", "白点"};
+    public static final String[] LABELS = {"Bez wyrównania", "Średnia szarość", "Tony średnie", "Światła", "Punkt bieli"};
     public static final String[] SUMMARIES = {
-        "保持风格原始曝光",
-        "对齐 18% 中灰亮度",
-        "对齐中间调平均明度",
-        "对齐高光平均明度",
-        "对齐 90% 漫反射白点",
+        "Zachowuje oryginalną ekspozycję stylu",
+        "Wyrównuje jasność średniej szarości 18%",
+        "Wyrównuje średnią jasność tonów pośrednich",
+        "Wyrównuje średnią jasność świateł",
+        "Wyrównuje rozproszony punkt bieli 90%",
     };
 
     private MasterAlign() {}
