@@ -1,4 +1,4 @@
-name: Build OmniCam Opus PL + ORIG (KernelSU)
+name: Build OmniCam Opus DUAL PL/EN (KernelSU)
 
 on:
   workflow_dispatch:
@@ -47,43 +47,30 @@ jobs:
           FILE="OmniCam-Opus-3.4.0-EEA-Plus-KSU.zip"
           curl -fL -o work/base.zip "https://${HOST}/download/${FILE}"
 
-      - name: Build and pack PL module
-        env:
-          OMNICAM_KEYSTORE: ${{ github.workspace }}/port.keystore
-          OMNICAM_KEYSTORE_PASSWORD: omnicampl
-        run: |
-          sed -i 's/\r$//' ./gradlew
-          chmod +x ./gradlew
-          find . -name "*.sh" -exec sed -i 's/\r$//' {} + -exec chmod +x {} +
-          sh ./gradlew :app:assembleRelease --no-daemon
-          rm -rf work/mod_pl && mkdir -p work/mod_pl
-          unzip -q work/base.zip -d work/mod_pl
-          BUILT_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          TARGET_APK=$(find work/mod_pl -name "*.apk" | head -n 1)
-          cp -f "$BUILT_APK" "$TARGET_APK"
-          (cd work/mod_pl && zip -qr "$GITHUB_WORKSPACE/out/OmniCam-Opus-3.4.0-EEA-Plus-PL-KSU.zip" .)
-
-      - name: Build and pack original module
-        env:
-          OMNICAM_KEYSTORE: ${{ github.workspace }}/port.keystore
-          OMNICAM_KEYSTORE_PASSWORD: omnicampl
+      - name: Merge ORIG (EN) + PL and inject switch
         run: |
           BASE_COMMIT=$(git rev-list --max-parents=0 HEAD | tail -n 1)
           git worktree add "$GITHUB_WORKSPACE/work/orig_src" "$BASE_COMMIT"
-          cd "$GITHUB_WORKSPACE/work/orig_src"
+          python3 tools/merge_dual_lang.py
+
+      - name: Build and pack DUAL PL/EN module
+        env:
+          OMNICAM_KEYSTORE: ${{ github.workspace }}/port.keystore
+          OMNICAM_KEYSTORE_PASSWORD: omnicampl
+        run: |
           sed -i 's/\r$//' ./gradlew
           chmod +x ./gradlew
           find . -name "*.sh" -exec sed -i 's/\r$//' {} + -exec chmod +x {} +
           sh ./gradlew :app:assembleRelease --no-daemon
-          rm -rf "$GITHUB_WORKSPACE/work/mod_orig" && mkdir -p "$GITHUB_WORKSPACE/work/mod_orig"
-          unzip -q "$GITHUB_WORKSPACE/work/base.zip" -d "$GITHUB_WORKSPACE/work/mod_orig"
+          rm -rf work/mod_dual && mkdir -p work/mod_dual
+          unzip -q work/base.zip -d work/mod_dual
           BUILT_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          TARGET_APK=$(find "$GITHUB_WORKSPACE/work/mod_orig" -name "*.apk" | head -n 1)
+          TARGET_APK=$(find work/mod_dual -name "*.apk" | head -n 1)
           cp -f "$BUILT_APK" "$TARGET_APK"
-          (cd "$GITHUB_WORKSPACE/work/mod_orig" && zip -qr "$GITHUB_WORKSPACE/out/OmniCam-Opus-3.4.0-EEA-Plus-ORIG-KSU.zip" .)
+          (cd work/mod_dual && zip -qr "$GITHUB_WORKSPACE/out/OmniCam-Opus-3.4.0-EEA-Plus-DUAL-KSU.zip" .)
 
-      - name: Upload both KernelSU modules
+      - name: Upload DUAL KernelSU module
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-3.4.0-EEA-Plus-PL-and-ORIG
+          name: OmniCam-Opus-3.4.0-EEA-Plus-DUAL-PL-EN
           path: out/*.zip
