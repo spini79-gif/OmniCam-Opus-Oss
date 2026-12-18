@@ -22,9 +22,9 @@ import androidx.compose.ui.unit.dp
 import local.jiege.settings.ModuleSettings
 
 private val XPAN_CLEAN_OPTIONS = listOf(
-    ModuleSettings.XPAN_CLEAN_SMALL_MASK to "关闭小取景框遮罩",
-    ModuleSettings.XPAN_CLEAN_LARGE_MASK to "关闭大取景框遮罩",
-    ModuleSettings.XPAN_CLEAN_ANIMATION to "关闭显影动画",
+    ModuleSettings.XPAN_CLEAN_SMALL_MASK to "Wyłącz maskę małego wizjera",
+    ModuleSettings.XPAN_CLEAN_LARGE_MASK to "Wyłącz maskę dużego wizjera",
+    ModuleSettings.XPAN_CLEAN_ANIMATION to "Wyłącz animację wywoływania",
 )
 
 /** Tab 4 (其他模式): Photo / High-Pixel / POP / XPAN / Video settings isolated from Master/Ricoh Pro-Auto. */
@@ -46,18 +46,18 @@ internal fun OtherModesScreen(
     ) {
         item(key = "photo") {
             var natural by remember { mutableStateOf(store.get(ModuleSettings.NATURAL_MODE)) }
-            UiGroup(title = "拍照") {
+            UiGroup(title = "Zdjęcie") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.UNLOCK_25MP,
-                    title = "放宽 25MP 自动切换条件",
-                    summary = "放宽照度、ISO、温控与防抖限制，需开启相机“超清优先”",
+                    title = "Złagodź warunki automatycznego przełączania na 25 MP",
+                    summary = "Rozluźnia limity światła, ISO, temperatury i stabilizacji (wymaga włączenia priorytetu wysokiej rozdzielczości w aparacie)",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.NATURAL_MODE,
-                    title = "拍照模式自然化",
+                    title = "Naturalny wygląd trybu Zdjęcie",
                     onChange = { natural = it },
                 )
                 AnimatedVisibility(visible = natural) {
@@ -66,61 +66,61 @@ internal fun OtherModesScreen(
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.NATURAL_NO_AI_DETAIL,
-                            title = "关闭 AI 细节增强",
-                            summary = "抑制算法涂抹重绘与发丝锐化",
+                            title = "Wyłącz wzmacnianie detali AI",
+                            summary = "Ogranicza sztuczne wygładzanie, dorysowywanie i przeostrzanie włosów",
                         )
                         UiDivider()
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.NATURAL_NO_LCE,
-                            title = "关闭局部对比度增强（LCE）",
+                            title = "Wyłącz lokalne wzmacnianie kontrastu (LCE)",
                         )
                         UiDivider()
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.NATURAL_NO_SUNSET,
-                            title = "关闭落日特调",
-                            summary = "避免太阳死白扁平与边缘假光晕",
+                            title = "Wyłącz specjalną obróbkę zachodu słońca",
+                            summary = "Zapobiega płaskim przepaleniom słońca i sztucznym obwódkom",
                         )
                         UiDivider()
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.NATURAL_NO_TELE_CONTRAST,
-                            title = "关闭长焦反差增强",
-                            summary = "10× 以上关闭局部提反差，消除亮边光晕与过锐感",
+                            title = "Wyłącz podbijanie kontrastu teleobiektywu",
+                            summary = "Powyżej 10× wyłącza lokalny kontrast, usuwając jasne obwódki i przeostrzenie",
                         )
                         UiDivider()
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.NATURAL_NO_TELE_SR,
-                            title = "关闭超长焦 AI 超分",
-                            summary = "20× 以上禁用生成式补细节，仅做常规放大",
+                            title = "Wyłącz superrozdzielczość AI dla dużego zoomu",
+                            summary = "Powyżej 20× wyłącza generatywne uzupełnianie detali i zostawia zwykłe powiększenie",
                         )
                         UiDivider()
                         CouiSettingPercent(
                             store = store,
                             key = ModuleSettings.NATURAL_SOFTEN,
-                            title = "进一步柔化",
-                            summary = "仅作用于普通拍照模式",
+                            title = "Dodatkowe zmiękczenie",
+                            summary = "Działa wyłącznie w zwykłym trybie Zdjęcie",
                         )
                     }
                 }
             }
         }
         item(key = "high_pixel") {
-            UiGroup(title = "哈苏超清") {
+            UiGroup(title = "Hasselblad Hi-Res") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.HIGH_PIXEL_EFFECTS,
-                    title = "哈苏超清滤镜与调色盘",
-                    summary = "在取景框角落启用滤镜、调色盘与柔光",
+                    title = "Filtry i paleta barw w Hasselblad Hi-Res",
+                    summary = "Włącza filtry, paletę kolorów i zmiękczenie w rogu wizjera",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.HIGH_PIXEL_200M_NO_FACE,
-                    title = "解除 200MP 人脸识别门禁",
-                    summary = "无人脸场景也启用真 200MP 读出（限 1×、充足光线、非 HDR）",
+                    title = "Usuń wymóg wykrycia twarzy dla 200 MP",
+                    summary = "Włącza pełny odczyt 200 MP także bez twarzy w kadrze (tylko 1×, dobre światło, bez HDR)",
                 )
             }
         }
@@ -129,15 +129,15 @@ internal fun OtherModesScreen(
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.POP_SDR_STYLE,
-                    title = "POP 使用 SDR 风格",
-                    summary = "直出偏亮 CCD 质感；关闭则输出 Ultra HDR",
+                    title = "Styl SDR w trybie POP",
+                    summary = "Jaśniejszy wygląd w stylu CCD; po wyłączeniu zapisuje Ultra HDR",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.POP_HIGH_PIXEL,
-                    title = "POP 高像素（25MP）",
-                    summary = "光线充足且无人脸时输出 25MP",
+                    title = "Wysoka rozdzielczość w POP (25 MP)",
+                    summary = "Zapisuje 25 MP przy dobrym świetle i braku twarzy w kadrze",
                 )
             }
         }
@@ -149,21 +149,21 @@ internal fun OtherModesScreen(
             val cleanedSummary = remember(xpanCleanRev) {
                 XPAN_CLEAN_OPTIONS
                     .filter { store.get(it.first) }
-                    .joinToString("、") { it.second.removePrefix("关闭") }
-                    .let { if (it.isEmpty()) "保持原厂取景" else "已关闭：$it" }
+                    .joinToString(", ") { it.second.removePrefix("Wyłącz ") }
+                    .let { if (it.isEmpty()) "Domyślny wizjer" else "Wyłączono: $it" }
             }
             UiGroup(title = "XPAN") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.XPAN_DEVELOPING_LIVE,
-                    title = "XPAN 显影实况",
-                    summary = "保存为负片显影动态实况",
+                    title = "Animowane wywoływanie Live w XPAN",
+                    summary = "Zapisuje jako dynamiczne zdjęcie Live z wywoływaniem negatywu",
                 )
                 UiDivider()
                 UiInfoRow(
-                    title = "XPAN 取景净化",
+                    title = "Oczyszczenie wizjera XPAN",
                     summary = cleanedSummary,
-                    value = if (xpanCleanExpanded) "收起" else "展开",
+                    value = if (xpanCleanExpanded) "Zwiń" else "Rozwiń",
                     onClick = { xpanCleanExpanded = !xpanCleanExpanded },
                 )
                 AnimatedVisibility(visible = xpanCleanExpanded) {
@@ -182,21 +182,22 @@ internal fun OtherModesScreen(
             }
         }
         item(key = "video") {
-            UiGroup(title = "视频") {
+            UiGroup(title = "Wideo") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.VIDEO_FILTER_HIGH_SPEC,
-                    title = "4K / 60fps 视频滤镜",
-                    summary = "开启滤镜时不回退至 1080p 30fps",
+                    title = "Filtry wideo 4K / 60 kl./s",
+                    summary = "Nie obniża jakości do 1080p 30 kl./s po włączeniu filtru",
                 )
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.VIDEO_BEAUTY_HIGH_SPEC,
-                    title = "4K / 60fps 视频美颜",
-                    summary = "开启美颜时不回退至 1080p 30fps",
+                    title = "Upiększanie wideo 4K / 60 kl./s",
+                    summary = "Nie obniża jakości do 1080p 30 kl./s po włączeniu upiększania",
                 )
             }
             Spacer(Modifier.height(16.dp))
         }
     }
 }
+
