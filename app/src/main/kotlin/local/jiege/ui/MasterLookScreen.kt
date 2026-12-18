@@ -167,7 +167,7 @@ internal fun MasterLookScreen(
         overscrollEffect = overscrollEffect,
     ) {
         item(key = "categories") {
-            UiGroup(title = "色彩体系") {
+            UiGroup(title = "System barw") {
                 CouiCategoryEntryRow(
                     title = "OPPO",
                     summary = oppoSummary,
@@ -177,7 +177,7 @@ internal fun MasterLookScreen(
                 )
                 UiDivider()
                 CouiCategoryEntryRow(
-                    title = "数码相机",
+                    title = "Aparaty cyfrowe",
                     summary = cameraSummary,
                     selected = activeCategory == LookCategory.CAMERA,
                     onSelectRadio = { activateStyle(lastCameraStyle) },
@@ -185,7 +185,7 @@ internal fun MasterLookScreen(
                 )
                 UiDivider()
                 CouiCategoryEntryRow(
-                    title = "胶片",
+                    title = "Film analogowy",
                     summary = filmSummary,
                     selected = activeCategory == LookCategory.FILM,
                     onSelectRadio = { activateStyle(STYLE_FILM) },
@@ -201,7 +201,7 @@ internal fun MasterLookScreen(
                 )
                 UiDivider()
                 CouiCategoryEntryRow(
-                    title = "色调映射",
+                    title = "Mapowanie tonów",
                     summary = toneMapSummary,
                     selected = activeCategory == LookCategory.TONEMAP,
                     onSelectRadio = { activateStyle(STYLE_DARKTABLE) },
@@ -220,12 +220,12 @@ internal fun MasterLookScreen(
         item(key = "blend") {
             val blendEnabled = style.blendable()
             UiGroup(
-                title = "色彩混合",
-                footer = if (!blendEnabled) "OPPO 原厂基准无需混合。" else null,
+                title = "Mieszanie barw",
+                footer = if (!blendEnabled) "Profil bazowy OPPO nie wymaga mieszania." else null,
             ) {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     CouiSegmentedBar(
-                        labels = listOf("替换模式", "混合模式"),
+                        labels = listOf("Zastąpienie", "Mieszanie"),
                         selectedIndex = if (blend && blendEnabled) 1 else 0,
                         enabled = blendEnabled,
                         onSelected = { idx ->
@@ -240,16 +240,16 @@ internal fun MasterLookScreen(
                         CouiSettingPercent(
                             store = store,
                             key = ModuleSettings.MASTER_BLEND_TONE,
-                            title = "影调",
-                            summary = "0% 原厂，100% 所选风格",
+                            title = "Tonalność",
+                            summary = "0% oryginał, 100% wybrany styl",
                             resettable = true,
                         )
                         UiDivider()
                         CouiSettingPercent(
                             store = store,
                             key = ModuleSettings.MASTER_BLEND_COLOUR,
-                            title = "色彩",
-                            summary = "0% 原厂，100% 所选风格",
+                            title = "Barwa",
+                            summary = "0% oryginał, 100% wybrany styl",
                             resettable = true,
                         )
                     }
@@ -257,17 +257,17 @@ internal fun MasterLookScreen(
             }
         }
         item(key = "credits") {
-            UiGroup(title = "致谢") {
+            UiGroup(title = "Podziękowania") {
                 CouiNavRow(
-                    title = "光子相机 PhotonCamera",
-                    summary = "Lumix、胶片、Canon 与 Darktable 管线来源",
-                    onClick = { uriHandler.openUri("https://github.com/bjzhou/PhotonCamera") },
+                    title = "PhotonCamera",
+                    summary = "Źródło potoków Lumix, Film, Canon i Darktable",
+                    onClick = { uriHandler.openUri("https://github.com") },
                 )
                 UiDivider()
                 CouiNavRow(
                     title = "Fotufilm",
-                    summary = "胶片模拟引擎；胶片档案 CC BY-SA 4.0",
-                    onClick = { uriHandler.openUri("https://github.com/DhaliwalX/fotufilm-engine") },
+                    summary = "Silnik symulacji filmu; profile filmów CC BY-SA 4.0",
+                    onClick = { uriHandler.openUri("https://github.com") },
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -307,7 +307,7 @@ internal fun OppoLookScreen(
         if (activeLook != STYLE_OPPO) {
             item(key = "activate_hint") {
                 InactiveCategoryBanner(
-                    label = "当前大师引擎未选中 OPPO",
+                    label = "OPPO nie jest obecnie wybrane w silniku Master",
                     onActivate = { activateOppo() },
                 )
             }
@@ -405,7 +405,7 @@ internal fun CameraLookScreen(
         if (activeLook != tabBrand) {
             item(key = "activate_hint") {
                 InactiveCategoryBanner(
-                    label = "当前大师引擎未选中${segLabels[segSelected]}",
+                    label = "${segLabels[segSelected]} nie jest obecnie wybrany w silniku Master",
                     onActivate = { activateBrand(tabBrand) },
                 )
             }
@@ -470,7 +470,7 @@ internal fun CameraLookScreen(
                     item(key = "hncs_groups") {
                         var selected by remember(choice.key) { mutableIntStateOf(store.getInt(choice.key)) }
                         val total = choice.labels.size
-                        UiGroup(title = "色彩选项") {
+                        UiGroup(title = "Opcje barwne") {
                             for (optIdx in 0 until total) {
                                 CouiRadioRow(
                                     title = choice.label(optIdx, selections),
@@ -499,17 +499,17 @@ internal fun CameraLookScreen(
                         store.getInt(typeChoice.key).coerceIn(0, typeChoice.ids.lastIndex)
                     }
                     UiGroup(
-                        title = "Phocus 胶片颗粒",
+                        title = "Ziarno filmowe Phocus",
                         headerActions = {
                             if (preset != HncsStyle.GRAIN_PRESET_OFF) {
-                                UiInfoActionPill(text = "关闭") {
+                                UiInfoActionPill(text = "Wyłącz") {
                                     store.setInt(presetChoice.key, HncsStyle.GRAIN_PRESET_OFF)
                                     grainRevision++
                                     choiceRevision++
                                 }
                             }
                         },
-                        footer = "仅拍照成片叠加颗粒（取景预览不加颗粒），复刻 Phocus 4.1.1 CFilmGrainFilter。",
+                        footer = "Dodaje ziarno tylko do gotowego zdjęcia (bez podglądu na żywo), odwzorowując CFilmGrainFilter z Phocus 4.1.1.",
                     ) {
                         CouiMenuRow(
                             title = presetChoice.title,
@@ -569,9 +569,9 @@ internal fun CameraLookScreen(
                         var selected by remember(choice.key) { mutableIntStateOf(store.getInt(choice.key)) }
                         val total = choice.labels.size
                         val groups = listOf(
-                            "彩色风格" to (0 until minOf(7, total)),
-                            "黑白单色" to (7 until minOf(12, total)),
-                            "电影曲线" to (12 until total),
+                            "Style barwne" to (0 until minOf(7, total)),
+                            "Czerń i biel" to (7 until minOf(12, total)),
+                            "Krzywe filmowe" to (12 until total),
                         ).filter { !it.second.isEmpty() }
                         Column {
                             groups.forEach { (groupTitle, range) ->
@@ -617,8 +617,8 @@ internal fun CameraLookScreen(
                         var selected by remember(choice.key) { mutableIntStateOf(store.getInt(choice.key)) }
                         val total = choice.labels.size
                         val groups = listOf(
-                            "彩色胶片模拟" to (0 until minOf(11, total)),
-                            "黑白与单色" to (11 until total),
+                            "Symulacje barwne" to (0 until minOf(11, total)),
+                            "Czerń i biel oraz monochrom" to (11 until total),
                         ).filter { !it.second.isEmpty() }
                         Column {
                             groups.forEach { (groupTitle, range) ->
@@ -660,17 +660,17 @@ internal fun CameraLookScreen(
                         store.getInt(sizeChoice.key).coerceIn(0, sizeChoice.ids.lastIndex)
                     }
                     UiGroup(
-                        title = "X100VI 胶片颗粒",
+                        title = "Ziarno filmowe X100VI",
                         headerActions = {
                             if (strength != local.jiege.settings.X100viStyle.GRAIN_OFF) {
-                                UiInfoActionPill(text = "关闭") {
+                                UiInfoActionPill(text = "Wyłącz") {
                                     store.setInt(strengthChoice.key, local.jiege.settings.X100viStyle.GRAIN_OFF)
                                     grainRevision++
                                     choiceRevision++
                                 }
                             }
                         },
-                        footer = "仅拍照成片叠加颗粒（取景预览不加颗粒），按 48µm 等效传感器孔径与输出亮度包络复刻富士 X100VI 原厂颗粒。",
+                        footer = "Dodaje ziarno tylko do gotowego zdjęcia (bez podglądu na żywo), odwzorowując ziarno Fujifilm X100VI.",
                     ) {
                         CouiMenuRow(
                             title = strengthChoice.title,
@@ -706,9 +706,9 @@ internal fun CameraLookScreen(
         if (parameters.isNotEmpty()) {
             item(key = "camera_params") {
                 UiGroup(
-                    title = "参数调节",
+                    title = "Regulacja parametrów",
                     headerActions = {
-                        UiInfoActionPill(text = "恢复默认") {
+                        UiInfoActionPill(text = "Przywróć domyślne") {
                             parameters.forEach { store.setInt(it.key, it.def) }
                             resetRevision++
                         }
@@ -754,7 +754,6 @@ internal fun CameraLookScreen(
         }
     }
 }
-
 private val SPATIAL_CHOICE_KEYS = setOf(
     "master_look_grain",
     "master_look_halation",
@@ -774,12 +773,12 @@ private const val CC_FILTER_GROUP = "CC补偿"
 private data class CcFilterChannel(val suffix: Char, val label: String)
 
 private val CC_FILTER_CHANNELS = listOf(
-    CcFilterChannel('r', "红色"),
-    CcFilterChannel('g', "绿色"),
-    CcFilterChannel('b', "蓝色"),
-    CcFilterChannel('c', "青色"),
-    CcFilterChannel('m', "品红"),
-    CcFilterChannel('y', "黄色"),
+    CcFilterChannel('r', "Czerwony"),
+    CcFilterChannel('g', "Zielony"),
+    CcFilterChannel('b', "Niebieski"),
+    CcFilterChannel('c', "Cyjan"),
+    CcFilterChannel('m', "Magenta"),
+    CcFilterChannel('y', "Żółty"),
 )
 
 private val CC_FILTER_DENSITIES = listOf("05", "10", "20", "30", "40", "50")
@@ -796,7 +795,7 @@ private fun FilmParamGroupCard(
     UiGroup(
         title = title,
         headerActions = {
-            UiInfoActionPill(text = "恢复默认", onClick = onReset)
+            UiInfoActionPill(text = "Przywróć domyślne", onClick = onReset)
         },
     ) {
         params.forEachIndexed { idx, param ->
@@ -883,7 +882,7 @@ internal fun FilmLookScreen(
         if (activeLook != STYLE_FILM) {
             item(key = "activate_hint") {
                 InactiveCategoryBanner(
-                    label = "当前大师引擎未选中胶片",
+                    label = "Film analogowy nie jest obecnie wybrany w silniku Master",
                     onActivate = { activateFilm() },
                 )
             }
@@ -902,8 +901,8 @@ internal fun FilmLookScreen(
             item(key = "film_card") {
                 val activeFilmName = filmChoice.label(safeFilm, selections)
                 UiGroup(
-                    title = "胶卷",
-                    footer = if (safeFilm !in matchingFilmIndices) "当前使用：$activeFilmName" else null,
+                    title = "Film",
+                    footer = if (safeFilm !in matchingFilmIndices) "Obecnie wybrany: $activeFilmName" else null,
                 ) {
                     matchingFilmIndices.forEachIndexed { pos, idx ->
                         val filmId = filmChoice.ids[idx]
@@ -914,7 +913,7 @@ internal fun FilmLookScreen(
                             selected = idx == safeFilm && activeLook == STYLE_FILM,
                             trailingExtra = filmInfo?.let { info ->
                                 {
-                                    CouiInfoIconButton("了解 $filmLabel") {
+                                    CouiInfoIconButton("Informacje: $filmLabel") {
                                         val card = buildFilmSwatchCard(
                                             assets = context.assets,
                                             style = style,
@@ -956,12 +955,12 @@ internal fun FilmLookScreen(
                     title = filterChoice.title,
                     headerActions = {
                         if (groupInfo != null) {
-                            CouiInfoIconButton("了解 ${filterChoice.title}") { activeInfo = groupInfo }
+                            CouiInfoIconButton("Informacje: ${filterChoice.title}") { activeInfo = groupInfo }
                         }
                     },
                 ) {
                     CouiMenuRow(
-                        title = "滤镜分类",
+                        title = "Kategoria filtru",
                         items = filterGroups,
                         selectedIndex = filterGroups.indexOf(activeFilterGroup).coerceAtLeast(0),
                         onSelect = { groupPos ->
@@ -1001,7 +1000,7 @@ internal fun FilmLookScreen(
                         }
                         UiDivider()
                         CouiMenuRow(
-                            title = "补偿色彩",
+                            title = "Barwa korekcji",
                             items = CC_FILTER_CHANNELS.map { it.label },
                             selectedIndex = channelIdx,
                             onSelect = { nextCh ->
@@ -1016,7 +1015,7 @@ internal fun FilmLookScreen(
                         )
                         UiDivider()
                         CouiSliderRow(
-                            title = "补偿浓度",
+                            title = "Gęstość korekcji",
                             valueLabel = filterChoice.label(previewIdx, selections),
                             value = sliderStep,
                             valueRange = 0f..CC_FILTER_DENSITIES.lastIndex.toFloat(),
@@ -1043,7 +1042,7 @@ internal fun FilmLookScreen(
                         if (groupIndices.isNotEmpty()) {
                             UiDivider()
                             CouiMenuRow(
-                                title = "滤镜型号",
+                                title = "Model filtru",
                                 summary = FilmStyle.filterSummary(effectiveFilter).takeIf { it.isNotBlank() },
                                 items = groupIndices.map { filterChoice.label(it, selections) },
                                 selectedIndex = groupIndices.indexOf(effectiveFilter).coerceAtLeast(0),
@@ -1082,7 +1081,7 @@ internal fun FilmLookScreen(
                     title = choice.title,
                     headerActions = {
                         if (groupInfo != null) {
-                            CouiInfoIconButton("了解 ${choice.title}") { activeInfo = groupInfo }
+                            CouiInfoIconButton("Informacje: ${choice.title}") { activeInfo = groupInfo }
                         }
                     },
                 ) {
@@ -1090,7 +1089,7 @@ internal fun FilmLookScreen(
                         val isDefaultFinish = isFinishChoice && optIdx == 0
                         val isDefaultLight = choice.key == "master_look_light" && optIdx == 0
                         val rowTitle = when {
-                            isDefaultFinish || isDefaultLight -> "默认"
+                            isDefaultFinish || isDefaultLight -> "Domyślne"
                             else -> choice.label(optIdx, selections)
                         }
                         val rowSummary = when {
@@ -1119,7 +1118,7 @@ internal fun FilmLookScreen(
                             selected = effective == optIdx && activeLook == STYLE_FILM,
                             trailingExtra = rowInfo?.let { info ->
                                 {
-                                    CouiInfoIconButton("了解 $rowTitle") { activeInfo = info }
+                                    CouiInfoIconButton("Informacje: $rowTitle") { activeInfo = info }
                                 }
                             },
                             onClick = {
@@ -1137,9 +1136,9 @@ internal fun FilmLookScreen(
         if (visibleSpatial.isNotEmpty()) {
             item(key = "spatial_card") {
                 UiGroup(
-                    title = "颗粒与光晕",
+                    title = "Ziarno i halacja",
                     headerActions = {
-                        CouiInfoIconButton("了解 颗粒与光晕") {
+                        CouiInfoIconButton("Informacje: Ziarno i halacja") {
                             activeInfo = FilmGuide.spatialOverview()
                         }
                     },
@@ -1173,7 +1172,7 @@ internal fun FilmLookScreen(
         if (emulsionParams.isNotEmpty()) {
             item(key = "emulsion_params_card") {
                 FilmParamGroupCard(
-                    title = "底片与显影",
+                    title = "Emulsja i wywoływanie",
                     store = store,
                     params = emulsionParams,
                     revision = resetRevision,
@@ -1188,7 +1187,7 @@ internal fun FilmLookScreen(
         if (darkroomParams.isNotEmpty()) {
             item(key = "darkroom_params_card") {
                 FilmParamGroupCard(
-                    title = "印相与暗房",
+                    title = "Odbitka i ciemnia",
                     store = store,
                     params = darkroomParams,
                     revision = resetRevision,
@@ -1264,7 +1263,7 @@ internal fun AdobeLookScreen(
     }
 
     val style = MasterStyles.byIndex(tabAdobe)
-    val segLabels = listOf("基础", "适马", "奥之心", "索尼", "尼康")
+    val segLabels = listOf("Podstawowy", "Sigma", "OM System", "Sony", "Nikon")
     val segSelected = ADOBE_INDICES.indexOf(tabAdobe).coerceAtLeast(0)
     val parameters = remember(tabAdobe, choiceRevision) { style.params(selections) }
 
@@ -1291,7 +1290,7 @@ internal fun AdobeLookScreen(
         if (activeLook != tabAdobe) {
             item(key = "activate_hint") {
                 InactiveCategoryBanner(
-                    label = "当前大师引擎未选中${segLabels[segSelected]}",
+                    label = "${segLabels[segSelected]} nie jest obecnie wybrany w silniku Master",
                     onActivate = { activateAdobe(tabAdobe) },
                 )
             }
@@ -1330,9 +1329,9 @@ internal fun AdobeLookScreen(
         if (parameters.isNotEmpty()) {
             item(key = "adobe_params") {
                 UiGroup(
-                    title = "参数调节",
+                    title = "Regulacja parametrów",
                     headerActions = {
-                        UiInfoActionPill(text = "恢复默认") {
+                        UiInfoActionPill(text = "Przywróć domyślne") {
                             parameters.forEach { store.setInt(it.key, it.def) }
                             resetRevision++
                         }
@@ -1407,7 +1406,7 @@ internal fun ToneMapLookScreen(
         if (activeLook != STYLE_DARKTABLE) {
             item(key = "activate_hint") {
                 InactiveCategoryBanner(
-                    label = "当前大师引擎未选中色调映射",
+                    label = "Mapowanie tonów nie jest obecnie wybrane w silniku Master",
                     onActivate = { activateToneMap() },
                 )
             }
@@ -1437,9 +1436,9 @@ internal fun ToneMapLookScreen(
         if (parameters.isNotEmpty()) {
             item(key = "tonemap_params") {
                 UiGroup(
-                    title = "参数调节",
+                    title = "Regulacja parametrów",
                     headerActions = {
-                        UiInfoActionPill(text = "恢复默认") {
+                        UiInfoActionPill(text = "Przywróć domyślne") {
                             parameters.forEach { store.setInt(it.key, it.def) }
                             resetRevision++
                         }
@@ -1493,10 +1492,10 @@ internal fun OpticalVignetteEngineGroup(
     val vigKey = remember(styleIndex) { ModuleSettings.vignetteKey(styleIndex) }
     val compKey = remember(styleIndex) { ModuleSettings.vignetteCompKey(styleIndex) }
     var vigOn by remember(vigKey) { mutableStateOf(store.getInt(vigKey) > 0) }
-    UiGroup(title = "光学暗角") {
+    UiGroup(title = "Winieta optyczna") {
         CouiSwitchRow(
-            title = "光学暗角模拟",
-            summary = "在线性光上加光学暗角并关闭原生暗角，风格在光学暗角页设置",
+            title = "Symulacja winiety optycznej",
+            summary = "Dodaje winietę optyczną w świetle liniowym i wyłącza natywną; styl ustawisz na ekranie winiety",
             checked = vigOn,
             onCheckedChange = { next ->
                 onInteract()
@@ -1534,12 +1533,12 @@ internal fun ExposureCompensationGroup(
     var storedExpMode by remember(modeKey) { mutableIntStateOf(store.getInt(modeKey)) }
     val effectiveExpMode = if (canAlign) storedExpMode else MasterAlign.MODE_OFFSET
     UiGroup(
-        title = "曝光补偿",
-        footer = if (!canAlign) "当前风格未收录对齐数据，仅支持手动偏移。" else null,
+        title = "Kompensacja ekspozycji",
+        footer = if (!canAlign) "Dla bieżącego stylu brak danych wyrównania — dostępne tylko ręczne przesunięcie." else null,
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             CouiSegmentedBar(
-                labels = listOf("偏移量", "对齐原厂"),
+                labels = listOf("Przesunięcie", "Wyrównaj do oryginału"),
                 selectedIndex = if (effectiveExpMode == MasterAlign.MODE_ALIGN) 1 else 0,
                 enabled = canAlign,
                 onSelected = { idx ->
@@ -1572,7 +1571,7 @@ internal fun ExposureCompensationGroup(
             }
             val selectedPos = availableIndices.indexOf(align).coerceAtLeast(0)
             CouiMenuRow(
-                title = "对齐目标",
+                title = "Cel wyrównania",
                 summary = MasterAlign.SUMMARIES.getOrNull(align),
                 items = menuLabels,
                 selectedIndex = selectedPos,
@@ -1615,7 +1614,7 @@ private fun LeicaKelvinSliderRow(
         steps = maxIdx - 1,
         showTickMarks = false,
         summary = param.hint.takeIf { it.isNotEmpty() },
-        resetLabel = if (intIdx != param.def) "恢复默认" else null,
+        resetLabel = if (intIdx != param.def) "Przywróć domyślne" else null,
         onReset = if (intIdx != param.def) {
             {
                 dirty = false
@@ -1647,16 +1646,16 @@ internal fun WhitePointOffsetGroup(
     val tintParam = remember(styleIndex) { MasterAlign.wbTintParam(styleIndex) }
     var resetRev by remember(styleIndex) { mutableIntStateOf(0) }
     UiGroup(
-        title = "白点偏移",
+        title = "Przesunięcie punktu bieli",
         headerActions = {
-            UiInfoActionPill(text = "归零") {
+            UiInfoActionPill(text = "Wyzeruj") {
                 store.setInt(tempParam.key, 0)
                 store.setInt(tintParam.key, 0)
                 resetRev++
                 onInteract()
             }
         },
-        footer = "在色彩引擎内部做 Bradford 色度适应（±800 K 与青品偏移），不改变手机原生 AWB。",
+        footer = "Adaptacja chromatyczna Bradforda wewnątrz silnika barw (±800 K oraz oś cyjan–magenta) bez zmiany systemowego AWB.",
     ) {
         CouiSettingParam(
             store = store,
@@ -1681,8 +1680,8 @@ internal fun InactiveCategoryBanner(label: String, onActivate: () -> Unit) {
     UiGroup {
         UiInfoRow(
             title = label,
-            summary = "点按下方任意项即自动启用",
-            value = "立即启用",
+            summary = "Dotknij dowolnej pozycji poniżej, aby włączyć",
+            value = "Włącz teraz",
             valueColor = CouiTheme.colorScheme.accentOnSurface,
             onClick = onActivate,
         )
@@ -1700,8 +1699,8 @@ private fun logOptionSummary(store: SettingsStore, selections: MasterStyle.IntLo
     }
     val pick = store.getInt(LogStyle.pickKey(base))
     val labels = LogStyle.pickLabels(base)
-    val lut = if (pick < 0) "导入 LUT" else labels.getOrElse(pick) { labels[0] }
-    val level = if (store.getInt(LogStyle.LEVEL) == 1) " · 原生" else ""
+    val lut = if (pick < 0) "Importowany LUT" else labels.getOrElse(pick) { labels[0] }
+    val level = if (store.getInt(LogStyle.LEVEL) == 1) " · Natywny" else ""
     return "${LogStyle.FAMILY_LABELS[family]}$curve · $lut$level"
 }
 
@@ -1717,7 +1716,7 @@ private fun styleOptionSummary(styleIndex: Int, store: SettingsStore, selections
         val process = style.choices().getOrNull(2)?.takeIf { it.visible.test(selections) }?.let { ch ->
             val pRaw = store.getInt(ch.key)
             val pIdx = if (ch.offered(pRaw, selections)) pRaw else 0
-            if (pIdx == 0) " · 默认" else " · " + ch.label(pIdx, selections)
+            if (pIdx == 0) " · Domyślne" else " · " + ch.label(pIdx, selections)
         }.orEmpty()
         "$chosenLabel$process"
     } else {
@@ -1827,7 +1826,7 @@ private fun buildFilmSwatchCard(
         }
     }
     if (ev != 0f) {
-        extraParts.add(String.format(Locale.ROOT, "曝光 %+.2f EV", ev))
+        extraParts.add(String.format(Locale.ROOT, "Ekspozycja %+.2f EV", ev))
     }
     for (p in activeParams) {
         val v = lookup.get(p.key).coerceIn(p.min, p.max)
@@ -1842,8 +1841,8 @@ private fun buildFilmSwatchCard(
     }
 
     return FilmSwatchCardData(
-        topText = topText.ifEmpty { "默认预设" },
-        bottomText = if (extraParts.isNotEmpty()) extraParts.joinToString(" · ") else "左上原色 · 右下过片",
+        topText = topText.ifEmpty { "Domyślny profil" },
+        bottomText = if (extraParts.isNotEmpty()) extraParts.joinToString(" · ") else "Lewy górny: oryginał · Prawy dolny: po filmie",
         refColors = refColors,
         filmColors = filmColors,
         cols = FilmChartNative.COLS,
