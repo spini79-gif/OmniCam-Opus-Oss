@@ -3,61 +3,61 @@ package local.jiege.settings;
 /** Leica M9 colour engine from the camera firmware 1.216 (native style "m9"; looks/leica_m9.bin). */
 final class LeicaStyle extends MasterStyle {
     private static final String WB_KEY = "master_m9_wb";
-    private static final String[] NAMES = {"手机测定", "预设白平衡", "M9 测定", "手动白平衡"};
+    private static final String[] NAMES = {"Pomiar telefonu", "Preset WB", "Pomiar M9", "Ręczny WB"};
     private static final Choice WB = new Choice(
-        "白平衡",
+        "Balans bieli",
         WB_KEY,
         new String[] {"frame", "preset", "auto", "kelvin"},
         NAMES,
         new String[] {
-            "沿用手机测出的白点",
-            "日光、阴天、阴影、钨丝灯、荧光灯、闪光灯",
-            "使用 M9 的 AWB 算法进行白平衡",
+            "Zachowuje punkt bieli zmierzony przez telefon",
+            "Światło dzienne, pochmurno, cień, żarówka, świetlówka, lampa błyskowa",
+            "Używa algorytmu AWB aparatu Leica M9",
             "2000–13100 K",
         },
         ALWAYS);
     private static final Choice WB_PRESET = new Choice(
-        "白平衡预设",
+        "Preset balansu bieli",
         "master_m9_wb_preset",
         new String[] {"daylight", "cloudy", "shade", "tungsten", "fluorescent", "flash"},
-        new String[] {"日光", "阴天", "阴影", "钨丝灯", "荧光灯", "闪光灯"},
+        new String[] {"Światło dzienne", "Pochmurno", "Cień", "Żarówka", "Świetlówka", "Lampa błyskowa"},
         new String[] {
-            "保留暖光",
-            "画面略偏暖",
-            "去掉偏蓝",
-            "压低偏黄",
-            "去绿偏色",
-            "闪光灯",
+            "Zachowuje ciepłe światło",
+            "Lekko ociepla obraz",
+            "Usuwa niebieskie zabarwienie",
+            "Tłumi żółte zabarwienie",
+            "Usuwa zielone zabarwienie",
+            "Lampa błyskowa",
         },
         selections -> "preset".equals(WB.id(selections)));
     private static final Choice COLOUR = new Choice(
-        "色彩",
+        "Kolor",
         "master_m9_colour",
         new String[] {"colour", "mono"},
-        new String[] {"彩色", "黑白"},
-        new String[] {"默认", "纯黑白；对比度五档"},
+        new String[] {"Kolor", "Czerń i biel"},
+        new String[] {"Domyślny", "Czysta czerń i biel; pięć stopni kontrastu"},
         ALWAYS);
     private static final Choice ENHANCE = new Choice(
-        "增强",
+        "Wzmocnienie",
         "master_m9_enhance",
         new String[] {"off", "soft", "range"},
-        new String[] {"关闭", "软肩限幅", "动态范围扩展"},
-        new String[] {"高光到顶直接截断", "只平滑收住快到顶的高光",
-            "HDR 屏上补回被截掉的高光"},
+        new String[] {"Wyłączone", "Miękkie ograniczenie świateł", "Rozszerzenie dynamiki"},
+        new String[] {"Przepalone światła są odcinane na szczycie", "Płynnie wygasza światła zbliżające się do bieli",
+            "Odzyskuje odcięte światła na ekranie HDR"},
         ALWAYS);
     // The camera's menu steps, low .. high, stored -2 .. 2 (0 = the middle). B&W has no saturation steps.
     private static final Param CONTRAST =
-        new Param("contrast", "master_m9_contrast", "对比度", "", 1, -2, 2, 0, "", 1);
+        new Param("contrast", "master_m9_contrast", "Kontrast", "", 1, -2, 2, 0, "", 1);
     private static final Param WB_KELVIN = LeicaWb.kelvinParam("master_m9_wb_kelvin");
     private static final Param[] PARAMS = {
         CONTRAST,
-        new Param("saturation", "master_m9_saturation", "色彩饱和度", "", 1, -2, 2, 0, "", 1),
+        new Param("saturation", "master_m9_saturation", "Nasycenie barw", "", 1, -2, 2, 0, "", 1),
     };
     private static final Param[] MONO_PARAMS = {CONTRAST};
     private static final Param[] ALL_PARAMS = LeicaWb.concat(PARAMS, WB_KELVIN);
 
     LeicaStyle() {
-        super(8, "M9", "徕卡 M9 色彩与影调");
+        super(8, "M9", "Kolor i tonalność Leica M9");
     }
 
     @Override public Choice[] choices() {
