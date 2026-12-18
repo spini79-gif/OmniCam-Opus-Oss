@@ -33,7 +33,7 @@ internal class LookRecipes private constructor(
 ) {
     companion object {
         private const val LIST = "list"
-        val FILM = LookRecipes(STYLE_FILM, "film_recipes", "MUSEFILM1", "胶片")
+        val FILM = LookRecipes(STYLE_FILM, "film_recipes", "MUSEFILM1", "Film")
         val X100VI = LookRecipes(STYLE_X100VI, "x100vi_recipes", "MUSEX100VI1", "X100VI")
 
         /** The recipes of an engine that has them, or null. */
@@ -109,7 +109,7 @@ internal class LookRecipes private constructor(
         val film = style.choices().first()
         val index = film.ids.indexOf(recipe.values[film.key] ?: film.ids[0]).coerceAtLeast(0)
         val others = recipe.values.size - (if (recipe.values.containsKey(film.key)) 1 else 0)
-        return if (others > 0) "${film.labels[index]} · 另调 $others 项" else film.labels[index]
+        return if (others > 0) "${film.labels[index]} · zmienione opcje: $others" else film.labels[index]
     }
 
     fun list(context: Context): List<LookRecipe> {
@@ -171,7 +171,7 @@ internal class LookRecipes private constructor(
 
     /** The shared message: a heading a person can read, then the code. */
     fun shareText(name: String, values: Map<String, String>): String =
-        "Muse 胶片配方「$name」\n" + encode(name, values)
+        "Receptura filmowa Muse „$name”\n" + encode(name, values)
 
     /**
      * The recipe a text carries, or null when it carries none. Anything this engine does not know
