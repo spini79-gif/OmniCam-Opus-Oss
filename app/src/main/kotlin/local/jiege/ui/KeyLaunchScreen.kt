@@ -39,7 +39,7 @@ internal fun KeyLaunchModeScreen(
         overscrollEffect = overscrollEffect,
     ) {
         item(key = "modes") {
-            UiGroup(title = "快启键打开的模式") {
+            UiGroup(title = "Tryb uruchamiany przyciskiem szybkiego startu") {
                 LaunchModes.NAMES.forEachIndexed { index, name ->
                     CouiRadioRow(
                         title = LaunchModes.LABELS[index],
