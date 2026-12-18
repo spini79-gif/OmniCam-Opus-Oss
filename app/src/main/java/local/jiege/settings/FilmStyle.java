@@ -101,7 +101,7 @@ public final class FilmStyle extends MasterStyle {
         "HP5 Plus 400",
         "FP4 Plus 125",
         "Delta 3200",
-        "拍立得"
+        "Instax Mini"
     };
 
     static final String[] FILM_POSITIVE = {
@@ -434,50 +434,50 @@ public final class FilmStyle extends MasterStyle {
     };
 
     static final String[] FILM_GROUP = {
-        "彩色负片 · 柯达",
-        "彩色负片 · 柯达",
-        "彩色负片 · 柯达",
-        "彩色负片 · 柯达",
-        "彩色负片 · 柯达",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 富士",
-        "彩色负片 · 其他",
-        "彩色负片 · 其他",
-        "彩色负片 · 其他",
-        "彩色负片 · 其他",
-        "电影卷",
-        "电影卷",
-        "电影卷",
-        "电影卷",
-        "电影卷",
-        "电影卷",
-        "反转片 · 富士",
-        "反转片 · 富士",
-        "反转片 · 富士",
-        "反转片 · 柯达",
-        "反转片 · 柯达",
-        "反转片 · 柯达",
-        "反转片 · 柯达",
-        "反转片 · 爱克发",
-        "反转片 · 爱克发",
-        "反转片 · 爱克发",
-        "色彩实验",
-        "色彩实验",
-        "色彩实验",
-        "黑白胶片",
-        "黑白胶片",
-        "黑白胶片",
-        "黑白胶片",
-        "黑白胶片",
-        "黑白胶片",
-        "黑白胶片",
-        "拍立得"
+        "Negatyw · Kodak",
+        "Negatyw · Kodak",
+        "Negatyw · Kodak",
+        "Negatyw · Kodak",
+        "Negatyw · Kodak",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Fuji",
+        "Negatyw · Inne",
+        "Negatyw · Inne",
+        "Negatyw · Inne",
+        "Negatyw · Inne",
+        "Kinowe",
+        "Kinowe",
+        "Kinowe",
+        "Kinowe",
+        "Kinowe",
+        "Kinowe",
+        "Slajd · Fuji",
+        "Slajd · Fuji",
+        "Slajd · Fuji",
+        "Slajd · Kodak",
+        "Slajd · Kodak",
+        "Slajd · Kodak",
+        "Slajd · Kodak",
+        "Slajd · Agfa",
+        "Slajd · Agfa",
+        "Slajd · Agfa",
+        "Eksperymentalne",
+        "Eksperymentalne",
+        "Eksperymentalne",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Czarno-białe",
+        "Natychmiastowe"
     };
 
     static final String[] FILTER_IDS = {
@@ -554,7 +554,7 @@ public final class FilmStyle extends MasterStyle {
     };
 
     static final String[] FILTER_LABELS = {
-        "无",
+        "Brak",
         "85B (5500K→3200K)",
         "85 (5500K→3400K)",
         "85C (5500K→3800K)",
@@ -562,32 +562,32 @@ public final class FilmStyle extends MasterStyle {
         "80B (3400K→5500K)",
         "80C (3800K→5500K)",
         "80D (4200K→5500K)",
-        "81 (+9 mired 微暖)",
-        "81A (+18 mired 暖调)",
-        "81B (+27 mired 暖调)",
-        "81C (+35 mired 较暖)",
-        "81EF (+53 mired 强暖)",
-        "82 (-10 mired 微冷)",
-        "82A (-21 mired 冷调)",
-        "82B (-32 mired 较冷)",
-        "82C (-45 mired 强冷)",
-        "#8 黄镜 (K2)",
-        "#12 减蓝镜",
-        "#15 深黄镜 (G)",
-        "#16 黄橙镜",
-        "#21 橙镜",
-        "#23A 浅红镜",
-        "#25 红镜 (A)",
-        "#29 深红镜 (F)",
-        "#70 暗红镜",
-        "#11 黄绿镜 (X1)",
-        "#47 三色蓝镜",
-        "#47B 深蓝镜",
-        "#58 三色绿镜",
-        "#61 深绿镜",
-        "#2B UV 镜",
-        "#2E UV 镜",
-        "Didymium 增色镜",
+        "81 (+9 mired lekko ciepły)",
+        "81A (+18 mired ciepły)",
+        "81B (+27 mired ciepły)",
+        "81C (+35 mired cieplejszy)",
+        "81EF (+53 mired mocno ciepły)",
+        "82 (-10 mired lekko chłodny)",
+        "82A (-21 mired chłodny)",
+        "82B (-32 mired chłodniejszy)",
+        "82C (-45 mired mocno chłodny)",
+        "#8 Żółty (K2)",
+        "#12 Minus Blue",
+        "#15 Ciemnożółty (G)",
+        "#16 Żółtopomarańczowy",
+        "#21 Pomarańczowy",
+        "#23A Jasnoczerwony",
+        "#25 Czerwony (A)",
+        "#29 Ciemnoczerwony (F)",
+        "#70 Głęboka czerwień",
+        "#11 Żółtozielony (X1)",
+        "#47 Niebieski trójbarwny",
+        "#47B Ciemnoniebieski",
+        "#58 Zielony trójbarwny",
+        "#61 Ciemnozielony",
+        "#2B UV",
+        "#2E UV",
+        "Didymium",
         "CC05R",
         "CC10R",
         "CC20R",
@@ -627,40 +627,40 @@ public final class FilmStyle extends MasterStyle {
     };
 
     static final String[] FILTER_GROUP = {
-        "无滤镜",
-        "色温转换",
-        "色温转换",
-        "色温转换",
-        "色温转换",
-        "色温转换",
-        "色温转换",
-        "色温转换",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "暖冷平衡",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "黑白与反差",
-        "特色光学",
-        "特色光学",
-        "特色光学",
+        "Bez filtru",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Konwersja temp.",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Balans ciepło–zimno",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Kontrast i cz.-b.",
+        "Specjalne",
+        "Specjalne",
+        "Specjalne",
         "CC补偿",
         "CC补偿",
         "CC补偿",
@@ -700,205 +700,190 @@ public final class FilmStyle extends MasterStyle {
     };
 
     static final String[] FILTER_SUMMARY = {
-        "不加镜头前光学玻璃滤镜",
-        "日光下拍摄灯光片（如 500T / 800T）校色至自然肤色，或作强暖调使用",
-        "强暖转换镜：日光拍 A 型灯光片或赋予日景浓郁琥珀暖意",
-        "温和暖转换镜：比 85 更清淡的琥珀暖色",
-        "强蓝转换镜：钨丝灯光下拍摄日光片消除严重偏黄",
-        "中蓝转换镜：摄影棚灯光矫正为标准日光白平衡",
-        "轻蓝转换镜：闪光灯或混合暖光下的轻微冷调校准",
-        "微蓝转换镜：矫正清晨或夕阳暖光",
-        "轻度消青暖调，让阴天皮肤微带血色",
-        "经典人像暖镜：提亮肤色光泽、柔和阴天青蓝",
-        "中度暖调滤镜：增添日光感与暖黄氛围",
-        "明显暖调滤镜：压青提暖，适合阴雨天或逆光人像",
-        "高浓度暖调镜：接近夕阳金光的浓厚暖色调",
-        "轻度去黄冷镜：提纯白色与冷调阴影",
-        "经典冷调滤镜：削弱清晨或白炽灯暖黄",
-        "中度冷蓝平衡镜：还原中性冷峻影调",
-        "高浓度冷蓝镜：在强暖光下恢复清冷蓝色",
-        "经典黑白标配：温和压暗蓝天，凸显白云并提亮肤色",
-        "彻底切蓝并保留黄绿：航拍穿透雾霾、拉高黑白反差",
-        "强效黄镜：大幅压暗晴空与阴影蓝调，立体感显著增强",
-        "介于黄与橙之间：进一步压暗天空并提亮暖色砖石与皮肤",
-        "经典黑白风光镜：深沉蓝天、强力去除皮肤瑕疵感",
-        "锐利戏剧感黑白反差，木质与皮肤呈现光滑质感",
-        "标志性浓烈黑白对比：蓝天近黑、白云锐利突出",
-        "极限强对比黑白效果：天空压至墨黑、白墙与云朵极具张力",
-        "极窄深红透光：仅保留 660nm 以上深红光，呈极强暗调风格",
-        "黑白人像与森林利器：提亮植物嫩绿并柔化浅肤血色",
-        "仅透蓝紫光：提亮蓝天与阴影薄雾，令红花与暖色大幅变暗",
-        "窄带深蓝光镜：呈现近似早期盲色老底片的浓重影调",
-        "窄带纯绿光镜：极大提亮叶片青翠感并压暗红橙物体",
-        "极窄深绿透光：强力分离绿植层次，适合实验黑白与风光",
-        "吸收紫外线与微弱蓝紫散射，略微净洁高光",
-        "415nm 截止护镜：轻微去除远景蓝紫雾感，略带一丝暖意",
-        "选择性吸收 578nm 钠黄杂光：强化红橙秋叶与绿植的色彩分离",
-        "光学色彩补偿 05 档（偏向红色）",
-        "光学色彩补偿 10 档（偏向红色）",
-        "光学色彩补偿 20 档（偏向红色）",
-        "光学色彩补偿 30 档（偏向红色）",
-        "光学色彩补偿 40 档（偏向红色）",
-        "光学色彩补偿 50 档（偏向红色）",
-        "光学色彩补偿 05 档（偏向绿色）",
-        "光学色彩补偿 10 档（偏向绿色）",
-        "光学色彩补偿 20 档（偏向绿色）",
-        "光学色彩补偿 30 档（偏向绿色）",
-        "光学色彩补偿 40 档（偏向绿色）",
-        "光学色彩补偿 50 档（偏向绿色）",
-        "光学色彩补偿 05 档（偏向蓝色）",
-        "光学色彩补偿 10 档（偏向蓝色）",
-        "光学色彩补偿 20 档（偏向蓝色）",
-        "光学色彩补偿 30 档（偏向蓝色）",
-        "光学色彩补偿 40 档（偏向蓝色）",
-        "光学色彩补偿 50 档（偏向蓝色）",
-        "光学色彩补偿 05 档（偏向青色）",
-        "光学色彩补偿 10 档（偏向青色）",
-        "光学色彩补偿 20 档（偏向青色）",
-        "光学色彩补偿 30 档（偏向青色）",
-        "光学色彩补偿 40 档（偏向青色）",
-        "光学色彩补偿 50 档（偏向青色）",
-        "光学色彩补偿 05 档（偏向品红色）",
-        "光学色彩补偿 10 档（偏向品红色）",
-        "光学色彩补偿 20 档（偏向品红色）",
-        "光学色彩补偿 30 档（偏向品红色）",
-        "光学色彩补偿 40 档（偏向品红色）",
-        "光学色彩补偿 50 档（偏向品红色）",
-        "光学色彩补偿 05 档（偏向黄色）",
-        "光学色彩补偿 10 档（偏向黄色）",
-        "光学色彩补偿 20 档（偏向黄色）",
-        "光学色彩补偿 30 档（偏向黄色）",
-        "光学色彩补偿 40 档（偏向黄色）",
-        "光学色彩补偿 50 档（偏向黄色）"
+        "Bez szklanego filtru przed obiektywem",
+        "Korekcja filmów żarowych (np. 500T / 800T) w świetle dziennym lub mocne ocieplenie",
+        "Mocny filtr ocieplający do filmów typu A w słońcu albo głębokiego bursztynu",
+        "Łagodniejszy filtr ocieplający niż 85",
+        "Mocny filtr niebieski do filmów dziennych w świetle żarowym",
+        "Średni filtr niebieski korygujący oświetlenie studyjne do światła dziennego",
+        "Lekki filtr niebieski do lampy błyskowej i mieszanego ciepłego światła",
+        "Delikatny filtr niebieski łagodzący światło poranka i zachodu",
+        "Lekko tłumi cyjan i ociepla skórę w pochmurny dzień",
+        "Klasyczny portretowy filtr ocieplający skórę",
+        "Średnie ocieplenie dodające słonecznego klimatu",
+        "Wyraźne ocieplenie na deszczową pogodę i zdjęcia pod światło",
+        "Mocny filtr ocieplający o barwie złotego zachodu słońca",
+        "Lekki filtr chłodzący oczyszczający biele i cienie",
+        "Klasyczny filtr chłodzący redukujący ciepło żarówek",
+        "Średni filtr niebieski przywracający neutralny chłód",
+        "Mocny filtr chłodzący do bardzo ciepłego oświetlenia",
+        "Klasyk cz.-b.: lekko przyciemnia niebo i rozjaśnia skórę",
+        "Odcinając błękit, przebija zamglenie i podnosi kontrast cz.-b.",
+        "Mocny żółty filtr wyraźnie przyciemniający błękitne niebo",
+        "Pośredni między żółtym a pomarańczowym — rozjaśnia cegłę i skórę",
+        "Klasyczny krajobrazowy filtr cz.-b.: ciemne niebo i gładsza cera",
+        "Wyrazisty kontrast cz.-b. wygładzający drewno i skórę",
+        "Mocny kontrast cz.-b.: bardzo ciemne niebo i ostre chmury",
+        "Ekstremalny kontrast cz.-b. z niemal czarnym niebem",
+        "Wąskopasmowa głęboka czerwień powyżej 660 nm",
+        "Portret i las w cz.-b.: rozjaśnia zieleń i łagodzi odcień skóry",
+        "Przepuszcza niebieskofioletowe światło, przyciemniając czerwienie",
+        "Wąski ciemnoniebieski filtr w stylu dawnych materiałów ortochromatycznych",
+        "Wąski zielony filtr rozjaśniający liście i przyciemniający czerwienie",
+        "Bardzo wąska ciemna zieleń do eksperymentów cz.-b.",
+        "Pochłania UV i lekko oczyszcza światła",
+        "Odcina poniżej 415 nm, minimalnie ocieplając daleki plan",
+        "Tłumi żółte światło sodowe 578 nm, podbijając czerwienie jesieni i zieleń",
+        "Korekcja barwna CC 05 (czerwień)",
+        "Korekcja barwna CC 10 (czerwień)",
+        "Korekcja barwna CC 20 (czerwień)",
+        "Korekcja barwna CC 30 (czerwień)",
+        "Korekcja barwna CC 40 (czerwień)",
+        "Korekcja barwna CC 50 (czerwień)",
+        "Korekcja barwna CC 05 (zieleń)",
+        "Korekcja barwna CC 10 (zieleń)",
+        "Korekcja barwna CC 20 (zieleń)",
+        "Korekcja barwna CC 30 (zieleń)",
+        "Korekcja barwna CC 40 (zieleń)",
+        "Korekcja barwna CC 50 (zieleń)",
+        "Korekcja barwna CC 05 (niebieski)",
+        "Korekcja barwna CC 10 (niebieski)",
+        "Korekcja barwna CC 20 (niebieski)",
+        "Korekcja barwna CC 30 (niebieski)",
+        "Korekcja barwna CC 40 (niebieski)",
+        "Korekcja barwna CC 50 (niebieski)",
+        "Korekcja barwna CC 05 (cyjan)",
+        "Korekcja barwna CC 10 (cyjan)",
+        "Korekcja barwna CC 20 (cyjan)",
+        "Korekcja barwna CC 30 (cyjan)",
+        "Korekcja barwna CC 40 (cyjan)",
+        "Korekcja barwna CC 50 (cyjan)",
+        "Korekcja barwna CC 05 (magenta)",
+        "Korekcja barwna CC 10 (magenta)",
+        "Korekcja barwna CC 20 (magenta)",
+        "Korekcja barwna CC 30 (magenta)",
+        "Korekcja barwna CC 40 (magenta)",
+        "Korekcja barwna CC 50 (magenta)",
+        "Korekcja barwna CC 05 (żółty)",
+        "Korekcja barwna CC 10 (żółty)",
+        "Korekcja barwna CC 20 (żółty)",
+        "Korekcja barwna CC 30 (żółty)",
+        "Korekcja barwna CC 40 (żółty)",
+        "Korekcja barwna CC 50 (żółty)"
     };
 
     static final int[] FILTER_CODE = {-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74};
     // </generated>
 
-    // 成片方式: the first is the film's own print medium.
     static final String[] FINISH_IDS = {"match", "digital", "edge", "crystal", "endura", "v2383", "v2393", "eterna", "exr", "eterna3521", "agfa",
         "negative", "ilfo_cps", "ilfo_clm"};
-    static final String[] FINISH_LABELS = {"与胶片匹配", "数字参考", "彩纸 Kodak Ektacolor Edge", "彩纸 Fujifilm Crystal Archive",
-        "彩纸 Kodak Endura Premier", "电影拷贝 Kodak Vision 2383", "电影拷贝 Kodak Vision 2393", "电影拷贝 Fujifilm Eterna-CP",
-        "电影拷贝 Kodak Eastman EXR 5386", "电影拷贝 Fujifilm Eterna-CP 3521XD", "电影拷贝 Agfa CP30", "直接看底片",
-        "正片纸 Ilfochrome 高反差", "正片纸 Ilfochrome 标准"};
-    static final String[] FINISH_SUMMARIES = {"", "不经印相，直接屏幕还原", "RA-4 彩色相纸", "RA-4 彩色相纸",
-        "RA-4 彩色相纸", "影院放映拷贝（氙灯）", "影院放映拷贝（氙灯）", "影院放映拷贝（氙灯）", "影院放映拷贝（氙灯）", "影院放映拷贝（氙灯）",
-        "影院放映拷贝（氙灯）", "透射灯箱直看负片", "反转片印正片相纸", "反转片印正片相纸"};
-    // finish index -> native print code (cpp/style_film.cpp kPrints), -1 = the film's own
+    static final String[] FINISH_LABELS = {"Dopasowane do filmu", "Odniesienie cyfrowe", "Papier Kodak Ektacolor Edge", "Papier Fujifilm Crystal Archive",
+        "Papier Kodak Endura Premier", "Kopia Kodak Vision 2383", "Kopia Kodak Vision 2393", "Kopia Fujifilm Eterna-CP",
+        "Kopia Kodak Eastman EXR 5386", "Kopia Fujifilm Eterna-CP 3521XD", "Kopia Agfa CP30", "Podgląd negatywu",
+        "Ilfochrome wysoki kontrast", "Ilfochrome standard"};
+    static final String[] FINISH_SUMMARIES = {"", "Bez papieru — bezpośredni odczyt", "Papier barwny RA-4", "Papier barwny RA-4",
+        "Papier barwny RA-4", "Kopia kinowa (lampa ksenonowa)", "Kopia kinowa (lampa ksenonowa)", "Kopia kinowa (lampa ksenonowa)", "Kopia kinowa (lampa ksenonowa)", "Kopia kinowa (lampa ksenonowa)",
+        "Kopia kinowa (lampa ksenonowa)", "Negatyw na stole podświetlanym", "Papier pozytywowy do slajdów", "Papier pozytywowy do slajdów"};
     private static final int[] PRINT_CODE = {-1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, -1, 9, 10};
     private static final int MATCH = 0, DIGITAL = 1, NEGATIVE = 11, FIRST_POSITIVE_PAPER = 12;
 
     static final String[] PUSH_IDS = {"standard", "minus1", "plus1", "plus2", "plus4", "minus2", "plus3", "minus1_3", "plus0_7"};
-    static final String[] PUSH_LABELS = {"标准", "少显影 1 档", "多显影 1 档", "多显影 2 档", "多显影 4 档",
-        "少显影 2 档", "多显影 3 档", "少显影 1⅓ 档", "多显影 ⅔ 档"};
-    private static final String[] PUSH_SUMMARIES = {"按标称感光度正常冲洗", "降反差拉冲：负片柔和减对比，反转片高光更透亮",
-        "推冲 +1 档：负片反差与浓郁度提升，反转片高光更稳", "推冲 +2 档：负片高反差更浓重，反转片余量与暗部有变化", "推冲 +4 档：航拍卷极限强反差与高饱和",
-        "大幅拉冲 -2 档：电影/高感黑白显著降反差、保亮部宽容度", "极限推冲 +3 档：强力拉高黑位与高光反差",
-        "FP4 Plus EI 50 细腻低反差冲洗", "FP4 Plus EI 200 轻度提对比冲洗"};
+    static final String[] PUSH_LABELS = {"Standardowe", "Niedowołanie -1 EV", "Forsowanie +1 EV", "Forsowanie +2 EV", "Forsowanie +4 EV",
+        "Niedowołanie -2 EV", "Forsowanie +3 EV", "Niedowołanie -1⅓ EV", "Forsowanie +⅔ EV"};
+    private static final String[] PUSH_SUMMARIES = {"Nominalny czas wywoływania", "Łagodniejszy kontrast w negatywie, jaśniejsze światła na slajdzie",
+        "Forsowanie +1 EV: głębszy kontrast i nasycenie", "Forsowanie +2 EV: mocny kontrast i głębia cieni", "Forsowanie +4 EV: ekstremalny kontrast filmu lotniczego",
+        "Głębokie niedowołanie -2 EV: bardzo duży zapas w światłach", "Ekstremalne forsowanie +3 EV: twarda czerń i światła",
+        "FP4 Plus EI 50 — delikatny niski kontrast", "FP4 Plus EI 200 — lekko podbity kontrast"};
     static final float[] PUSH_STOPS = {0f, -1f, 1f, 2f, 4f, -2f, 3f, -1.3333f, 0.6667f};
     static final String[] LIGHT_IDS = {"default", "d50", "daylight", "tungsten"};
-    static final String[] LIGHT_LABELS = {"与成片方式匹配", "D50 看片灯箱", "日光", "钨丝灯"};
-    private static final String[] LIGHT_SUMMARIES = {"跟随成片介质默认光源", "5000K 标准看片白光", "6500K 日光：微收红橙、微提蓝青",
-        "2856K 钨丝灯：提亮红橙肤色，压深青绿"};
+    static final String[] LIGHT_LABELS = {"Dopasowane do medium", "Stół D50", "Światło dzienne", "Żarówka"};
+    private static final String[] LIGHT_SUMMARIES = {"Domyślne światło wybranego medium", "5000 K standardowe światło oceny", "6500 K światło dzienne",
+        "2856 K ciepłe światło żarowe"};
     private static final float[] LIGHT_KELVIN = {0, 5003, 6504, 2856};
     static final String[] GRADE_IDS = {"standard", "soft", "hard"};
-    static final String[] GRADE_LABELS = {"标准", "软", "硬"};
-    private static final String[] GRADE_SUMMARIES = {"标准反差", "低反差柔调", "高反差硬调"};
+    static final String[] GRADE_LABELS = {"Standard", "Miękki", "Twardy"};
+    private static final String[] GRADE_SUMMARIES = {"Standardowy kontrast", "Miękki niski kontrast", "Twardy wysoki kontrast"};
     private static final float[] GRADE_VALUE = {2, 1, 3.5f};
     static final String[] STYLE_IDS = {"reference", "graded"};
-    static final String[] STYLE_LABELS = {"固定曝光", "分级印相"};
-    private static final String[] STYLE_SUMMARIES = {"固定参考曝光直读", "按相纸软硬定反差"};
+    static final String[] STYLE_LABELS = {"Stała ekspozycja", "Gradacja papieru"};
+    private static final String[] STYLE_SUMMARIES = {"Bezpośredni odczyt referencyjny", "Kontrast według twardości papieru"};
     static final String[] FLASH_IDS = {"off", "light", "heavy"};
-    static final String[] FLASH_LABELS = {"关", "轻", "重"};
-    private static final String[] FLASH_SUMMARIES = {"", "轻微预曝相纸：负片纸压柔中高光，正片纸轻抬暗部", "强预曝相纸：负片纸明显沉降亮部，正片纸柔化暗部"};
+    static final String[] FLASH_LABELS = {"Wył.", "Lekkie", "Mocne"};
+    private static final String[] FLASH_SUMMARIES = {"", "Lekkie pre-naświetlenie papieru", "Mocne pre-naświetlenie papieru"};
     private static final float[] FLASH_AMOUNT = {0, 0.02f, 0.05f};
 
-    // Grain and halation are laid on the capture at the filter node (film_spatial.cpp); on is the first option, the default.
     static final String[] ON_OFF_IDS = {"on", "off"};
-    static final String[] ON_OFF_LABELS = {"开", "关"};
-    private static final String[] GRAIN_SUMMARIES = {"按片种实测粒度，在底片密度上起伏", "不加颗粒"};
-    private static final String[] HALATION_SUMMARIES = {"强光穿过乳剂经片基背面反射，在亮处周围泛出红晕", "不加光晕"};
+    static final String[] ON_OFF_LABELS = {"Wł.", "Wył."};
+    private static final String[] GRAIN_SUMMARIES = {"Fizyczna ziarnistość dopasowana do gęstości filmu", "Bez ziarna"};
+    private static final String[] HALATION_SUMMARIES = {"Czerwonawe rozproszenie silnych świateł od podłoża filmu", "Bez halacji"};
     private static final String GRAIN_KEY = "master_look_grain", HALATION_KEY = "master_look_halation";
 
-    // The frame the picture is taken as, for the grain and the halation: a film's grain and its base's scatter have a physical size, so the
-    // same film looks finer on a larger frame. The first option is the default.
     static final String[] FRAME_IDS = {"mf645", "half", "f135", "mf66", "mf67", "lf45"};
-    static final String[] FRAME_LABELS = {"中画幅 645", "半格", "35mm", "中画幅 6×6", "中画幅 6×7", "大画幅 4×5"};
-    private static final String[] FRAME_SUMMARIES = {"56×41.5 mm：颗粒细，光晕收", "18×24 mm：颗粒更粗，光晕更散", "36×24 mm：标准 135 画幅",
-        "56×56 mm：颗粒更细", "56×70 mm：颗粒很细", "102×127 mm：颗粒极细，光晕极收"};
-    // Clipped samples carry no record of how far above sensor saturation a light source stood. Each option is a composite profile coupling
-    // core admission, surround contrast response, ramp transition damping, macro bright-sheet tolerance, backlit-opening floor and peak gain.
+    static final String[] FRAME_LABELS = {"Średni 645", "Półklatka", "35 mm", "Średni 6×6", "Średni 6×7", "Wielki 4×5"};
+    private static final String[] FRAME_SUMMARIES = {"56×41,5 mm: drobne ziarno, zwarta halacja", "18×24 mm: grubsze ziarno, szersza halacja", "36×24 mm: standardowa klatka 135",
+        "56×56 mm: drobniejsze ziarno", "56×70 mm: bardzo drobne ziarno", "102×127 mm: minimalne ziarno i halacja"};
     static final String[] BOOST_IDS = {"moderate", "gentle", "bold"};
-    static final String[] BOOST_LABELS = {"适中", "保守", "激进"};
-    private static final String[] BOOST_SUMMARIES = {"均衡放开点线光源、近距灯具与逆光门窗，压制阴天与大面积白墙",
-        "仅高反差紧凑强光源触发，严格抑制漫反射亮面与柔边高光", "积极响应各类直射灯具、暖色霓虹、眩光高光与室内逆光窗景"};
+    static final String[] BOOST_LABELS = {"Umiarkowana", "Ostrożna", "Mocna"};
+    private static final String[] BOOST_SUMMARIES = {"Zrównoważona reakcja na lampy i okna pod światło bez rozlewania po białych ścianach",
+        "Działa tylko wokół małych, bardzo jasnych źródeł światła", "Mocno podkreśla latarnie, neony i okna pod światło"};
     private static final String FRAME_KEY = "master_look_frame", BOOST_KEY = "master_look_boost";
 
     private static final String FILM_KEY = "master_look_film", FINISH_KEY = "master_look_finish", PUSH_KEY = "master_look_push",
         FILTER_KEY = "master_look_filter", LIGHT_KEY = "master_look_light",
         GRADE_KEY = "master_look_grade", STYLE_KEY = "master_look_style", FLASH_KEY = "master_look_flash";
 
-    private static final Choice FILM = new Choice("胶片", FILM_KEY, FILM_IDS, FILM_LABELS, summaries(), ALWAYS);
-    // The first option is the film's own finish (the default); it is shown under the name of what it is, and that finish is not
-    // listed a second time.
-    private static final Choice FINISH = new Choice("成片方式", FINISH_KEY, FINISH_IDS, FINISH_LABELS, FINISH_SUMMARIES, ALWAYS,
-        // A reflection-print reversal film (instant film) is its own finish: no positive paper, which is for projected slides.
+    private static final Choice FILM = new Choice("Film", FILM_KEY, FILM_IDS, FILM_LABELS, summaries(), ALWAYS);
+    private static final Choice FINISH = new Choice("Wykończenie", FINISH_KEY, FINISH_IDS, FINISH_LABELS, FINISH_SUMMARIES, ALWAYS,
         (index, s) -> isPositive(film(s)) ? index == MATCH || (index >= FIRST_POSITIVE_PAPER && !FILM_REFLECTION[film(s)].equals("1"))
                                           : index < FIRST_POSITIVE_PAPER && index != nativeFinish(film(s)));
     static {
         FINISH.labelOf = (index, s) -> {
             if (index != MATCH) return FINISH_LABELS[index];
             int film = film(s);
-            if (isPositive(film)) return FILM_REFLECTION[film].equals("1") ? "相纸成片" : "直接看片";
+            if (isPositive(film)) return FILM_REFLECTION[film].equals("1") ? "Odbitka natychmiastowa" : "Bezpośredni slajd";
             return FINISH_LABELS[nativeFinish(film)] + "（原配）";
         };
     }
-    private static final Choice PUSH = new Choice("冲洗", PUSH_KEY, PUSH_IDS, PUSH_LABELS, PUSH_SUMMARIES, s -> pushes(film(s)).length > 1,
+    private static final Choice PUSH = new Choice("Wywoływanie", PUSH_KEY, PUSH_IDS, PUSH_LABELS, PUSH_SUMMARIES, s -> pushes(film(s)).length > 1,
         (index, s) -> index == 0 || hasPush(film(s), PUSH_STOPS[index]));
-    private static final Choice FILTER = new Choice("镜头滤镜", FILTER_KEY, FILTER_IDS, FILTER_LABELS, FILTER_GROUP, ALWAYS);
-    private static final Choice LIGHT = new Choice("看片灯", LIGHT_KEY, LIGHT_IDS, LIGHT_LABELS, LIGHT_SUMMARIES, s -> medium(s) == 2);
-    private static final Choice STYLE = new Choice("数字参考样式", STYLE_KEY, STYLE_IDS, STYLE_LABELS, STYLE_SUMMARIES,
+    private static final Choice FILTER = new Choice("Filtr obiektywowy", FILTER_KEY, FILTER_IDS, FILTER_LABELS, FILTER_GROUP, ALWAYS);
+    private static final Choice LIGHT = new Choice("Światło podglądu", LIGHT_KEY, LIGHT_IDS, LIGHT_LABELS, LIGHT_SUMMARIES, s -> medium(s) == 2);
+    private static final Choice STYLE = new Choice("Styl odniesienia cyfrowego", STYLE_KEY, STYLE_IDS, STYLE_LABELS, STYLE_SUMMARIES,
         s -> medium(s) == 0 && !isPositive(film(s)));
-    private static final Choice GRADE = new Choice("纸张软硬", GRADE_KEY, GRADE_IDS, GRADE_LABELS, GRADE_SUMMARIES,
+    private static final Choice GRADE = new Choice("Twardość papieru", GRADE_KEY, GRADE_IDS, GRADE_LABELS, GRADE_SUMMARIES,
         s -> medium(s) == 0 && !isPositive(film(s)) && s.get(STYLE_KEY) == 1);
-    private static final Choice FLASH = new Choice("印相预闪", FLASH_KEY, FLASH_IDS, FLASH_LABELS, FLASH_SUMMARIES, s -> medium(s) == 2);
-    private static final Choice GRAIN = new Choice("颗粒", GRAIN_KEY, ON_OFF_IDS, ON_OFF_LABELS, GRAIN_SUMMARIES, ALWAYS);
-    private static final Choice HALATION = new Choice("光晕", HALATION_KEY, ON_OFF_IDS, ON_OFF_LABELS, HALATION_SUMMARIES, ALWAYS);
-    private static final Choice FRAME = new Choice("画幅", FRAME_KEY, FRAME_IDS, FRAME_LABELS, FRAME_SUMMARIES,
+    private static final Choice FLASH = new Choice("Naświetlanie wstępne papieru", FLASH_KEY, FLASH_IDS, FLASH_LABELS, FLASH_SUMMARIES, s -> medium(s) == 2);
+    private static final Choice GRAIN = new Choice("Ziarno", GRAIN_KEY, ON_OFF_IDS, ON_OFF_LABELS, GRAIN_SUMMARIES, ALWAYS);
+    private static final Choice HALATION = new Choice("Halacja", HALATION_KEY, ON_OFF_IDS, ON_OFF_LABELS, HALATION_SUMMARIES, ALWAYS);
+    private static final Choice FRAME = new Choice("Format klatki", FRAME_KEY, FRAME_IDS, FRAME_LABELS, FRAME_SUMMARIES,
         s -> s.get(GRAIN_KEY) <= 0 || s.get(HALATION_KEY) <= 0);
-    private static final Choice BOOST = new Choice("光源补偿", BOOST_KEY, BOOST_IDS, BOOST_LABELS, BOOST_SUMMARIES, s -> s.get(HALATION_KEY) <= 0);
+    private static final Choice BOOST = new Choice("Kompensacja świateł", BOOST_KEY, BOOST_IDS, BOOST_LABELS, BOOST_SUMMARIES, s -> s.get(HALATION_KEY) <= 0);
 
-    // Enlarger colour head: filtration beyond the neutral head, in density (shown for reflection papers).
-    private static final Param HEAD_Y = new Param("head_y", "master_film_head_y", "印相色温", "", 100, -10, 10, 0,
-        "放大机黄滤镜：彩纸负暖正冷（正片纸相反）");
-    private static final Param HEAD_M = new Param("head_m", "master_film_head_m", "印相色调", "", 100, -10, 10, 0,
-        "放大机品红滤镜：彩纸负品红压暗、正绿提亮（正片纸相反）");
-    private static final Param LIGHT_R = new Param("light_r", "master_film_light_r", "红光配光", " 格", 1, -24, 25, 0,
-        "电影印片机红灯号（基准 25 格）：加灯偏青、减灯偏红");
-    private static final Param LIGHT_G = new Param("light_g", "master_film_light_g", "绿光配光", " 格", 1, -24, 25, 0,
-        "电影印片机绿灯号（基准 25 格）：加灯偏品红、减灯偏绿");
-    private static final Param LIGHT_B = new Param("light_b", "master_film_light_b", "蓝光配光", " 格", 1, -24, 25, 0,
-        "电影印片机蓝灯号（基准 25 格）：加灯偏黄、减灯偏蓝");
-    private static final Param SHADOW = new Param("shadow", "master_film_shadow", "暗部多留细节", "%", 100, 0, 100, 0,
-        "暗房局部遮挡，提回暗部层次");
-    private static final Param HIGHLIGHT = new Param("highlight", "master_film_highlight", "亮部多留细节", "%", 100, 0, 100, 0,
-        "暗房局部加光，压回高光层次");
-    // Both are continuous physical quantities in the engine (retained-silver fraction, DIR coupler scale), not archive data: a
-    // slider loses nothing a choice would have kept.
-    private static final Param BLEACH = new Param("bleach", "master_film_bleach", "漂白跳过", "%", 100, 0, 100, 0,
-        "冲洗保留银盐，压低饱和度并加重反差");
-    private static final Param DIR = new Param("dir", "master_film_dir", "颜色分离", "%", 100, 0, 200, 100,
-        "色层显影抑制强度；100% 为原片，调高色彩更纯");
-    // A model (linear stops of fog and fade per decade), not archived "really expired" data either: continuous, matching the
-    // engine's own expiredYears clamp (0..40).
-    private static final Param AGE = new Param("expired", "master_film_age", "过期年数", " 年", 1, 0, 40, 0,
-        "模拟热老化本底灰雾：暗部泛起青蓝灰雾，中灰保持稳定");
-    private static final Param FILM_FLASH = new Param("film_preflash", "master_film_preflash", "底片预闪", "%", 100, 0, 25, 0,
-        "均匀预曝底片，抬亮暗部并柔化反差");
+    private static final Param HEAD_Y = new Param("head_y", "master_film_head_y", "Temperatura odbitki", "", 100, -10, 10, 0,
+        "Żółty filtr powiększalnika: minus ociepla, plus ochładza");
+    private static final Param HEAD_M = new Param("head_m", "master_film_head_m", "Odcień odbitki", "", 100, -10, 10, 0,
+        "Magentowy filtr powiększalnika: balans magenta–zieleń");
+    private static final Param LIGHT_R = new Param("light_r", "master_film_light_r", "Światło kopiarki R", " krok", 1, -24, 25, 0,
+        "Kanał czerwony kopiarki (baza 25): wyżej = cyjan, niżej = czerwień");
+    private static final Param LIGHT_G = new Param("light_g", "master_film_light_g", "Światło kopiarki G", " krok", 1, -24, 25, 0,
+        "Kanał zielony kopiarki (baza 25): wyżej = magenta, niżej = zieleń");
+    private static final Param LIGHT_B = new Param("light_b", "master_film_light_b", "Światło kopiarki B", " krok", 1, -24, 25, 0,
+        "Kanał niebieski kopiarki (baza 25): wyżej = żółć, niżej = niebieski");
+    private static final Param SHADOW = new Param("shadow", "master_film_shadow", "Detale w cieniach", "%", 100, 0, 100, 0,
+        "Miejscowe osłabienie cieni (dodging)");
+    private static final Param HIGHLIGHT = new Param("highlight", "master_film_highlight", "Detale w światłach", "%", 100, 0, 100, 0,
+        "Miejscowe doświetlenie świateł (burning)");
+    private static final Param BLEACH = new Param("bleach", "master_film_bleach", "Pominięcie wybielania", "%", 100, 0, 100, 0,
+        "Pozostawia srebro w emulsji: niższe nasycenie i wyższy kontrast");
+    private static final Param DIR = new Param("dir", "master_film_dir", "Separacja barw", "%", 100, 0, 200, 100,
+        "Hamowanie międzywarstwowe DIR; 100% = wartość fabryczna");
+    private static final Param AGE = new Param("expired", "master_film_age", "Wiek filmu", " lat", 1, 0, 40, 0,
+        "Zadymienie termiczne przeterminowanej emulsji przy stałej szarości");
+    private static final Param FILM_FLASH = new Param("film_preflash", "master_film_preflash", "Pre-naświetlenie negatywu", "%", 100, 0, 25, 0,
+        "Równomierne naświetlenie wstępne podnoszące cienie");
 
     FilmStyle() {
-        super(3, "胶片", "胶片模拟");
+        super(3, "Film", "Symulacja filmu analogowego");
     }
 
     private static String[] summaries() {
@@ -928,7 +913,6 @@ public final class FilmStyle extends MasterStyle {
         return index >= 0 && index < PUSH_STOPS.length ? PUSH_STOPS[index] : 0f;
     }
 
-    /** The finish index of a negative film's own print. */
     private static int nativeFinish(int film) {
         return Integer.parseInt(FILM_NATIVE[film]);
     }
@@ -948,14 +932,12 @@ public final class FilmStyle extends MasterStyle {
         return false;
     }
 
-    /** The chosen finish, the film's own when the stored choice does not belong to this film. */
     private static int finish(IntLookup s) {
         int index = s.get(FINISH_KEY);
         if (index < 0 || index >= FINISH_IDS.length || !FINISH.offered(index, s)) return MATCH;
         return index;
     }
 
-    /** 0 digital reference (a reversal film's direct view too), 1 negative view, 2 print. */
     private static int medium(IntLookup s) {
         int finish = finish(s);
         int film = film(s);
@@ -964,7 +946,6 @@ public final class FilmStyle extends MasterStyle {
         return finish == NEGATIVE ? 1 : 2;
     }
 
-    /** Whether the print is a projected film (not a reflection paper). */
     private static boolean projected(IntLookup s) {
         int finish = finish(s);
         if (finish == MATCH) return FILM_PROJECTED[film(s)].equals("1");
@@ -980,8 +961,6 @@ public final class FilmStyle extends MasterStyle {
     }
 
     @Override public Param[] params(IntLookup s) {
-        // DIR (colour separation) is the developer's own property: it applies under every finish, not print alone; the same
-        // goes for age (expired film) -- every film can be aged regardless of how the result is finished.
         int f = film(s);
         boolean mono = isMonochrome(f);
         boolean dir = FILM_DIR[f].equals("1");
@@ -1023,7 +1002,6 @@ public final class FilmStyle extends MasterStyle {
         if (FILTER_CODE[filterIdx] >= 0) out.put("filter", (float) FILTER_CODE[filterIdx]);
         int push = index(s.get(PUSH_KEY), PUSH_STOPS.length);
         out.put("push", hasPush(film, PUSH_STOPS[push]) ? PUSH_STOPS[push] : 0f);
-        // expired / dir / bleach: see allParams() -- generic MasterStyle.Param settings, added by MasterColor.addParams.
         out.put("grain", s.get(GRAIN_KEY) <= 0 ? 1f : 0f);
         out.put("halation", s.get(HALATION_KEY) <= 0 ? 1f : 0f);
         out.put("frame", (float) index(s.get(FRAME_KEY), FRAME_IDS.length));
@@ -1035,7 +1013,6 @@ public final class FilmStyle extends MasterStyle {
         return out;
     }
 
-    /** Whether the film gets grain or halation on the capture: both are laid at the filter node, which must then run. */
     public static boolean spatial(IntLookup s) {
         return s.get(GRAIN_KEY) <= 0 || s.get(HALATION_KEY) <= 0;
     }
