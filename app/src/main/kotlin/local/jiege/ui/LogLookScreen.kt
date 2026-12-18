@@ -85,7 +85,7 @@ internal fun LogLookScreen(
     var pick by remember(base) { mutableIntStateOf(store.getInt(LogStyle.pickKey(base))) }
     val imported = remember(base) { mutableStateListOf<LogLutStore.Item>() }
     var busyMessage by remember { mutableStateOf<String?>(null) }
-    var lastBusyMessage by remember { mutableStateOf("正在处理…") }
+    var lastBusyMessage by remember { mutableStateOf("Przetwarzanie…") }
     busyMessage?.let { lastBusyMessage = it }
     val active = activeLook == LogStyle.INDEX
 
@@ -117,14 +117,14 @@ internal fun LogLookScreen(
             val result = runCatching { withContext(Dispatchers.IO) { work().also { AppRestart.stopCamera() } } }
             busyMessage = null
             reload()
-            Toast.makeText(context, result.getOrElse { "操作失败：${it.message ?: it.javaClass.simpleName}" }, Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, result.getOrElse { "Błąd operacji: ${it.message ?: it.javaClass.simpleName}" }, Toast.LENGTH_SHORT).show()
         }
     }
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
         val target = base
-        run("正在导入 LUT…") {
+        run("Importowanie LUT…") {
             val prints = runCatching { context.assets.open("log_fingerprints.bin").use { it.readBytes() } }.getOrNull()
             val failed = mutableListOf<String>()
             var done = 0
@@ -134,12 +134,12 @@ internal fun LogLookScreen(
                     context.contentResolver.openInputStream(uri)!!.use { luts.importCube(target, name, it, prints) }
                     done++
                 } catch (error: Throwable) {
-                    failed += "$name（${error.message ?: error.javaClass.simpleName}）"
+                    failed += "$name (${error.message ?: error.javaClass.simpleName})"
                 }
             }
             buildString {
-                append("已导入 $done 个 LUT")
-                if (failed.isNotEmpty()) append("；${failed.size} 个失败：${failed.joinToString("、")}")
+                append("Zaimportowano LUT: $done")
+                if (failed.isNotEmpty()) append("; błędy (${failed.size}): ${failed.joinToString(", ")}")
             }
         }
     }
@@ -165,7 +165,7 @@ internal fun LogLookScreen(
     ) {
         if (!active) {
             item(key = "activate_hint") {
-                InactiveCategoryBanner(label = "当前大师引擎未选中 LOG", onActivate = { activate() })
+                InactiveCategoryBanner(label = "LOG nie jest obecnie wybrany w silniku Master", onActivate = { activate() })
             }
         }
         item(key = "log_family") {
@@ -206,7 +206,7 @@ internal fun LogLookScreen(
             }
         }
         item(key = "log_level") {
-            UiGroup(title = "亮度", footer = LogStyle.LEVEL_SUMMARY) {
+            UiGroup(title = "Jasność", footer = LogStyle.LEVEL_SUMMARY) {
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                     CouiSegmentedBar(
                         labels = LogStyle.LEVEL_LABELS.toList(),
@@ -226,9 +226,9 @@ internal fun LogLookScreen(
             key = "log_luts_$base",
             title = "LUT",
             footer = if (base.startsWith("arri")) {
-                "点右上角 + 导入 .cube（可多选）。ARRI Look Library 的 Log→Log 风格自动识别，其余按 Log→Rec.709 处理。"
+                "Dotknij + w prawym górnym rogu, aby zaimportować pliki .cube (można wybrać kilka). Style Log→Log z ARRI Look Library są rozpoznawane automatycznie, pozostałe traktowane jako Log→Rec.709."
             } else {
-                "点右上角 + 导入 .cube（可多选），按 Log→Rec.709 处理。"
+                "Dotknij + w prawym górnym rogu, aby zaimportować pliki .cube (można wybrać kilka) — przetwarzane jako Log→Rec.709."
             },
             count = choice.size + imported.size,
         ) { idx ->
@@ -243,17 +243,17 @@ internal fun LogLookScreen(
                 val item = imported.getOrNull(idx - choice.size) ?: return@uiGroupRows
                 CouiRadioRow(
                     title = item.title,
-                    summary = if (item.mode == 1) "导入 · Log→Log" else "导入",
+                    summary = if (item.mode == 1) "Import · Log→Log" else "Import",
                     selected = active && pick == -item.id,
                     onClick = { choose(-item.id) },
                     trailingExtra = {
-                        LutRowAction(EditIcon, "重命名", null, busyMessage == null) {
+                        LutRowAction(EditIcon, "Zmień nazwę", null, busyMessage == null) {
                             pendingRename = item
                             renameValue = TextFieldValue(item.title, TextRange(item.title.length))
                             renameSession++
                             renameVisible = true
                         }
-                        LutRowAction(DeleteIcon, "删除", true, busyMessage == null) {
+                        LutRowAction(DeleteIcon, "Usuń", true, busyMessage == null) {
                             pendingDelete = item
                             deleteVisible = true
                         }
@@ -287,9 +287,9 @@ internal fun LogLookScreen(
                 value = renameValue,
                 onValueChange = { renameValue = it },
                 onDismissRequest = { renameVisible = false },
-                title = "重命名 LUT",
-                placeholder = "输入 LUT 名称",
-                clearContentDescription = "清空",
+                title = "Zmień nazwę LUT",
+                placeholder = "Wpisz nazwę LUT",
+                clearContentDescription = "Wyczyść",
                 counter = "${renameValue.text.length}/$maxLen",
                 counterIsError = tooLong,
                 dark = dark,
@@ -298,16 +298,16 @@ internal fun LogLookScreen(
                 backdrop = backdrop,
                 visible = renameVisible,
                 confirmAction = CouiDialogAction(
-                    text = "保存",
+                    text = "Zapisz",
                     enabled = sanitized.isNotEmpty() && !tooLong,
                     style = CouiDialogActionStyle.Primary,
                     colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
                     onClick = {
                         renameVisible = false
-                        if (sanitized != item.title) run("正在保存…") { luts.rename(item.id, sanitized); "已重命名" }
+                        if (sanitized != item.title) run("Zapisywanie…") { luts.rename(item.id, sanitized); "Zmieniono nazwę" }
                     },
                 ),
-                dismissAction = CouiDialogAction(text = "取消", onClick = { renameVisible = false }),
+                dismissAction = CouiDialogAction(text = "Anuluj", onClick = { renameVisible = false }),
             )
         }
     }
@@ -315,21 +315,21 @@ internal fun LogLookScreen(
     pendingDelete?.let { item ->
         Dialog(
             onDismissRequest = { deleteVisible = false },
-            title = "删除导入的 LUT",
-            message = "删除“${item.title}”？",
+            title = "Usuń zaimportowany LUT",
+            message = "Usunąć „${item.title}”?",
             dark = dark,
             material = material,
             backdrop = backdrop,
             visible = deleteVisible,
-            dismissAction = CouiDialogAction(text = "取消", onClick = { deleteVisible = false }),
+            dismissAction = CouiDialogAction(text = "Anuluj", onClick = { deleteVisible = false }),
             confirmAction = CouiDialogAction(
-                text = "删除",
+                text = "Usuń",
                 style = CouiDialogActionStyle.Primary,
                 colors = CouiDialogDefaults.primaryActionColors(CouiDialogDefaults.colors(dark).destructive),
                 onClick = {
                     deleteVisible = false
                     if (pick == -item.id) choose(0)
-                    run("正在删除…") { luts.delete(item.id); "已删除" }
+                    run("Usuwanie…") { luts.delete(item.id); "Usunięto" }
                 },
             ),
         )
