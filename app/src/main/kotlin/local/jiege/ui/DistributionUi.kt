@@ -13,8 +13,8 @@ internal object DistributionUi {
 
     @Composable
     fun HomeVerificationSlot(cardModifier: Modifier) {
-        UiGroup(title = "校验", modifier = cardModifier) {
-            UiInfoRow(title = "验证完成", summary = "开发模式")
+        UiGroup(title = "Weryfikacja", modifier = cardModifier) {
+            UiInfoRow(title = "Weryfikacja zakończona", summary = "Tryb deweloperski")
         }
     }
 
