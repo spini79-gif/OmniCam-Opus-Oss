@@ -367,17 +367,17 @@ internal fun CouiInfoDialog(
         visible = entry != null,
         dismissAction = when {
             hasSwatch -> CouiDialogAction(
-                text = if (showSwatch) "简介" else "色卡",
+                text = if (showSwatch) "Opis" else "Wzornik",
                 onClick = { showSwatch = !showSwatch },
             )
             hasMore && !expanded -> CouiDialogAction(
-                text = "更多信息",
+                text = "Więcej informacji",
                 onClick = { expanded = true },
             )
             else -> null
         },
         confirmAction = CouiDialogAction(
-            text = "知道了",
+            text = "Rozumiem",
             style = CouiDialogActionStyle.Primary,
             colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
             onClick = onDismiss,
@@ -484,7 +484,6 @@ internal fun CouiInfoDialog(
         }
     }
 }
-
 @Composable
 internal fun UiInfoActionPill(
     text: String,
@@ -738,7 +737,7 @@ internal fun CouiSwitchRow(
                 onCheckedChange = if (enabled && !loading) onCheckedChange else null,
                 enabled = enabled,
                 loading = loading,
-                loadingDescription = if (loading) "加载中" else null,
+                loadingDescription = if (loading) "Ładowanie" else null,
             )
         },
     )
@@ -1546,7 +1545,7 @@ internal fun CouiSliderRow(
                     )
                     if (onInfoClick != null) {
                         CouiInfoIconButton(
-                            contentDescription = "了解 $title",
+                            contentDescription = "Informacje: $title",
                             onClick = onInfoClick,
                         )
                     }
@@ -1602,8 +1601,7 @@ internal fun CouiSliderRow(
 }
 
 /** The label of the capsule that puts a slider back to its default. COUI has no such control of its own. */
-private const val RESTORE_LABEL = "恢复"
-
+private const val RESTORE_LABEL = "Przywróć"
 @Composable
 internal fun CouiSettingPercent(
     store: SettingsStore,
