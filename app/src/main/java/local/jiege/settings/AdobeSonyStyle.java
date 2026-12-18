@@ -23,8 +23,4 @@ final class AdobeSonyStyle extends MasterStyle {
         return "adobe_sony_" + STYLE.id(selections);
     }
 }
-``` [0.1.10]
 
-<FollowUp>
-Wrzuć ostatnie dwa pliki: **`AdobeNikonStyle.java`** i **`DarktableStyle.java`**.
-</FollowUp>
