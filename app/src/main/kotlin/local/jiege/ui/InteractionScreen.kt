@@ -60,31 +60,31 @@ internal fun InteractionScreen(
     ) {
         item(key = "viewfinder_controls") {
             var trigger by remember { mutableIntStateOf(store.getInt(ModuleSettings.FILTER_PANEL_TRIGGER)) }
-            UiGroup(title = "取景与操控") {
+            UiGroup(title = "Wizjer i sterowanie") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.VIEWFINDER_HDR,
-                    title = "取景框亮度优化",
-                    summary = "提升取景画面 HDR 高光亮度",
+                    title = "Optymalizacja jasności wizjera",
+                    summary = "Podnosi jasność świateł HDR na podglądzie w wizjerze",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.PRO_PEAKING_AF,
-                    title = "自动对焦也显示峰值",
-                    summary = "大师 Pro 开启峰值后，AF 状态同样描边",
+                    title = "Focus peaking również w AF",
+                    summary = "Po włączeniu peakingu w Master Pro obrys działa także w trybie AF",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.QUICK_EV_RULER,
-                    title = "EV 快捷滑条",
-                    summary = "大师与理光全屏取景显示曝光标尺，双击归零、长按换边",
+                    title = "Szybki suwak EV",
+                    summary = "Skala ekspozycji na pełnym ekranie w trybach Master i Ricoh (2× dotknięcie zeruje, przytrzymanie zmienia stronę)",
                 )
                 UiDivider()
                 CouiMenuRow(
-                    title = "拉起快速切换滤镜面板",
-                    items = listOf("无", "上滑", "长按"),
+                    title = "Gest szybkiego panelu filtrów",
+                    items = listOf("Brak", "Przesunięcie w górę", "Przytrzymanie"),
                     selectedIndex = trigger,
                     onSelect = { next ->
                         trigger = next
@@ -95,31 +95,31 @@ internal fun InteractionScreen(
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.AI_COMPOSITION_CLOUD,
-                    title = "AI 灵感构图",
-                    summary = "接入系统云端构图推荐与陀螺仪引导",
+                    title = "Inteligentna kompozycja AI",
+                    summary = "Włącza systemowe podpowiedzi kadrowania z chmury i prowadzenie żyroskopem",
                 )
             }
         }
         item(key = "memory_and_keylaunch") {
             var keyLaunchOn by remember { mutableStateOf(store.get(ModuleSettings.KEY_LAUNCH_MODE_ON)) }
-            UiGroup(title = "状态记忆与快启键") {
+            UiGroup(title = "Pamięć trybów i przycisk szybkiego startu") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.FLASH_PER_MODE,
-                    title = "闪光灯按模式独立",
+                    title = "Osobna lampa błyskowa dla każdego trybu",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.LIVE_PHOTO_PER_MODE,
-                    title = "实况按模式独立",
+                    title = "Osobne Live Photo dla każdego trybu",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.KEY_LAUNCH_MODE_ON,
-                    title = "快启键指定模式",
-                    summary = "按快启键进入指定模式，不跟随上次退出状态",
+                    title = "Wybrany tryb dla przycisku szybkiego startu",
+                    summary = "Uruchamia wskazany tryb zamiast ostatnio używanego",
                     onChange = { keyLaunchOn = it },
                 )
                 AnimatedVisibility(visible = keyLaunchOn) {
@@ -129,7 +129,7 @@ internal fun InteractionScreen(
                             LaunchModes.label(store.getString(ModuleSettings.KEY_LAUNCH_MODE))
                         }
                         CouiNavRow(
-                            title = "启动模式",
+                            title = "Tryb startowy",
                             summary = launchLabel,
                             onClick = onOpenKeyModes,
                         )
@@ -141,10 +141,10 @@ internal fun InteractionScreen(
             var sound by remember { mutableIntStateOf(store.getInt(ModuleSettings.SHUTTER_SOUND)) }
             var always by remember { mutableStateOf(store.get(ModuleSettings.SHUTTER_ALWAYS)) }
             var customVolume by remember { mutableStateOf(store.get(ModuleSettings.SHUTTER_VOLUME_CUSTOM)) }
-            UiGroup(title = "快门声") {
+            UiGroup(title = "Dźwięk migawki") {
                 CouiMenuRow(
-                    title = "快门音效",
-                    items = listOf("现代", "复古", "XPAN", "GR"),
+                    title = "Efekt migawki",
+                    items = listOf("Nowoczesny", "Retro", "XPAN", "GR"),
                     selectedIndex = sound,
                     onSelect = { next ->
                         sound = next
@@ -155,8 +155,8 @@ internal fun InteractionScreen(
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.SHUTTER_ALWAYS,
-                    title = "静音和震动时播放快门声",
-                    summary = "需在 LSPosed 勾选“系统框架”",
+                    title = "Odtwarzaj migawkę w trybie cichym i wibracji",
+                    summary = "Wymaga zaznaczenia „Framework systemu” w LSPosed",
                     onChange = { always = it },
                 )
                 AnimatedVisibility(visible = always) {
@@ -165,13 +165,13 @@ internal fun InteractionScreen(
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.SHUTTER_IN_SILENT,
-                            title = "静音模式下播放",
+                            title = "Odtwarzaj w trybie cichym",
                         )
                         UiDivider()
                         CouiSettingSwitch(
                             store = store,
                             key = ModuleSettings.SHUTTER_IN_VIBRATE,
-                            title = "震动模式下播放",
+                            title = "Odtwarzaj w trybie wibracji",
                         )
                     }
                 }
@@ -179,14 +179,14 @@ internal fun InteractionScreen(
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.SHUTTER_KEEP_MEDIA,
-                    title = "不打断媒体音",
-                    summary = "连接耳机时快门声仅走耳机，不暂停音乐",
+                    title = "Nie przerywaj odtwarzania multimediów",
+                    summary = "Na słuchawkach dźwięk migawki idzie tylko na słuchawki i nie zatrzymuje muzyki",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.SHUTTER_VOLUME_CUSTOM,
-                    title = "快门声独立音量",
+                    title = "Niezależna głośność migawki",
                     onChange = { customVolume = it },
                 )
                 AnimatedVisibility(visible = customVolume) {
@@ -195,7 +195,7 @@ internal fun InteractionScreen(
                         CouiSettingPercent(
                             store = store,
                             key = ModuleSettings.SHUTTER_VOLUME,
-                            title = "快门声音量",
+                            title = "Głośność migawki",
                         )
                     }
                 }
@@ -212,45 +212,45 @@ internal fun InteractionScreen(
                     store.getString(ModuleSettings.MODEL_CUSTOM_PRESETS),
                 )
             }
-            UiGroup(title = "水印与机型伪装") {
+            UiGroup(title = "Znak wodny i podmiana modelu") {
                 CouiNavRow(
-                    title = "独立保存水印",
-                    summary = if (count == 0) "各模式共用" else "$count 个模式独立",
+                    title = "Osobny zapis znaku wodnego",
+                    summary = if (count == 0) "Wspólny dla wszystkich trybów" else "Niezależny dla trybów: $count",
                     onClick = onOpenWatermarkModes,
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.XPAN_WATERMARK_ISOLATION,
-                    title = "XPAN 水印隔离",
-                    summary = "仅在 XPAN 模式使用专属水印",
+                    title = "Izolacja znaku wodnego XPAN",
+                    summary = "Używa dedykowanego znaku wodnego wyłącznie w trybie XPAN",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.LEICA_WATERMARK_HASSELBLAD_BADGE,
-                    title = "徕卡水印使用哈苏徽标",
-                    summary = "开启后将徕卡红标与 LEICA 字样替换为哈苏 H 标与 HASSELBLAD",
+                    title = "Logo Hasselblad na znaku wodnym Leica",
+                    summary = "Zastępuje czerwone logo i napis LEICA emblematem H oraz napisem HASSELBLAD",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.MODEL_SPOOF_WATERMARK,
-                    title = "水印机型伪装",
-                    summary = "替换为下方所选机型预设",
+                    title = "Podmiana modelu na znaku wodnym",
+                    summary = "Zastępuje nazwę urządzenia wybranym poniżej profilem",
                     onChange = { spoofWatermark = it },
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.MODEL_SPOOF_EXIF,
-                    title = "EXIF 伪装",
-                    summary = "同步改写照片 EXIF 机型字段",
+                    title = "Podmiana danych EXIF",
+                    summary = "Zapisuje wybrany model również w metadanych EXIF zdjęcia",
                     enabled = spoofWatermark,
                 )
                 UiDivider()
                 CouiNavRow(
-                    title = "机型预设",
+                    title = "Profil urządzenia",
                     summary = presetName,
                     onClick = onOpenPresets,
                 )
