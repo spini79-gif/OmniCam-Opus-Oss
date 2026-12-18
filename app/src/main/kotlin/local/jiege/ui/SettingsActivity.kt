@@ -55,34 +55,34 @@ private const val TAB_MODES = 3
 private const val TAB_INTERACTION = 4
 
 internal enum class SubPage(val title: String) {
-    LOG("日志与调试"),
-    LOOK_OPPO("OPPO 原厂色彩"),
-    LOOK_CAMERA("数码相机"),
-    LOOK_FILM("胶片模拟"),
-    LOOK_ADOBE("Adobe 色彩"),
-    LOOK_TONEMAP("色调映射"),
+    LOG("Logi i debugowanie"),
+    LOOK_OPPO("Kolory oryginalne OPPO"),
+    LOOK_CAMERA("Aparaty cyfrowe"),
+    LOOK_FILM("Symulacja filmu"),
+    LOOK_ADOBE("Kolory Adobe"),
+    LOOK_TONEMAP("Mapowanie tonów"),
     LOOK_LOG("LOG"),
-    SOFT_LIGHT("光学柔光模拟"),
-    OPTICAL_VIGNETTE("光学暗角模拟"),
-    KEY_MODE("启动模式"),
-    WATERMARK_MODES("独立保存水印"),
-    MODEL_PRESETS("机型预设"),
+    SOFT_LIGHT("Symulacja optycznego zmiękczenia"),
+    OPTICAL_VIGNETTE("Symulacja winiety optycznej"),
+    KEY_MODE("Tryb startowy"),
+    WATERMARK_MODES("Osobny zapis znaku wodnego"),
+    MODEL_PRESETS("Profile urządzeń"),
 }
 
 private val MAIN_TABS = listOf(
-    OmniTabItem("状态", StatusTabOutlined, StatusTabFilled),
-    OmniTabItem("色彩引擎", ColorEngineTabOutlined, ColorEngineTabFilled),
-    OmniTabItem("滤镜", FilterTabOutlined, FilterTabFilled),
-    OmniTabItem("其他模式", ModesTabOutlined, ModesTabFilled),
-    OmniTabItem("交互", InteractionTabOutlined, InteractionTabFilled),
+    OmniTabItem("Stan", StatusTabOutlined, StatusTabFilled),
+    OmniTabItem("Kolory", ColorEngineTabOutlined, ColorEngineTabFilled),
+    OmniTabItem("Filtry", FilterTabOutlined, FilterTabFilled),
+    OmniTabItem("Tryby", ModesTabOutlined, ModesTabFilled),
+    OmniTabItem("Obsługa", InteractionTabOutlined, InteractionTabFilled),
 )
 
 private val TAB_TOP_TITLES = listOf(
-    "状态",
-    "大师色彩引擎",
-    "滤镜与光学",
-    "其他模式",
-    "交互体验",
+    "Stan",
+    "Silnik barw Master",
+    "Filtry i optyka",
+    "Pozostałe tryby",
+    "Obsługa i interfejs",
 )
 
 private val HasselbladOrange = Color(0xFFF26B21)
@@ -371,7 +371,7 @@ private fun SecondaryRoot(
                 navigationIcon = {
                     CouiTopIconAction(
                         onClick = onBack,
-                        contentDescription = "返回",
+                        contentDescription = "Wstecz",
                     ) {
                         UiIcon(imageVector = CouiIcons.Filled.Back, modifier = Modifier.size(20.dp))
                     }
@@ -380,7 +380,7 @@ private fun SecondaryRoot(
                     if (subPage == SubPage.MODEL_PRESETS) {
                         CouiTopIconAction(
                             onClick = { presetActions.addTrigger++ },
-                            contentDescription = "新增预设",
+                            contentDescription = "Dodaj profil",
                         ) {
                             UiIcon(imageVector = CouiIcons.Filled.Add, modifier = Modifier.size(20.dp))
                         }
@@ -388,7 +388,7 @@ private fun SecondaryRoot(
                     if (subPage == SubPage.LOOK_LOG) {
                         CouiTopIconAction(
                             onClick = { logActions.importTrigger++ },
-                            contentDescription = "导入 LUT",
+                            contentDescription = "Importuj LUT",
                         ) {
                             UiIcon(imageVector = CouiIcons.Filled.Add, modifier = Modifier.size(20.dp))
                         }
