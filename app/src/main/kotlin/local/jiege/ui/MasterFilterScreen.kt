@@ -89,10 +89,10 @@ import local.jiege.settings.MasterFilterStore
 import local.jiege.settings.ModuleSettings
 
 private enum class FilterChip(val label: String) {
-    ALL("全部"),
-    PRESET("我的预设"),
-    IMPORTED("导入"),
-    HIDDEN("已隐藏"),
+    ALL("Wszystkie"),
+    PRESET("Moje presety"),
+    IMPORTED("Importowane"),
+    HIDDEN("Ukryte"),
 }
 
 private enum class MoreAction { BACKUP, RESTORE, RESET }
@@ -114,7 +114,7 @@ internal fun FilterTopBarActions(actions: FilterScreenActions) {
     val buttons: @Composable RowScope.() -> Unit = {
         CouiTopIconAction(
             onClick = { actions.importTrigger++ },
-            contentDescription = "导入 LUT",
+            contentDescription = "Importuj LUT",
         ) {
             UiIcon(imageVector = CouiIcons.Filled.Add, modifier = Modifier.size(20.dp))
         }
@@ -122,7 +122,7 @@ internal fun FilterTopBarActions(actions: FilterScreenActions) {
         Box(modifier = Modifier.couiMenuAnchor(moreAnchor)) {
             CouiTopIconAction(
                 onClick = { moreAnchor.open { menuExpanded = true } },
-                contentDescription = "更多操作",
+                contentDescription = "Więcej opcji",
             ) {
                 UiIcon(
                     imageVector = CouiIcons.Outlined.More,
@@ -135,9 +135,9 @@ internal fun FilterTopBarActions(actions: FilterScreenActions) {
                 anchor = moreAnchor,
                 style = CouiMenuDefaults.style(dark),
                 items = listOf(
-                    CouiMenuItem(MoreAction.BACKUP, "备份配置"),
-                    CouiMenuItem(MoreAction.RESTORE, "从备份恢复"),
-                    CouiMenuItem(MoreAction.RESET, "恢复默认排序", dividerBefore = true),
+                    CouiMenuItem(MoreAction.BACKUP, "Kopia zapasowa konfiguracji"),
+                    CouiMenuItem(MoreAction.RESTORE, "Przywróć z kopii"),
+                    CouiMenuItem(MoreAction.RESET, "Przywróć domyślną kolejność", dividerBefore = true),
                 ),
                 onItemClick = { item ->
                     menuExpanded = false
@@ -182,7 +182,7 @@ internal fun MasterFilterScreen(
     }
     var hasCamera by remember(store) { mutableStateOf(store.hasCameraList()) }
     var safBusyMessage by remember { mutableStateOf<String?>(null) }
-    var lastSafMessage by remember { mutableStateOf("正在处理…") }
+    var lastSafMessage by remember { mutableStateOf("Przetwarzanie…") }
     safBusyMessage?.let { lastSafMessage = it }
 
     var pendingRename by remember { mutableStateOf<MasterFilterStore.Row?>(null) }
@@ -234,7 +234,7 @@ internal fun MasterFilterScreen(
             }.onFailure { error ->
                 Toast.makeText(
                     context,
-                    "操作失败：${error.message ?: error.javaClass.simpleName}",
+                    "Błąd operacji: ${error.message ?: error.javaClass.simpleName}",
                     Toast.LENGTH_SHORT,
                 ).show()
             }
@@ -255,7 +255,7 @@ internal fun MasterFilterScreen(
             }
             safBusyMessage = null
             val text = result.getOrElse { error ->
-                "操作失败：${error.message ?: error.javaClass.simpleName}"
+                "Błąd operacji: ${error.message ?: error.javaClass.simpleName}"
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
             if (restartCamera) reloadLocal()
@@ -274,7 +274,7 @@ internal fun MasterFilterScreen(
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         if (uris.isEmpty()) return@rememberLauncherForActivityResult
-        runSaf("正在导入 LUT…", restartCamera = true) {
+        runSaf("Importowanie LUT…", restartCamera = true) {
             val header = MasterFilters.header(context)
             val failed = mutableListOf<String>()
             var done = 0
@@ -284,27 +284,27 @@ internal fun MasterFilterScreen(
                     context.contentResolver.openInputStream(uri)!!.use { store.importCube(name, it, header) }
                     done++
                 } catch (error: Throwable) {
-                    failed += "$name（${error.message ?: error.javaClass.simpleName}）"
+                    failed += "$name (${error.message ?: error.javaClass.simpleName})"
                 }
             }
             buildString {
-                append("已导入 $done 个 LUT")
-                if (failed.isNotEmpty()) append("；${failed.size} 个失败：${failed.joinToString("、")}")
+                append("Zaimportowano LUT: $done")
+                if (failed.isNotEmpty()) append("; błędy (${failed.size}): ${failed.joinToString(", ")}")
             }
         }
     }
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        runSaf("正在备份配置…", restartCamera = false) {
+        runSaf("Tworzenie kopii zapasowej…", restartCamera = false) {
             context.contentResolver.openOutputStream(uri)!!.use { store.backup(it) }
-            "已备份配置，包含导入的 LUT"
+            "Zapisano kopię konfiguracji wraz z zaimportowanymi LUT"
         }
     }
     val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        runSaf("正在从备份恢复…", restartCamera = true) {
+        runSaf("Przywracanie z kopii…", restartCamera = true) {
             context.contentResolver.openInputStream(uri)!!.use { store.restore(it) }
-            "已从备份恢复"
+            "Przywrócono z kopii zapasowej"
         }
     }
 
@@ -317,7 +317,7 @@ internal fun MasterFilterScreen(
     LaunchedEffect(actions.backupTrigger) {
         if (actions.backupTrigger > 0) {
             actions.backupTrigger = 0
-            if (!busy) backupLauncher.launch("大师滤镜备份.zip")
+            if (!busy) backupLauncher.launch("filtry-master-kopia.zip")
         }
     }
     LaunchedEffect(actions.restoreTrigger) {
@@ -363,7 +363,7 @@ internal fun MasterFilterScreen(
                     .padding(top = 12.dp, bottom = 4.dp),
             ) {
                 CouiSegmentedBar(
-                    labels = listOf("滤镜列表", "光效与预设"),
+                    labels = listOf("Lista filtrów", "Efekty i presety"),
                     selectedIndex = segment,
                     onSelected = {
                         draggingId = null
@@ -379,8 +379,8 @@ internal fun MasterFilterScreen(
                 item(key = "no_camera_hint") {
                     UiGroup {
                         UiInfoRow(
-                            title = "尚未读取到相机滤镜列表",
-                            summary = "打开一次相机即可自动同步",
+                            title = "Nie odczytano jeszcze listy filtrów aparatu",
+                            summary = "Uruchom raz aplikację aparatu, aby zsynchronizować listę",
                         )
                     }
                 }
@@ -401,7 +401,7 @@ internal fun MasterFilterScreen(
             if (chip == FilterChip.ALL) {
                 item(key = "shown_title") {
                     UiText(
-                        text = "显示中（${shown.size}）· 长按右侧拖动",
+                        text = "Widoczne (${shown.size}) · przytrzymaj uchwyt po prawej, aby przesunąć",
                         kind = CouiTextKind.GroupTitle,
                         color = CouiTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Start,
@@ -456,7 +456,7 @@ internal fun MasterFilterScreen(
                     item(key = "hidden_title") {
                         Spacer(Modifier.height(8.dp))
                         UiText(
-                            text = "已隐藏（${hidden.size}）",
+                            text = "Ukryte (${hidden.size})",
                             kind = CouiTextKind.GroupTitle,
                             color = CouiTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Start,
@@ -483,7 +483,7 @@ internal fun MasterFilterScreen(
                     }
                     item(key = "hidden_footer") {
                         UiText(
-                            text = "不影响基于该滤镜保存的预设，预设可单独隐藏。",
+                            text = "Nie wpływa na presety zapisane na bazie tego filtru — presety można ukrywać osobno.",
                             kind = CouiTextKind.GroupFooter,
                             color = CouiTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
@@ -495,11 +495,11 @@ internal fun MasterFilterScreen(
                     item(key = "empty_filter") {
                         UiGroup {
                             UiInfoRow(
-                                title = "暂无${chip.label}",
+                                title = "Brak pozycji: ${chip.label}",
                                 summary = when (chip) {
-                                    FilterChip.IMPORTED -> "点右上角 + 导入 Rec.709 .cube 文件"
-                                    FilterChip.PRESET -> "相机内保存的预设会自动同步至此"
-                                    else -> "当前没有隐藏的滤镜"
+                                    FilterChip.IMPORTED -> "Dotknij + w prawym górnym rogu, aby zaimportować plik Rec.709 .cube"
+                                    FilterChip.PRESET -> "Presety zapisane w aparacie zsynchronizują się automatycznie"
+                                    else -> "Brak ukrytych filtrów"
                                 },
                             )
                         }
@@ -537,15 +537,15 @@ internal fun MasterFilterScreen(
                 var portraPhysicalOn by remember { mutableStateOf(settings.get(ModuleSettings.MASTER_PORTRA_PHYSICAL)) }
                 val softLightText = remember(settings, resumeTick) { softLightSummary(settings) }
                 val opticalVignetteText = remember(settings, resumeTick) { opticalVignetteSummary(settings) }
-                UiGroup(title = "光学与胶片光效") {
+                UiGroup(title = "Efekty optyczne i filmowe") {
                     CouiNavRow(
-                        title = "光学柔光模拟",
+                        title = "Symulacja optycznego zmiękczenia",
                         summary = softLightText,
                         onClick = onOpenSoftLight,
                     )
                     UiDivider()
                     CouiNavRow(
-                        title = "光学暗角模拟",
+                        title = "Symulacja winiety optycznej",
                         summary = opticalVignetteText,
                         onClick = onOpenOpticalVignette,
                     )
@@ -553,15 +553,15 @@ internal fun MasterFilterScreen(
                     CouiSettingSwitch(
                         store = settings,
                         key = ModuleSettings.MASTER_EFFECT_NEON,
-                        title = "霓虹",
-                        summary = "叠加 800T 光晕与颗粒",
+                        title = "Neon",
+                        summary = "Nakłada halację i ziarno 800T",
                     )
                     UiDivider()
                     CouiSettingSwitch(
                         store = settings,
                         key = ModuleSettings.MASTER_EFFECT_PORTRA,
-                        title = "和光",
-                        summary = "叠加 Portra 高光溢光，保留大师颗粒设置",
+                        title = "Miękkie światło (Portra)",
+                        summary = "Dodaje rozświetlenie świateł Portra z zachowaniem ziarna Master",
                         onChange = { portraOn = it },
                     )
                     AnimatedVisibility(visible = portraOn || portraPhysicalOn) {
@@ -570,33 +570,33 @@ internal fun MasterFilterScreen(
                             CouiSettingSwitch(
                                 store = settings,
                                 key = ModuleSettings.MASTER_PORTRA_PHYSICAL,
-                                title = "和光物理胶片",
-                                summary = "按 Portra 400 实测曲线模拟散射与光晕，仅作用于成片",
+                                title = "Fizyczna symulacja Portra",
+                                summary = "Symuluje rozproszenie i halację według pomiarów Portra 400 (tylko na gotowym zdjęciu)",
                                 onChange = { portraPhysicalOn = it },
                             )
                         }
                     }
                 }
-                UiGroup(title = "预设与跨模式") {
+                UiGroup(title = "Presety i pozostałe tryby") {
                     CouiSettingSwitch(
                         store = settings,
                         key = ModuleSettings.MASTER_PRO_EXPAND,
-                        title = "专业预设展开 Pro 面板",
-                        summary = "选中带参数预设时自动切入 Pro 挡",
+                        title = "Rozwijaj panel Pro dla presetów Pro",
+                        summary = "Automatycznie przełącza na tryb Pro po wyborze presetu z parametrami",
                     )
                     UiDivider()
                     CouiSettingSwitch(
                         store = settings,
                         key = ModuleSettings.MASTER_PRO_LABEL,
-                        title = "在滤镜名称卡片进行提示",
-                        summary = "已记忆参数的滤镜与预设显示 Pro Preset",
+                        title = "Oznaczenie na karcie nazwy filtru",
+                        summary = "Wyświetla dopisek Pro Preset przy filtrach i presetach z zapisanymi parametrami",
                     )
                     UiDivider()
                     CouiSettingSwitch(
                         store = settings,
                         key = ModuleSettings.NORMAL_FOLLOWS_MASTER,
-                        title = "拍照模式同步大师滤镜列表",
-                        summary = "拍照、人像与哈苏超清共用大师滤镜顺序、显隐及扩展滤镜",
+                        title = "Synchronizuj listę filtrów Master w trybie Zdjęcie",
+                        summary = "Tryby Zdjęcie, Portret i Hasselblad Hi-Res współdzielą kolejność, widoczność i dodatkowe filtry",
                     )
                 }
                 Spacer(Modifier.height(16.dp))
@@ -611,14 +611,14 @@ internal fun MasterFilterScreen(
     if (resetEverOpened) {
         Dialog(
             onDismissRequest = { confirmReset = false },
-            title = "恢复默认排序",
-            message = "预设排在最前，显隐状态不变。",
+            title = "Przywróć domyślną kolejność",
+            message = "Presety trafią na początek listy; widoczność pozostanie bez zmian.",
             dark = dark,
             material = material,
             backdrop = backdrop,
             visible = confirmReset,
             confirmAction = CouiDialogAction(
-                text = "恢复",
+                text = "Przywróć",
                 style = CouiDialogActionStyle.Primary,
                 colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
                 onClick = {
@@ -627,7 +627,7 @@ internal fun MasterFilterScreen(
                 },
             ),
             dismissAction = CouiDialogAction(
-                text = "取消",
+                text = "Anuluj",
                 onClick = { confirmReset = false },
             ),
         )
@@ -643,9 +643,9 @@ internal fun MasterFilterScreen(
                 value = renameValue,
                 onValueChange = { renameValue = it },
                 onDismissRequest = { renameVisible = false },
-                title = "重命名滤镜",
-                placeholder = "输入滤镜名称",
-                clearContentDescription = "清空",
+                title = "Zmień nazwę filtru",
+                placeholder = "Wpisz nazwę filtru",
+                clearContentDescription = "Wyczyść",
                 counter = "${renameValue.text.length}/$maxLen",
                 counterIsError = tooLong,
                 dark = dark,
@@ -654,7 +654,7 @@ internal fun MasterFilterScreen(
                 backdrop = backdrop,
                 visible = renameVisible,
                 confirmAction = CouiDialogAction(
-                    text = "保存",
+                    text = "Zapisz",
                     enabled = canSave,
                     style = CouiDialogActionStyle.Primary,
                     colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
@@ -666,7 +666,7 @@ internal fun MasterFilterScreen(
                     },
                 ),
                 dismissAction = CouiDialogAction(
-                    text = "取消",
+                    text = "Anuluj",
                     onClick = { renameVisible = false },
                 ),
             )
@@ -676,18 +676,18 @@ internal fun MasterFilterScreen(
     pendingDelete?.let { row ->
         Dialog(
             onDismissRequest = { deleteVisible = false },
-            title = "删除导入的滤镜",
-            message = "删除“${row.title}”？关联的相机预设将一并移除。",
+            title = "Usuń zaimportowany filtr",
+            message = "Usunąć „${row.title}”? Powiązane presety aparatu również zostaną usunięte.",
             dark = dark,
             material = material,
             backdrop = backdrop,
             visible = deleteVisible,
             dismissAction = CouiDialogAction(
-                text = "取消",
+                text = "Anuluj",
                 onClick = { deleteVisible = false },
             ),
             confirmAction = CouiDialogAction(
-                text = "删除",
+                text = "Usuń",
                 style = CouiDialogActionStyle.Primary,
                 colors = CouiDialogDefaults.primaryActionColors(CouiDialogDefaults.colors(dark).destructive),
                 onClick = {
@@ -772,7 +772,7 @@ private fun FilterRow(
                         imageVector = EditIcon,
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
-                        contentDescription = "重命名",
+                        contentDescription = "Zmień nazwę",
                     )
                 }
                 Spacer(Modifier.width(2.dp))
@@ -787,14 +787,14 @@ private fun FilterRow(
                         imageVector = DeleteIcon,
                         tint = if (dark) CouiColor.Night.RED else CouiColor.Day.RED,
                         modifier = Modifier.size(18.dp),
-                        contentDescription = "删除",
+                        contentDescription = "Usuń",
                     )
                 }
                 Spacer(Modifier.width(4.dp))
             }
             if (row.fixed) {
                 UiText(
-                    text = "常显",
+                    text = "Stały",
                     kind = CouiTextKind.ItemValue,
                     color = scheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = 6.dp),
@@ -818,7 +818,7 @@ private fun FilterRow(
                         imageVector = DragHandleIcon,
                         tint = scheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp),
-                        contentDescription = "长按拖动排序",
+                        contentDescription = "Przytrzymaj i przeciągnij, aby zmienić kolejność",
                     )
                 }
             }
