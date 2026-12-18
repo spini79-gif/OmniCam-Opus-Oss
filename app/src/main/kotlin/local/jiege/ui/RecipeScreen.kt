@@ -59,8 +59,8 @@ internal const val RECIPE_TAB_LIST = 1
 private const val ABSORB_MILLIS = 750L
 
 private val RECIPE_TABS = listOf(
-    OmniTabItem("调整", EditIcon, EditIcon),
-    OmniTabItem("配方", RecipeIcon, RecipeIcon),
+    OmniTabItem("Regulacja", EditIcon, EditIcon),
+    OmniTabItem("Receptury", RecipeIcon, RecipeIcon),
 )
 
 /** What a recipe page's floating bar changes in the recipe list; the recipe tab reads [revision]. */
@@ -114,9 +114,9 @@ internal fun RecipeFloatingBar(
             items = RECIPE_TABS,
             selectedIndex = tab,
             leftIcon = SaveIcon,
-            leftDescription = "保存当前配方",
+            leftDescription = "Zapisz bieżącą recepturę",
             rightIcon = if (adjust) ShareIcon else ImportIcon,
-            rightDescription = if (adjust) "分享当前配方" else "从剪贴板导入配方",
+            rightDescription = if (adjust) "Udostępnij bieżącą recepturę" else "Importuj recepturę ze schowka",
             leftVisible = leftShown,
             rightVisible = rightShown,
             onLeftClick = { naming = RecipeNaming(recipes.defaultName(store), recipes.capture(store)) },
@@ -139,7 +139,7 @@ internal fun RecipeFloatingBar(
         )
     }
     RecipeNameDialog(
-        title = "保存配方",
+        title = "Zapisz recepturę",
         initial = naming?.name,
         onConfirm = { name ->
             naming?.let { if (recipes.add(context, name, it.values)) actions.revision++ }
@@ -177,13 +177,13 @@ internal fun RecipeListScreen(
     ) {
         if (saved.isEmpty()) {
             item(key = "empty") {
-                UiGroup(footer = "在「调整」里调好${recipes.title}，点左边的球存入这里；收到别人分享的配方，复制后点右边的球导入。") {
-                    UiInfoRow(title = "还没有配方")
+                UiGroup(footer = "Ustaw parametry ${recipes.title} w zakładce „Regulacja” i dotknij lewego przycisku, aby zapisać tutaj; skopiowaną recepturę od innych zaimportujesz prawym przyciskiem.") {
+                    UiInfoRow(title = "Brak zapisanych receptur")
                 }
             }
         } else {
             item(key = "recipes") {
-                UiGroup(footer = "点一条即可套用，长按可重命名或删除；只改${recipes.title}引擎，不影响其他引擎。") {
+                UiGroup(footer = "Dotknij pozycji, aby zastosować; przytrzymaj, aby zmienić nazwę lub usunąć. Zmienia tylko silnik ${recipes.title}.") {
                     saved.forEachIndexed { pos, recipe ->
                         RecipeRow(
                             recipe = recipe,
@@ -207,7 +207,7 @@ internal fun RecipeListScreen(
         item(key = "bottom_space") { Spacer(Modifier.height(16.dp)) }
     }
     RecipeNameDialog(
-        title = "重命名配方",
+        title = "Zmień nazwę receptury",
         initial = renaming?.name,
         onConfirm = { name ->
             renaming?.let {
@@ -224,15 +224,15 @@ internal fun RecipeListScreen(
         val (material, backdrop) = rememberOmniDialogMaterial(dark)
         Dialog(
             onDismissRequest = { deleteVisible = false },
-            title = "删除配方",
-            message = "删除“${recipe.name}”？",
+            title = "Usuń recepturę",
+            message = "Usunąć „${recipe.name}”?",
             dark = dark,
             material = material,
             backdrop = backdrop,
             visible = deleteVisible,
-            dismissAction = CouiDialogAction(text = "取消", onClick = { deleteVisible = false }),
+            dismissAction = CouiDialogAction(text = "Anuluj", onClick = { deleteVisible = false }),
             confirmAction = CouiDialogAction(
-                text = "删除",
+                text = "Usuń",
                 style = CouiDialogActionStyle.Primary,
                 colors = CouiDialogDefaults.primaryActionColors(CouiDialogDefaults.colors(dark).destructive),
                 onClick = {
@@ -273,8 +273,8 @@ private fun RecipeRow(
             anchor = anchor,
             style = CouiMenuDefaults.style(CouiTheme.isDark),
             items = listOf(
-                CouiMenuItem(RecipeAction.RENAME, "重命名"),
-                CouiMenuItem(RecipeAction.DELETE, "删除"),
+                CouiMenuItem(RecipeAction.RENAME, "Zmień nazwę"),
+                CouiMenuItem(RecipeAction.DELETE, "Usuń"),
             ),
             onItemClick = { item ->
                 menuOpen = false
@@ -324,8 +324,8 @@ private fun RecipeNameDialog(
         onValueChange = { value = it },
         onDismissRequest = { close() },
         title = title,
-        placeholder = "输入配方名称",
-        clearContentDescription = "清空",
+        placeholder = "Wpisz nazwę receptury",
+        clearContentDescription = "Wyczyść",
         counter = "${value.text.length}/$maxLength",
         counterIsError = tooLong,
         dark = dark,
@@ -334,7 +334,7 @@ private fun RecipeNameDialog(
         backdrop = backdrop,
         visible = visible,
         confirmAction = CouiDialogAction(
-            text = "保存",
+            text = "Zapisz",
             enabled = name.isNotEmpty() && !tooLong,
             style = CouiDialogActionStyle.Primary,
             colors = CouiDialogDefaults.primaryActionColors(scheme.accent),
@@ -343,7 +343,7 @@ private fun RecipeNameDialog(
                 close()
             },
         ),
-        dismissAction = CouiDialogAction(text = "取消", onClick = { close() }),
+        dismissAction = CouiDialogAction(text = "Anuluj", onClick = { close() }),
     )
 }
 
@@ -375,7 +375,7 @@ private fun Modifier.longPressKeepingTap(onLongPress: () -> Unit): Modifier = po
 private fun shareCurrent(context: Context, store: SettingsStore, recipes: LookRecipes) {
     val text = recipes.shareText(recipes.defaultName(store), recipes.capture(store))
     val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-    val chooser = Intent.createChooser(send, "分享${recipes.title}配方")
+    val chooser = Intent.createChooser(send, "Udostępnij recepturę ${recipes.title}")
     if (context !is android.app.Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     context.startActivity(chooser)
 }
