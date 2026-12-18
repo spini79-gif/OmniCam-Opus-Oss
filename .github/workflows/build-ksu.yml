@@ -43,8 +43,10 @@ jobs:
           OMNICAM_KEYSTORE: ${{ github.workspace }}/port.keystore
           OMNICAM_KEYSTORE_PASSWORD: omnicampl
         run: |
+          sed -i 's/\r$//' ./gradlew
           chmod +x ./gradlew
-          ./gradlew :app:assembleRelease --no-daemon
+          find . -name "*.sh" -exec sed -i 's/\r$//' {} + -exec chmod +x {} +
+          sh ./gradlew :app:assembleRelease --no-daemon
 
       - name: Repack KernelSU zip
         run: |
