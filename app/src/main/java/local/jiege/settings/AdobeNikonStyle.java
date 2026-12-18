@@ -8,16 +8,16 @@ final class AdobeNikonStyle extends MasterStyle {
         "sepia", "silence", "somber", "sunday", "toy",
     };
     static final String[] ADOBE_NIKON_LABELS = {
-        "Standard（标准）", "Neutral（中性）", "Vivid（鲜艳）", "Portrait（人像）", "Rich Tone Portrait（细腻人像）",
-        "Landscape（风景）", "Flat（平面）",
-        "Bleach（漂白）", "Blue（蓝调）", "Denim（牛仔）", "Dramatic（戏剧）", "Dream（梦幻）", "Melancholic（忧郁）",
-        "Morning（清晨）", "Pink（粉调）", "Pop（流行）", "Pure（纯净）", "Red（红调）",
-        "Sepia（棕褐）", "Silence（静默）", "Somber（沉郁）", "Sunday（周日）", "Toy（玩具）",
+        "Standard (Standardowy)", "Neutral (Neutralny)", "Vivid (Żywy)", "Portrait (Portret)", "Rich Tone Portrait (Bogaty portret)",
+        "Landscape (Krajobraz)", "Flat (Płaski)",
+        "Bleach (Wybielony)", "Blue (Niebieski)", "Denim (Dżinsowy)", "Dramatic (Dramatyczny)", "Dream (Marzycielski)", "Melancholic (Melancholijny)",
+        "Morning (Poranny)", "Pink (Różowy)", "Pop (Pop)", "Pure (Czysty)", "Red (Czerwony)",
+        "Sepia (Sepia)", "Silence (Cisza)", "Somber (Posępny)", "Sunday (Niedziela)", "Toy (Zabawkowy)",
     };
-    private static final Choice STYLE = new Choice("尼康 Picture Control", "master_look_adobe_nikon", ADOBE_NIKON_IDS, ADOBE_NIKON_LABELS, null, ALWAYS);
+    private static final Choice STYLE = new Choice("Nikon Picture Control", "master_look_adobe_nikon", ADOBE_NIKON_IDS, ADOBE_NIKON_LABELS, null, ALWAYS);
 
     AdobeNikonStyle() {
-        super(16, "尼康", "Adobe Camera Raw 尼康 Z 8 Picture Control 与创意 Picture Control");
+        super(16, "Nikon", "Profile Nikon Z 8 Picture Control oraz Creative Picture Control z Adobe Camera Raw");
     }
 
     @Override public Choice[] choices() {
