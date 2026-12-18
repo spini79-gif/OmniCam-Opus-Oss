@@ -14,7 +14,7 @@ public final class LogStyle extends MasterStyle {
     public static final String FAMILY = "master_log_family";
     public static final String ARRI_LOG = "master_log_arri";
     public static final String APPLE_LOG = "master_log_apple";
-    /** 0 适配 (default): 18 % grey at sRGB 118 like the other styles; 1 原生: the maker's LUT as published. */
+    /** 0 Dopasowany (domyślny): szarość 18% na sRGB 118 jak w pozostałych stylach; 1 Natywny: LUT producenta bez zmian. */
     public static final String LEVEL = "master_log_level";
 
     /** Bases, as the look files name them (looks/log_<base>.bin). */
@@ -22,22 +22,22 @@ public final class LogStyle extends MasterStyle {
     /** The ARRI Look Library looks shipped per ARRI base (HONOR's built-in set). */
     public static final String[] ARRI_LOOK_CODES = {"1111", "2130", "3110", "3220", "3221", "3411", "5121", "5210", "6311"};
     static final String[] ARRI_LOOK_LABELS = {
-        "黑白", "Beauty", "Film A", "Analog", "Analog 强", "青橙", "City", "Vibrant", "Pastel",
+        "Czerń i biel", "Beauty", "Film A", "Analog", "Analog mocny", "Cyjan–pomarańcz", "City", "Vibrant", "Pastel",
     };
 
     public static final String[] FAMILY_LABELS = {"ARRI LOG", "Apple LOG", "D LOG"};
     public static final String[] ARRI_LABELS = {"LogC3", "LogC4"};
     public static final String[] APPLE_LABELS = {"Apple Log", "Apple Log 2"};
 
-    static final Choice FAMILY_CHOICE = new Choice("品牌", FAMILY, new String[] {"arri", "apple", "dji"},
+    static final Choice FAMILY_CHOICE = new Choice("Marka", FAMILY, new String[] {"arri", "apple", "dji"},
         FAMILY_LABELS, null, ALWAYS);
-    static final Choice ARRI_CHOICE = new Choice("ARRI 曲线", ARRI_LOG, new String[] {"c3", "c4"},
+    static final Choice ARRI_CHOICE = new Choice("Krzywa ARRI", ARRI_LOG, new String[] {"c3", "c4"},
         ARRI_LABELS, null, ALWAYS);
-    static final Choice APPLE_CHOICE = new Choice("Apple 曲线", APPLE_LOG, new String[] {"log", "log2"},
+    static final Choice APPLE_CHOICE = new Choice("Krzywa Apple", APPLE_LOG, new String[] {"log", "log2"},
         APPLE_LABELS, null, ALWAYS);
-    public static final String[] LEVEL_LABELS = {"适配", "原生"};
-    public static final String LEVEL_SUMMARY = "适配：中灰按手机屏对齐，比厂商 LUT 约亮 0.7 档；原生：厂商 LUT 原样";
-    static final Choice LEVEL_CHOICE = new Choice("亮度", LEVEL, new String[] {"fit", "native"},
+    public static final String[] LEVEL_LABELS = {"Dopasowany", "Natywny"};
+    public static final String LEVEL_SUMMARY = "Dopasowany: średnia szarość wyrównana do ekranu telefonu (~0,7 EV jaśniej od LUT producenta); Natywny: oryginalny LUT producenta";
+    static final Choice LEVEL_CHOICE = new Choice("Jasność", LEVEL, new String[] {"fit", "native"},
         LEVEL_LABELS, null, ALWAYS);
     private static final Choice[] PICKS = new Choice[BASES.length];
 
@@ -57,7 +57,7 @@ public final class LogStyle extends MasterStyle {
     }
 
     LogStyle() {
-        super(INDEX, "LOG", "场景编码进厂商 Log，再套厂商自己的 LUT");
+        super(INDEX, "LOG", "Koduje scenę do profilu Log producenta i nakłada jego LUT");
     }
 
     public static String pickKey(String base) {
@@ -66,7 +66,7 @@ public final class LogStyle extends MasterStyle {
 
     /** What the base shows without a look: its maker's display transform, or the log picture itself. */
     public static String baseLabel(String base) {
-        return base.equals("applelog2") ? "Log 原片" : "基础";
+        return base.equals("applelog2") ? "Surowy Log" : "Podstawowy";
     }
 
     public static String base(IntLookup s) {
@@ -85,11 +85,11 @@ public final class LogStyle extends MasterStyle {
     /** What the base's own entry does. */
     public static String baseSummary(String base) {
         switch (base) {
-            case "arri_c3": return "ARRI 官方 K1S1 显示变换";
-            case "arri_c4": return "ARRI 官方 Rec.709 显示变换";
-            case "dlog": return "大疆官方 D-Log 转 Rec.709";
-            case "applelog": return "Apple 官方 Log 转 Rec.709";
-            default: return "不套 LUT，显示 Log 编码本身";
+            case "arri_c3": return "Oficjalna transformacja wyświetlania ARRI K1S1";
+            case "arri_c4": return "Oficjalna transformacja wyświetlania ARRI Rec.709";
+            case "dlog": return "Oficjalna konwersja DJI D-Log do Rec.709";
+            case "applelog": return "Oficjalna konwersja Apple Log do Rec.709";
+            default: return "Bez LUT — wyświetla surowy zapis Log";
         }
     }
 
