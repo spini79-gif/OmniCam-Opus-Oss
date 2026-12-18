@@ -23,16 +23,16 @@ import kotlin.math.roundToInt
 import local.jiege.settings.ModuleSettings
 
 internal val SOFT_LIGHT_LEVELS = listOf(
-    Triple(ModuleSettings.SOFT_LIGHT_WEAK_HDF, "弱", "HDF"),
-    Triple(ModuleSettings.SOFT_LIGHT_MEDIUM_BLACK_MIST, "中", "1/4 黑柔"),
-    Triple(ModuleSettings.SOFT_LIGHT_STRONG_WHITE_MIST, "强", "白柔"),
+    Triple(ModuleSettings.SOFT_LIGHT_WEAK_HDF, "Słaby", "HDF"),
+    Triple(ModuleSettings.SOFT_LIGHT_MEDIUM_BLACK_MIST, "Średni", "1/4 Black Mist"),
+    Triple(ModuleSettings.SOFT_LIGHT_STRONG_WHITE_MIST, "Mocny", "White Mist"),
 )
 
 internal fun softLightSummary(store: SettingsStore): String =
     SOFT_LIGHT_LEVELS
         .filter { store.get(it.first) }
-        .joinToString("，") { "${it.second}挡为${it.third}" }
-        .ifEmpty { "未启用" }
+        .joinToString(", ") { "${it.second}: ${it.third}" }
+        .ifEmpty { "Wyłączone" }
 
 /** Sub-page for physical soft-light lens filter simulation. */
 @Composable
@@ -52,31 +52,31 @@ internal fun SoftLightScreen(
         overscrollEffect = overscrollEffect,
     ) {
         item(key = "levels") {
-            UiGroup(title = "挡位替换") {
+            UiGroup(title = "Zamiana poziomów") {
                 SOFT_LIGHT_LEVELS.forEachIndexed { idx, (key, level, filter) ->
                     CouiSettingSwitch(
                         store = store,
                         key = key,
-                        title = "${level}挡换成${filter}模拟",
+                        title = "Poziom „$level” → symulacja $filter",
                     )
                     if (idx < SOFT_LIGHT_LEVELS.lastIndex) UiDivider()
                 }
             }
         }
         item(key = "gallery_and_fusion") {
-            UiGroup(title = "相册与融合") {
+            UiGroup(title = "Galeria i łączenie") {
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.SOFT_LIGHT_GALLERY,
-                    title = "相册编辑生效",
-                    summary = "重编辑大师照片时按拍摄焦距套用上方挡位",
+                    title = "Aktywne w edytorze galerii",
+                    summary = "Przy ponownej edycji zdjęć Master stosuje powyższe poziomy według ogniskowej",
                 )
                 UiDivider()
                 CouiSettingSwitch(
                     store = store,
                     key = ModuleSettings.SOFT_LIGHT_NO_LOCAL_CONTRAST,
-                    title = "关闭对比度增强",
-                    summary = "效果更贴近光学滤镜，略降画面通透度",
+                    title = "Wyłącz wzmacnianie kontrastu",
+                    summary = "Efekt bliższy fizycznemu filtrowi optycznemu, lekko łagodniejsza przejrzystość",
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -90,13 +90,13 @@ internal fun opticalVignetteSummary(store: SettingsStore): String {
             val isCustomLook = store.getInt(ModuleSettings.MASTER_LOOK) != 0
             val comp = store.getInt(ModuleSettings.MASTER_VIGNETTE_LUMA_COMP)
             if (isCustomLook && comp > 0) {
-                String.format(Locale.US, "开启 · 亮度补偿 %.2f", comp / 100f)
+                String.format(Locale.US, "Wł. · kompensacja jasności %.2f", comp / 100f)
             } else {
-                "开启"
+                "Wł."
             }
         }
-        ModuleSettings.VIGNETTE_FOLLOW_ENGINE -> "跟随引擎"
-        else -> "关闭"
+        ModuleSettings.VIGNETTE_FOLLOW_ENGINE -> "Według silnika"
+        else -> "Wył."
     }
 }
 
@@ -111,8 +111,8 @@ internal fun OpticalVignetteCompSlider(
     }
     val compInt = (rawComp * 100f).roundToInt().coerceIn(0, 100)
     CouiSliderRow(
-        title = "全局亮度补偿",
-        summary = "按当前焦段与画幅的整体暗角衰减量在线性空间内同步补偿，不改变中心到边角的暗角比例，也不改动曝光补偿显示",
+        title = "Globalna kompensacja jasności",
+        summary = "Równomiernie kompensuje w przestrzeni liniowej spadek jasności od winiety dla bieżącej ogniskowej i kadru bez zmiany proporcji środek–rogi ani wskazania EV",
         valueLabel = String.format(Locale.US, "%.2f", compInt / 100f),
         value = rawComp,
         valueRange = 0f..1f,
@@ -155,15 +155,15 @@ internal fun OpticalVignetteScreen(
     ) {
         item(key = "optical_vignette") {
             val summary = when (mode) {
-                ModuleSettings.VIGNETTE_ON -> "所有大师色彩风格都加上光学暗角，并关闭原生暗角"
-                ModuleSettings.VIGNETTE_FOLLOW_ENGINE -> "由各个色彩引擎页面分别控制光学暗角开关与亮度补偿"
-                else -> "关闭物理暗角模拟，保留大师模式原生暗角"
+                ModuleSettings.VIGNETTE_ON -> "Dodaje winietę optyczną do wszystkich stylów Master i wyłącza winietę natywną"
+                ModuleSettings.VIGNETTE_FOLLOW_ENGINE -> "Włącznik i kompensacja jasności winiety ustawiane są osobno w każdym silniku barw"
+                else -> "Wyłącza fizyczną symulację winiety i zachowuje natywną winietę trybu Master"
             }
-            UiGroup(title = "光学暗角") {
+            UiGroup(title = "Winieta optyczna") {
                 CouiMenuRow(
-                    title = "光学暗角模拟",
+                    title = "Symulacja winiety optycznej",
                     summary = summary,
-                    items = listOf("关闭", "开启", "跟随引擎"),
+                    items = listOf("Wył.", "Wł.", "Według silnika"),
                     selectedIndex = mode,
                     onSelect = { next ->
                         mode = next
@@ -180,7 +180,7 @@ internal fun OpticalVignetteScreen(
                 }
             }
             if (mode != ModuleSettings.VIGNETTE_OFF) {
-                UiGroup(title = "暗角风格") { VignetteStyleRows(store) }
+                UiGroup(title = "Styl winiety") { VignetteStyleRows(store) }
             }
             Spacer(Modifier.height(16.dp))
         }
@@ -194,13 +194,13 @@ internal fun VignetteStyleRows(store: SettingsStore, onInteract: () -> Unit = {}
     var strength by remember { mutableIntStateOf(store.getInt(ModuleSettings.MASTER_VIGNETTE_STRENGTH).coerceIn(0, 2)) }
     var shape by remember { mutableIntStateOf(store.getInt(ModuleSettings.MASTER_VIGNETTE_SHAPE).coerceIn(0, 2)) }
     CouiMenuRow(
-        title = "暗角风格",
+        title = "Styl winiety",
         summary = if (style == ModuleSettings.VIGNETTE_STYLE_FLAVOUR) {
-            "形状与强度固定，不随镜头变化，像相机校正后留下的暗角"
+            "Stały kształt i siła niezależnie od obiektywu, jak stylizowana winieta po korekcji"
         } else {
-            "按当前镜头的焦段计算，换镜头暗角随之变化"
+            "Obliczana według ogniskowej bieżącego obiektywu i zmieniająca się przy jego przełączaniu"
         },
-        items = listOf("物理", "风味"),
+        items = listOf("Fizyczna", "Stylizowana"),
         selectedIndex = style,
         onSelect = { next ->
             onInteract()
@@ -211,9 +211,9 @@ internal fun VignetteStyleRows(store: SettingsStore, onInteract: () -> Unit = {}
     if (style == ModuleSettings.VIGNETTE_STYLE_FLAVOUR) {
         UiDivider()
         CouiMenuRow(
-            title = "强度",
-            summary = "四角压暗的程度",
-            items = listOf("轻", "中", "重"),
+            title = "Siła",
+            summary = "Stopień przyciemnienia narożników",
+            items = listOf("Lekka", "Średnia", "Mocna"),
             selectedIndex = strength,
             onSelect = { next ->
                 onInteract()
@@ -223,9 +223,9 @@ internal fun VignetteStyleRows(store: SettingsStore, onInteract: () -> Unit = {}
         )
         UiDivider()
         CouiMenuRow(
-            title = "形状",
-            summary = "广角从画面中部就开始渐暗，中焦只压四角",
-            items = listOf("广角", "标准", "中焦"),
+            title = "Kształt",
+            summary = "Szeroki kąt ściemnia już od środka kadru, średnie tele przyciemnia głównie rogi",
+            items = listOf("Szeroki kąt", "Standard", "Średnie tele"),
             selectedIndex = shape,
             onSelect = { next ->
                 onInteract()
