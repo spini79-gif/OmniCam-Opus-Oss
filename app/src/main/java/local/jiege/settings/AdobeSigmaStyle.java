@@ -8,14 +8,14 @@ final class AdobeSigmaStyle extends MasterStyle {
         "standard", "vivid", "neutral", "monochrome",
     };
     static final String[] ADOBE_SIGMA_LABELS = {
-        "Teal and Orange（青橙）", "Cinema（电影）", "Powder Blue（粉蓝）", "FOV Classic Blue", "FOV Classic Yellow",
-        "Forest Green（森绿）", "Sunset Red（落日红）", "Warm Gold（暖金）",
-        "Standard（标准）", "Vivid（鲜艳）", "Neutral（中性）", "Monochrome（黑白）",
+        "Teal and Orange (Cyjan–pomarańcz)", "Cinema (Kinowy)", "Powder Blue (Pudrowy błękit)", "FOV Classic Blue", "FOV Classic Yellow",
+        "Forest Green (Leśna zieleń)", "Sunset Red (Czerwień zachodu)", "Warm Gold (Ciepłe złoto)",
+        "Standard (Standardowy)", "Vivid (Żywy)", "Neutral (Neutralny)", "Monochrome (Czerń i biel)",
     };
-    private static final Choice STYLE = new Choice("适马色彩", "master_look_adobe_sigma", ADOBE_SIGMA_IDS, ADOBE_SIGMA_LABELS, null, ALWAYS);
+    private static final Choice STYLE = new Choice("Kolory Sigma", "master_look_adobe_sigma", ADOBE_SIGMA_IDS, ADOBE_SIGMA_LABELS, null, ALWAYS);
 
     AdobeSigmaStyle() {
-        super(13, "适马", "Adobe Camera Raw 适马 fp 电影感与 Foveon 色彩");
+        super(13, "Sigma", "Profile filmowe i Foveon dla Sigma fp z Adobe Camera Raw");
     }
 
     @Override public Choice[] choices() {
