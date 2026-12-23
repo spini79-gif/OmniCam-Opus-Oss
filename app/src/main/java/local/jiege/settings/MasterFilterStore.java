@@ -48,9 +48,9 @@ public final class MasterFilterStore {
     private static final Map<String, String> CAMERA_NAMES = new LinkedHashMap<>();
 
     static {
-        CAMERA_NAMES.put(MasterLayout.STANDARD, "Standardowy");
-        CAMERA_NAMES.put("qing_tou.bin", "Przejrzysty");
-        CAMERA_NAMES.put("hu_po.bin", "Bursztynowy");
+        CAMERA_NAMES.put(MasterLayout.STANDARD, "Standard");
+        CAMERA_NAMES.put("qing_tou.bin", "Clear");
+        CAMERA_NAMES.put("hu_po.bin", "Amber");
     }
 
     /** One line of the master filter list in the settings app. */
@@ -170,7 +170,7 @@ public final class MasterFilterStore {
                 FilterEntry used = catalog.find(type);
                 String lut = used != null && used.title != null ? used.title
                     : cameraNames.containsKey(type) ? cameraNames.get(type)
-                    : CAMERA_NAMES.containsKey(type) ? CAMERA_NAMES.get(type) : "Standardowy";
+                    : CAMERA_NAMES.containsKey(type) ? CAMERA_NAMES.get(type) : "Standard";
                 rows.add(new Row(id, "Mój preset · " + lut, cameraNames.containsKey(id) ? cameraNames.get(id) : id,
                     MasterLayout.isVisible(id, (FilterEntry) null, config.layout()), false, false, true));
                 continue;
