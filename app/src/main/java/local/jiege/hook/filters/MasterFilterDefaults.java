@@ -28,16 +28,16 @@ final class MasterFilterDefaults {
         List<FilterEntry> list = new ArrayList<>();
         X10Filters.add(list);
 
-        classic(list, "Radiance.cube.rgb.bin", "Master Bajkowy", true);
-        classic(list, "Emerald.cube.rgb.bin", "Master Krajobraz", true);
-        classic(list, "kodak.cube.rgb.bin", "Klisza", true);
-        classic(list, "vivid-warm.cube.rgb.bin", "Ciepły ton", true);
-        classic(list, "fuji.cube.rgb.bin", "Film", true);
-        classic(list, "morandi.cube.rgb.bin", "Szlachetna szarość", false);
-        classic(list, "blackandwhite.cube.rgb.bin", "Czarno-biały", false);
-        classic(list, "mono.cube.rgb.bin", "Monochromatyczny", false);
+        classic(list, "Radiance.cube.rgb.bin", "Master Fairy", true);
+        classic(list, "Emerald.cube.rgb.bin", "Master Landscape", true);
+        classic(list, "kodak.cube.rgb.bin", "Film", true);
+        classic(list, "vivid-warm.cube.rgb.bin", "Warm Tone", true);
+        classic(list, "fuji.cube.rgb.bin", "Negative Film", true);
+        classic(list, "morandi.cube.rgb.bin", "Morandi Gray", false);
+        classic(list, "blackandwhite.cube.rgb.bin", "Black & White", false);
+        classic(list, "mono.cube.rgb.bin", "Monochrome", false);
         classic(list, "cyberpunk-kitsch-3.1.CUBE.rgb.bin", "Cyberpunk", false);
-        classic(list, "vivid-lut.cube.rgb.bin", "Odcienie szarości", false);
+        classic(list, "vivid-lut.cube.rgb.bin", "Vivid Gray", false);
 
         module(list, "LeicaM9.cube.rgb.bin", "Leica M9", FilterEntry.Category.LEICA);
         masterOnly(list, "JG_MONOPAN50.cube.rgb.bin", "MONOPAN 50", FilterEntry.Category.LEICA);
