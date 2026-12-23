@@ -1,4 +1,4 @@
-name: Build OmniCam Opus DUAL PL/EN (KernelSU)
+name: Build OmniCam Opus PL Safe 17.0.0.101 (KernelSU)
 
 on:
   workflow_dispatch:
@@ -32,14 +32,12 @@ jobs:
           yes | sdkmanager --licenses || true
 
       - name: Generate signing keystore
-                env:
-                  KEYSTORE_PASS: ${{ secrets.OMNICAM_PASS }}
         run: |
           keytool -genkeypair -v \
             -keystore "$GITHUB_WORKSPACE/port.keystore" \
             -alias grport \
             -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS \
+            -storepass omnicampl -keypass omnicampl \
             -dname "CN=OmniCamPL,O=Community,C=PL"
 
       - name: Download base KernelSU module
@@ -49,30 +47,36 @@ jobs:
           FILE="OmniCam-Opus-3.4.0-EEA-Plus-KSU.zip"
           curl -fL -o work/base.zip "https://${HOST}/download/${FILE}"
 
-      - name: Merge ORIG (EN) + PL and inject switch
-        run: |
-          BASE_COMMIT=$(git rev-list --max-parents=0 HEAD | tail -n 1)
-          git worktree add "$GITHUB_WORKSPACE/work/orig_src" "$BASE_COMMIT"
-          python3 tools/merge_dual_lang.py
-
-      - name: Build and pack DUAL PL/EN module
+      - name: Build and pack PL module (Safe 17.0.0.101)
         env:
           OMNICAM_KEYSTORE: ${{ github.workspace }}/port.keystore
-          OMNICAM_KEYSTORE_PASSWORD: ${{ secrets.OMNICAM_PASS }}
+          OMNICAM_KEYSTORE_PASSWORD: omnicampl
         run: |
           sed -i 's/\r$//' ./gradlew
           chmod +x ./gradlew
           find . -name "*.sh" -exec sed -i 's/\r$//' {} + -exec chmod +x {} +
           sh ./gradlew :app:assembleRelease --no-daemon
-          rm -rf work/mod_dual && mkdir -p work/mod_dual
-          unzip -q work/base.zip -d work/mod_dual
+          rm -rf work/mod_pl && mkdir -p work/mod_pl
+          unzip -q work/base.zip -d work/mod_pl
           BUILT_APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          TARGET_APK=$(find work/mod_dual -name "*.apk" | head -n 1)
+          TARGET_APK=$(find work/mod_pl -name "*.apk" | head -n 1)
           cp -f "$BUILT_APK" "$TARGET_APK"
-          (cd work/mod_dual && zip -qr "$GITHUB_WORKSPACE/out/OmniCam-Opus-3.4.0-EEA-Plus-DUAL-KSU.zip" .)
 
-      - name: Upload DUAL KernelSU module
+          # Zabezpieczenie dla 17.0.0.101: neutralizacja podmiany bibliotek 17.0.1.200
+          printf '#!/system/bin/sh\n' > work/mod_pl/post-mount.sh
+          chmod 0755 work/mod_pl/post-mount.sh
+
+          # Zabezpieczenie dla 17.0.0.101: wylaczenie podmiany plikow konfiguracyjnych i ISP z 17.0.1.200
+          sed -i 's/bind_file "\$MODDIR\/payload\/\$NAME"/# bind_file "\$MODDIR\/payload\/\$NAME"/g' work/mod_pl/post-fs-data.sh
+          sed -i 's/bind_file[[:space:]]*"\$MODDIR\/payload\/audio_policy_volumes.xml"/# bind_file "\$MODDIR\/payload\/audio_policy_volumes.xml"/g' work/mod_pl/post-fs-data.sh
+          sed -i 's/mount --bind "\$SOURCE" "\$TARGET"/# mount --bind "\$SOURCE" "\$TARGET"/g' work/mod_pl/post-fs-data.sh
+          sed -i 's/bind_file "\$MODDIR\/payload\/gamma\/\$NAME"/# bind_file "\$MODDIR\/payload\/gamma\/\$NAME"/g' work/mod_pl/post-fs-data.sh
+          sed -i 's/bind_file[[:space:]]*"\$MODDIR\/payload\/conf_tuning_params.json"/# bind_file "\$MODDIR\/payload\/conf_tuning_params.json"/g' work/mod_pl/post-fs-data.sh
+
+          (cd work/mod_pl && zip -qr "$GITHUB_WORKSPACE/out/OmniCam-Opus-3.4.0-EEA-Plus-PL-Safe-17.0.0.101-KSU.zip" .)
+
+      - name: Upload KernelSU module
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-3.4.0-EEA-Plus-DUAL-PL-EN
+          name: OmniCam-Opus-3.4.0-EEA-Plus-PL-Safe-17.0.0.101
           path: out/*.zip
