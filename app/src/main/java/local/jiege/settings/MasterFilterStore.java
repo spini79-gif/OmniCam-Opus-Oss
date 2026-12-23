@@ -48,9 +48,9 @@ public final class MasterFilterStore {
     private static final Map<String, String> CAMERA_NAMES = new LinkedHashMap<>();
 
     static {
-        CAMERA_NAMES.put(MasterLayout.STANDARD, "标准");
-        CAMERA_NAMES.put("qing_tou.bin", "清透");
-        CAMERA_NAMES.put("hu_po.bin", "琥珀");
+        CAMERA_NAMES.put(MasterLayout.STANDARD, "Standardowy");
+        CAMERA_NAMES.put("qing_tou.bin", "Przejrzysty");
+        CAMERA_NAMES.put("hu_po.bin", "Bursztynowy");
     }
 
     /** One line of the master filter list in the settings app. */
@@ -170,8 +170,8 @@ public final class MasterFilterStore {
                 FilterEntry used = catalog.find(type);
                 String lut = used != null && used.title != null ? used.title
                     : cameraNames.containsKey(type) ? cameraNames.get(type)
-                    : CAMERA_NAMES.containsKey(type) ? CAMERA_NAMES.get(type) : "标准";
-                rows.add(new Row(id, "我的预设 · " + lut, cameraNames.containsKey(id) ? cameraNames.get(id) : id,
+                    : CAMERA_NAMES.containsKey(type) ? CAMERA_NAMES.get(type) : "Standardowy";
+                rows.add(new Row(id, "Mój preset · " + lut, cameraNames.containsKey(id) ? cameraNames.get(id) : id,
                     MasterLayout.isVisible(id, (FilterEntry) null, config.layout()), false, false, true));
                 continue;
             }
@@ -231,7 +231,7 @@ public final class MasterFilterStore {
     public synchronized void renameImported(String id, String newTitle) throws IOException {
         if (!MasterConfig.isImportId(id)) throw new IllegalArgumentException("Not an imported filter: " + id);
         String cleaned = new MasterConfig.Imported(id, newTitle, 1).title;
-        if (cleaned.isEmpty()) throw new IllegalArgumentException("滤镜名称不能为空");
+        if (cleaned.isEmpty()) throw new IllegalArgumentException("Nazwa filtru nie może być pusta");
         MasterConfig config = config();
         List<MasterConfig.Imported> imported = new ArrayList<>(config.imported.size());
         boolean found = false;
@@ -243,7 +243,7 @@ public final class MasterFilterStore {
                 imported.add(item);
             }
         }
-        if (!found) throw new IllegalArgumentException("未找到该导入滤镜");
+        if (!found) throw new IllegalArgumentException("Nie znaleziono zaimportowanego filtru");
         save(new MasterConfig(config.order, config.visible, imported));
     }
 
