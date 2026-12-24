@@ -48,7 +48,6 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", apk_path, "-o", "apk_base"], check=True)
 
-          # Load existing PL strings
           pl_strings = {}
           pl_arrays = {}
           for sfile in glob.glob("pl_branch/app/src/main/res/values*/strings.xml"):
