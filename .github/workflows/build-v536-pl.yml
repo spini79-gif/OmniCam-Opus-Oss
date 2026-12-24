@@ -27,13 +27,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
           mkdir -p tools_bin
-          curl -sL "https://github.com" -o tools_bin/apktool.jar
+          curl -fSL "https://bitbucket.org" -o tools_bin/apktool.jar
 
       - name: Download v536-orig release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p orig_zip
-          curl -sL "https://github.com{{ github.repository }}/releases/download/v536-orig/OmniCam-Opus-3.4.0-EEA-Plus-KSU.zip" -o orig_zip/v536.zip
-          unzip -q orig_zip/v536.zip -d orig_unpacked
+          gh release download v536-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
+          unzip -q orig_zip/*.zip -d orig_unpacked
           find orig_unpacked -maxdepth 4
 
       - name: Translate APK (PL + EN filters) and rebuild KSU zips
