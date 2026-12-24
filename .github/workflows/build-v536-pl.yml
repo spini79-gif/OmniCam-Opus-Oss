@@ -1,0 +1,104 @@
+name: Build OmniCam Opus v536 PL
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-v536:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout translation sources
+        uses: actions/checkout@v4
+        with:
+          ref: opus-v536-pl-from-opus-pl-final
+
+      - name: Checkout English filter names
+        uses: actions/checkout@v4
+        with:
+          ref: opus-pl-final-ang-filtry
+          path: en_filters_branch
+
+      - name: Install apktool and apksigner
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
+          mkdir -p tools_bin
+          curl -sL https://github.com -o tools_bin/apktool.jar
+
+      - name: Download v536-orig release asset
+        run: |
+          mkdir -p orig_zip
+          curl -sL "https://github.com{{ github.repository }}/releases/download/v536-orig/OmniCam-Opus-3.4.0-EEA-Plus-KSU.zip" -o orig_zip/v536.zip
+          unzip -q orig_zip/v536.zip -d orig_unpacked
+          find orig_unpacked -maxdepth 4
+
+      - name: Inspect and translate APK
+        run: |
+          python3 - << 'EOF'
+          import glob, os, subprocess, xml.etree.ElementTree as ET
+
+          apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
+          assert apks, "No APK found inside v536.zip!"
+          apk_path = apks[0]
+          print("Found APK:", apk_path)
+
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", apk_path, "-o", "apk_dec"], check=True)
+
+          pl_strings = {}
+          pl_arrays = {}
+          for sfile in glob.glob("app/src/main/res/values*/strings.xml"):
+              tree = ET.parse(sfile)
+              for elem in tree.getroot():
+                  name = elem.attrib.get("name")
+                  if not name:
+                      continue
+                  if elem.tag == "string":
+                      pl_strings[name] = ET.tostring(elem, encoding="unicode")
+                  elif elem.tag == "string-array":
+                      pl_arrays[name] = ET.tostring(elem, encoding="unicode")
+
+          target_sfile = "apk_dec/res/values/strings.xml"
+          target_tree = ET.parse(target_sfile)
+          target_root = target_tree.getroot()
+
+          missing = []
+          replaced = 0
+          for idx, elem in enumerate(list(target_root)):
+              name = elem.attrib.get("name")
+              if not name:
+                  continue
+              if elem.tag == "string" and name in pl_strings:
+                  target_root[idx] = ET.fromstring(pl_strings[name])
+                  replaced += 1
+              elif elem.tag == "string-array" and name in pl_arrays:
+                  target_root[idx] = ET.fromstring(pl_arrays[name])
+                  replaced += 1
+              elif elem.tag in ("string", "string-array"):
+                  missing.append((name, elem.text or ""))
+
+          print(f"Replaced {replaced} string entries from opus-pl-final.")
+          print("=== NEW / UNTRANSLATED STRINGS IN v536 ===")
+          for k, v in missing:
+              print(f"  {k}: {v}")
+
+          os.makedirs("apk_dec/res/values-pl", exist_ok=True)
+          target_tree.write("apk_dec/res/values-pl/strings.xml", encoding="utf-8", xml_declaration=True)
+          EOF
+
+      - name: Rebuild and sign APK (preview check)
+        run: |
+          java -jar tools_bin/apktool.jar b apk_dec -o unsigned.apk
+          zipalign -p 4 unsigned.apk aligned.apk
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out signed_v536_pl.apk aligned.apk
+          mkdir -p out_artifacts
+          cp signed_v536_pl.apk out_artifacts/
+
+      - name: Upload inspection artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniCam-Opus-v536-Check
+          path: out_artifacts/
