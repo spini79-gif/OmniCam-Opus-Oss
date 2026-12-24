@@ -23,11 +23,14 @@ jobs:
           path: en_branch
 
       - name: Install apktool and apksigner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
           mkdir -p tools_bin
-          curl -fSL "https://bitbucket.org" -o tools_bin/apktool.jar
+          gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
+          mv tools_bin/apktool_*.jar tools_bin/apktool.jar
 
       - name: Download v536-orig release asset
         env:
