@@ -10,13 +10,13 @@ jobs:
   build-v536:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PL translations
+      - name: Checkout PL branch
         uses: actions/checkout@v4
         with:
           ref: opus-pl-final
           path: pl_branch
 
-      - name: Checkout EN filter names
+      - name: Checkout EN filters branch
         uses: actions/checkout@v4
         with:
           ref: opus-pl-final-ang-filtry
@@ -39,72 +39,164 @@ jobs:
           mkdir -p orig_zip
           gh release download v536-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
           unzip -q orig_zip/*.zip -d orig_unpacked
-          find orig_unpacked -maxdepth 4
 
-      - name: Translate APK (PL + EN filters) and rebuild KSU zips
+      - name: Build PL and EN-Filters KSU modules for v536
         run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
-          import glob, os, shutil, subprocess, xml.etree.ElementTree as ET
+          import glob, os, re, shutil, subprocess, zipfile
 
           apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
           assert apks, "No APK found inside v536.zip!"
-          apk_path = apks[0]
-          print("Found APK:", apk_path)
+          orig_apk = apks[0]
+          rel_apk_path = os.path.relpath(orig_apk, "orig_unpacked")
+          print("Target APK inside module:", rel_apk_path)
 
-          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", apk_path, "-o", "apk_base"], check=True)
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          pl_strings = {}
-          pl_arrays = {}
-          for sfile in glob.glob("pl_branch/app/src/main/res/values*/strings.xml"):
-              tree = ET.parse(sfile)
-              for elem in tree.getroot():
-                  name = elem.attrib.get("name")
-                  if not name:
+          # Extract English -> Polish string pairs from pl_branch Java/Kotlin sources vs orig_unpacked or known dictionaries
+          # Also check if build-ksu.yml on pl_branch contains any translation script/replacements
+          extra_pairs = {
+              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
+              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
+              "10x Open Gate Video": "Wideo Open Gate 10×",
+              "200MP Natural Detail": "Naturalne detale 200 MP",
+              "Master 50MP RAW MAX": "Master 50 MP RAW MAX",
+              "Restart Camera": "Restart kamery",
+              "Restart Gallery": "Restart galerii",
+              "Camera": "Kamera",
+              "Gallery": "Galeria",
+              "Settings": "Ustawienia",
+              "Filters": "Filtry",
+              "Master Filters": "Filtry Master",
+              "Import LUT": "Importuj LUT",
+              "Backup": "Kopia zapasowa",
+              "Restore": "Przywróć",
+              "Reset Order": "Resetuj kolejność",
+              "Standard": "Standardowy",
+              "Clear": "Przejrzysty",
+              "Amber": "Bursztynowy",
+              "Stock Presets": "Filtry wbudowane",
+              "Classic": "Klasyczne",
+              "Fujifilm Filters": "Filtry Fujifilm",
+              "Leica Style": "Styl Leica",
+              "Ricoh Filters": "Filtry Ricoh",
+              "Film Simulation": "Symulacja kliszy",
+              "Imported": "Importowane",
+              "Master Fairy": "Master Bajkowy",
+              "Master Landscape": "Master Krajobraz",
+              "Film": "Klisza",
+              "Warm Tone": "Ciepły ton",
+              "Negative Film": "Film",
+              "Morandi Gray": "Szlachetna szarość",
+              "Black & White": "Czarno-biały",
+              "Monochrome": "Monochromatyczny",
+              "Cyberpunk": "Cyberpunk",
+              "Vivid Gray": "Odcienie szarości",
+          }
+
+          # Pull any additional UI translations from pl_branch source files
+          def extract_literals(root_dir):
+              lits = {}
+              for java_file in glob.glob(f"{root_dir}/app/src/main/java/**/*.java", recursive=True) + glob.glob(f"{root_dir}/app/src/main/java/**/*.kt", recursive=True):
+                  rel = os.path.relpath(java_file, root_dir)
+                  with open(java_file, "r", encoding="utf-8", errors="ignore") as f:
+                      lits[rel] = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', f.read())
+              return lits
+
+          pl_lits = extract_literals("pl_branch")
+          en_lits = extract_literals("en_branch")
+          for rel, p_list in pl_lits.items():
+              e_list = en_lits.get(rel, [])
+              if len(p_list) == len(e_list):
+                  for en_s, pl_s in zip(e_list, p_list):
+                      if en_s != pl_s and len(en_s) > 1:
+                          extra_pairs[en_s] = pl_s
+
+          # Also inspect build-ksu.yml from pl_branch for any sed/python translation map
+          bksu = "pl_branch/.github/workflows/build-ksu.yml"
+          if os.path.isfile(bksu):
+              with open(bksu, "r", encoding="utf-8", errors="ignore") as f:
+                  content = f.read()
+              for m in re.finditer(r'["\']([^"\']+)["\']\s*:\s*["\']([^"\']+)["\']', content):
+                  k, v = m.group(1), m.group(2)
+                  if any(c in v for c in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ") or len(k) > 3:
+                      extra_pairs[k] = v
+
+          def escape_smali(s):
+              return s.encode("unicode_escape").decode("ascii").replace('"', '\\"')
+
+          def build_variant(variant_name, keep_en_filters):
+              work_dir = f"apk_{variant_name}"
+              if os.path.exists(work_dir):
+                  shutil.rmtree(work_dir)
+              shutil.copytree("apk_base", work_dir)
+
+              filter_keys = {
+                  "Standard", "Clear", "Amber", "Stock Presets", "Classic",
+                  "Fujifilm Filters", "Leica Style", "Ricoh Filters",
+                  "Film Simulation", "Imported", "Master Fairy",
+                  "Master Landscape", "Film", "Warm Tone", "Negative Film",
+                  "Morandi Gray", "Black & White", "Monochrome",
+                  "Cyberpunk", "Vivid Gray"
+              }
+
+              active_map = {}
+              for k, v in extra_pairs.items():
+                  if keep_en_filters and k in filter_keys:
                       continue
-                  if elem.tag == "string":
-                      pl_strings[name] = ET.tostring(elem, encoding="unicode")
-                  elif elem.tag == "string-array":
-                      pl_arrays[name] = ET.tostring(elem, encoding="unicode")
+                  if k != v:
+                      active_map[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
 
-          target_sfile = "apk_base/res/values/strings.xml"
-          target_tree = ET.parse(target_sfile)
-          target_root = target_tree.getroot()
+              smali_files = glob.glob(f"{work_dir}/smali*/**/*.smali", recursive=True)
+              patched_count = 0
+              for sf in smali_files:
+                  with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                      txt = f.read()
+                  new_txt = txt
+                  for old_s, new_s in active_map.items():
+                      if old_s in new_txt:
+                          new_txt = new_txt.replace(old_s, new_s)
+                  if new_txt != txt:
+                      with open(sf, "w", encoding="utf-8") as f:
+                          f.write(new_txt)
+                      patched_count += 1
 
-          missing = []
-          replaced = 0
-          for idx, elem in enumerate(list(target_root)):
-              name = elem.attrib.get("name")
-              if not name:
-                  continue
-              if elem.tag == "string" and name in pl_strings:
-                  target_root[idx] = ET.fromstring(pl_strings[name])
-                  replaced += 1
-              elif elem.tag == "string-array" and name in pl_arrays:
-                  target_root[idx] = ET.fromstring(pl_arrays[name])
-                  replaced += 1
-              elif elem.tag in ("string", "string-array"):
-                  missing.append((name, elem.text or ""))
+              print(f"[{variant_name}] Patched {patched_count} smali files (map size: {len(active_map)}).")
 
-          print(f"Replaced {replaced} string entries from opus-pl-final.")
-          print("=== NEW / UNTRANSLATED STRINGS IN v536 ===")
-          for k, v in missing:
-              print(f"  {k}: {v}")
+              unsigned = f"unsigned_{variant_name}.apk"
+              aligned = f"aligned_{variant_name}.apk"
+              signed = f"signed_{variant_name}.apk"
+              subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", work_dir, "-o", unsigned], check=True)
+              subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
+              subprocess.run([
+                  "apksigner", "sign", "--ks", "debug.keystore",
+                  "--ks-pass", "pass:android", "--key-pass", "pass:android",
+                  "--out", signed, aligned
+              ], check=True)
 
-          os.makedirs("apk_base/res/values-pl", exist_ok=True)
-          target_tree.write("apk_base/res/values-pl/strings.xml", encoding="utf-8", xml_declaration=True)
+              mod_dir = f"mod_{variant_name}"
+              if os.path.exists(mod_dir):
+                  shutil.rmtree(mod_dir)
+              shutil.copytree("orig_unpacked", mod_dir)
+              shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
+
+              os.makedirs("out_zips", exist_ok=True)
+              out_zip = f"out_zips/OmniCam-Opus-v536-{variant_name}-KSU.zip"
+              with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+                  for root, _, files in os.walk(mod_dir):
+                      for fn in files:
+                          full = os.path.join(root, fn)
+                          arc = os.path.relpath(full, mod_dir)
+                          zf.write(full, arc)
+              print("Created KSU module:", out_zip)
+
+          build_variant("PL-Filtry-PL", keep_en_filters=False)
+          build_variant("PL-Filtry-ANG", keep_en_filters=True)
           EOF
 
-      - name: Build and sign v536 PL APK
-        run: |
-          java -jar tools_bin/apktool.jar b apk_base -o unsigned.apk
-          zipalign -p 4 unsigned.apk aligned.apk
-          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          apksigner sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out signed_v536_pl.apk aligned.apk
-          mkdir -p out_artifacts
-          cp signed_v536_pl.apk out_artifacts/
-
-      - name: Upload inspection artifacts
+      - name: Upload both v536 KSU packages
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-v536-Check
-          path: out_artifacts/
+          name: OmniCam-Opus-v536-PL-Packages
+          path: out_zips/*.zip
