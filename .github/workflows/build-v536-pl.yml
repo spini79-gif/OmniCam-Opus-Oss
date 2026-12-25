@@ -42,9 +42,8 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          # Kompletny słownik 1:1 z pliku all_ui_strings.txt
           translations = {
-              # Nawigacja główna i nagłówki
+              # Nawigacja i nagłówki
               "Status": "Stan",
               "Color": "Kolory",
               "Filters": "Filtry",
@@ -72,11 +71,11 @@ jobs:
               "Camera Injection": "Wstrzykiwanie w Aparat",
               "Gallery Injection": "Wstrzykiwanie w Galerię",
               "Not injected": "Niewstrzyknięty",
+              "Not injected — check scope and restart ": "Niewstrzyknięty — sprawdź zakres i zrestartuj: ",
               "Injection Active": "Wstrzykiwanie aktywne",
               "Logs & Debugging": "Logi i debugowanie",
               "System Logs": "Logi systemowe",
               "System logs, diagnostic bundle export & frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
-              "System logs, diagnostic package export, and frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
               "Record Logs": "Nagrywaj logi",
               "Record in the background, reproduce the issue, then export": "Nagrywaj w tle, odtwórz problem, a następnie wyeksportuj",
               "Export Logs": "Eksportuj logi",
@@ -89,7 +88,6 @@ jobs:
               "For debugging only — each frame dump is huge. Keep off during everyday shooting.": "Tylko do debugowania — każdy zrzut zajmuje dużo miejsca. Wyłącz na co dzień.",
               "Verification": "Weryfikacja",
               "Verified": "Zweryfikowano",
-              "Verification passed": "Weryfikacja zakończona",
               "Developer Mode": "Tryb deweloperski",
               "Versions & Device": "Wersje i urządzenie",
               "Module Version": "Wersja modułu",
@@ -204,42 +202,38 @@ jobs:
               "Filters & Optics": "Filtry i optyka",
               "Filter List": "Lista filtrów",
               "Optics & Presets": "Optyka i presety",
+              "Optics & Film Glow": "Optyka i poświata kliszy",
               "Presets & Cross-Mode Sync": "Presety i synchronizacja między trybami",
               "Sync Master Filter List to Photo Mode": "Synchronizuj listę filtrów Master z trybem Zdjęcia",
               "Photo, Portrait & Hasselblad Hi-Res share Master Mode's filter order, visibility & imported LUTs": "Zdjęcia, Portret i Hasselblad Hi-Res współdzielą kolejność filtrów, widoczność i zaimportowane LUT-y z trybu Master",
               "Apply in Gallery Editor": "Zastosuj w edytorze Galerii",
               "Uses the replaced diffusion profiles when re-editing Master photos in Gallery": "Używa podmienionych profili dyfuzji podczas ponownej edycji zdjęć Master w Galerii",
+              "Neon (800T)": "Neon (800T)",
+              "Overlays CineStill 800T halation and grain": "Nakłada halację i ziarno CineStill 800T",
+              "Soft Glow (Portra)": "Miękka poświata (Portra)",
+              "Overlays Portra highlight bloom while keeping Master grain settings": "Nakłada poświatę świateł Portra, zachowując ustawienia ziarna Master",
+              "Physical Portra Emulsion": "Fizyczna emulsja Portra",
+              "Simulates scattering and halation from measured Portra 400 curves on captured photos": "Symuluje rozpraszanie i halację ze zmierzonych krzywych Portra 400 na zdjęciach",
               "Camera filter list not synced yet": "Lista filtrów aparatu nie jest jeszcze zsynchronizowana",
               "Open the Camera app once to sync automatically": "Otwórz raz aplikację Aparat, aby zsynchronizować automatycznie",
-              "Camera filter list not read yet": "Nie odczytano jeszcze listy filtrów aparatu",
-              "Launch the camera app once to sync the list": "Uruchom raz aplikację aparatu, aby zsynchronizować listę",
               "All": "Wszystkie",
               "My Presets": "Moje presety",
               "Imported": "Importowane",
               "Hidden": "Ukryte",
               "Pinned": "Przypięte",
-              "Built-in": "Wbudowany",
-              "Fixed": "Stały",
+              "No ": "Brak: ",
+              "Tap + in the top right to import Rec.709 .cube files": "Stuknij + w prawym górnym rogu, aby zaimportować pliki Rec.709 .cube",
+              "Tap + in the top right to import .cube files (multi-select supported), applied as Log→Rec.709.": "Stuknij + w prawym górnym rogu, aby zaimportować pliki .cube (Log→Rec.709).",
               "No filters are currently hidden": "Żadne filtry nie są obecnie ukryte",
               ") · Long-press handle to reorder": ") · Przytrzymaj uchwyt, aby zmienić kolejność",
               "Import LUT": "Importuj LUT",
-              "Import": "Importuj",
-              "Export": "Eksportuj",
               "Backup Config": "Kopia zapasowa konfiguracji",
               "Restore Backup": "Przywróć kopię zapasową",
               "Reset Default Order": "Przywróć domyślną kolejność",
-              "Reset Order": "Resetuj kolejność",
               "Reset Defaults": "Przywróć domyślne",
               "Reset": "Resetuj",
               "Delete": "Usuń",
               "Rename": "Zmień nazwę",
-              "Rename Filter": "Zmień nazwę filtra",
-              "Rename LUT": "Zmień nazwę LUT",
-              "Rename Recipe": "Zmień nazwę receptury",
-              "Delete Custom Preset": "Usuń własny preset",
-              "Delete Imported Filter": "Usuń zaimportowany filtr",
-              "Delete Imported LUT": "Usuń zaimportowany LUT",
-              "Delete Recipe": "Usuń recepturę",
               "Apply": "Zastosuj",
               "Cancel": "Anuluj",
               "Save": "Zapisz",
@@ -256,7 +250,7 @@ jobs:
               "Presets saved inside the camera automatically sync here": "Presety zapisane w aparacie synchronizują się tutaj automatycznie",
               "Custom presets return to the top; visibility settings remain unchanged.": "Własne presety wracają na górę; ustawienia widoczności pozostają bez zmian.",
 
-              # Zakładka Kolory (Master Color Engine) i podstrony
+              # Zakładka Kolory (Master Color Engine) i Aparaty cyfrowe
               "Color Systems": "Systemy kolorów",
               "Digital Cameras": "Aparaty cyfrowe",
               "Film": "Klisza",
@@ -264,10 +258,28 @@ jobs:
               "Color Blending": "Mieszanie kolorów",
               "Replace": "Zastąp",
               "Blend": "Mieszaj",
+              "Tone": "Ton",
+              "0% stock, 100% selected look": "0% fabrycznego, 100% wybranego wyglądu",
               "Blending is not needed for OPPO's stock baseline.": "Mieszanie nie jest potrzebne dla fabrycznej bazy OPPO.",
               "Credits": "Twórcy i silniki",
               "Upstream Lumix, Film, Canon & Darktable color pipelines": "Potoki kolorów Lumix, Film, Canon i Darktable",
               "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
+              "Saturated": "Nasycony",
+              "Gently elevated overall color saturation (Saturated)": "Delikatnie podbite ogólne nasycenie kolorów (Saturated)",
+              "Extra Contrast": "Dodatkowy kontrast",
+              "Enhanced highlight separation and micro-contrast (Extra contrast)": "Wzmocniona separacja świateł i mikrokontrast (Extra contrast)",
+              "Lighten": "Rozjaśniony",
+              "Lifted midtones while preserving highlight detail (Lighten)": "Podniesione półtony z zachowaniem detali w światłach (Lighten)",
+              "Old Standard": "Stary standard",
+              "Classic first-generation Hasselblad film response curve (Old Standard)": "Klasyczna krzywa tonalna Hasselblad pierwszej generacji (Old Standard)",
+              "Reproduction": "Reprodukcja",
+              "Linear tone response with faithful color reproduction (Reproduction)": "Liniowa krzywa tonalna z wiernym odwzorowaniem kolorów (Reproduction)",
+              "Phocus default standard color and HDR tone response": "Domyślne standardowe kolory i odpowiedź HDR systemu Phocus",
+              "Phocus Film Grain": "Ziarno kliszy Phocus",
+              "Grain Preset": "Preset ziarna",
+              "No film grain added (default)": "Brak dodanego ziarna (domyślnie)",
+              "Applied on captured photos only (no grain in viewfinder), reproducing Phocus 4.1.1 CFilmGrainFilter.": "Stosowane tylko na zapisanych zdjęciach (bez ziarna w wizjerze), odwzorowuje filtr Phocus 4.1.1.",
+              "Applied on captured photos only (no grain in viewfinder), reproducing Fujifilm X100VI's 48µm sensor aperture and luminance grain envelope.": "Stosowane tylko na zapisanych zdjęciach (bez ziarna w wizjerze), odwzorowuje strukturę matrycy Fujifilm X100VI.",
               "White Balance": "Balans bieli",
               "Camera AWB": "AWB aparatu",
               "Use the white point measured by the phone": "Użyj punktu bieli zmierzonego przez telefon",
@@ -296,6 +308,8 @@ jobs:
               "Alignment Target": "Cel dopasowania",
               "White Point Shift": "Przesunięcie punktu bieli",
               "Zero": "Zero",
+              "Cool (Blue) ← 0 → Warm (Amber); chromatic adaptation inside engine without altering camera AWB": "Chłodny (niebieski) ← 0 → Ciepły (bursztynowy); adaptacja chromatyczna w silniku bez zmiany AWB aparatu",
+              "Green ← 0 → Magenta; chromatic adaptation inside engine without altering camera AWB": "Zielony ← 0 → Magenta; adaptacja chromatyczna w silniku bez zmiany AWB aparatu",
               "WB Temperature": "Temperatura balansu bieli",
               "WB Tint": "Odcień balansu bieli",
               "Optical Vignette": "Winieta optyczna",
@@ -303,26 +317,14 @@ jobs:
               "Vignette Style": "Styl winiety",
               "Global Luminance Compensation": "Globalna kompensacja luminancji",
               "Optical Soft Light": "Optyczne miękkie światło",
-              "Highlights": "Światła",
-              "Shadows": "Cienie",
-              "Midtones": "Półtony",
-              "Highlight Tone": "Ton świateł",
-              "Shadow Tone": "Ton cieni",
-              "Color Chrome Effect": "Efekt Color Chrome",
-              "Color Chrome FX Blue": "Efekt Color Chrome FX Blue",
-              "Dynamic Range": "Zakres dynamiczny",
-              "Grain Effect": "Efekt ziarna",
-              "Grain Amount": "Ilość ziarna",
-              "Grain Size": "Rozmiar ziarna",
-              "Grain Type": "Rodzaj ziarna",
-              "Grain & Halation": "Ziarno i halacja",
-              "Halation": "Halacja",
-              "Viewing Light": "Światło podglądu",
-              "D50 Viewing Booth": "Kabina podglądu D50",
-              "5000K standard proof-viewing white light": "Standardowe białe światło 5000K do oceny odbitek",
-              "Follows the print medium's default illuminant": "Podąża za domyślnym oświetleniem papieru",
-              "Adjust": "Dostosuj",
-              "Recipes": "Receptury",
+              "Disabled": "Wyłączone",
+              "Off": "Wył.",
+              "On": "Wł.",
+              "Weak": "Słaby",
+              "Strong": "Mocny",
+              "Small": "Mały",
+              "Medium": "Średni",
+              "Large": "Duży",
 
               # Symulacja kliszy i ciemnia
               "Film Simulation": "Symulacja kliszy",
@@ -335,8 +337,6 @@ jobs:
               "Push +4 Stops": "Forsowanie +4 EV",
               "Pull -1 Stop": "Osłabienie -1 EV",
               "Pull -2 Stops": "Osłabienie -2 EV",
-              "Deeper shadows, brighter upper tones, and noticeably punchier contrast & chroma": "Głębsze cienie, jaśniejsze górne tony oraz wyraźnie mocniejszy kontrast i nasycenie",
-              "Further tightens shadows and steepens highlights atop high contrast and saturation": "Jeszcze mocniej dociska cienie i wyostrza światła przy wysokim kontraście i nasyceniu",
               "Print & Finish": "Papier i wykończenie",
               "Printing & Darkroom": "Odbitki i ciemnia",
               "Digital Reference": "Cyfrowy wzorzec",
@@ -344,31 +344,12 @@ jobs:
               "Direct Negative": "Bezpośredni negatyw",
               "Uninverted negative on a transilluminated lightbox": "Nieodwrócony negatyw na podświetlanym stole",
               "Paper Grade": "Gradacja papieru",
-              "Paper Pre-Flash": "Naświetlanie wstępne papieru",
-              "Film Pre-Flash": "Naświetlanie wstępne kliszy",
-              "Darkroom Burning (0–100%)": "Przyciemnianie w ciemni (0–100%)",
-              "Darkroom Dodging (0–100%)": "Rozjaśnianie w ciemni (0–100%)",
-              "Emulsion & Chemistry": "Emulsja i chemia",
-              "Silver Retention Process (0–100%)": "Proces zatrzymania srebra (0–100%)",
-              "Thermal Base Fog (0–40 Years)": "Zadymienie termiczne bazy (0–40 lat)",
-              "Color Styles": "Style kolorów",
-              "Color Profiles": "Profile kolorów",
-              "Picture Style": "Styl obrazu",
-              "Photo Style": "Styl zdjęcia",
-              "Creative Look": "Wygląd kreatywny",
-              "Daylight": "Światło dzienne",
-              "Cloudy": "Pochmurno",
-              "Shade": "Cień",
-              "Tungsten": "Żarówka",
-              "Fluorescent": "Świetlówka",
-              "Flash": "Lampa błyskowa",
-              "Weak": "Słaby",
-              "Strong": "Mocny",
-              "Small": "Mały",
-              "Medium": "Średni",
-              "Large": "Duży",
-              "Off": "Wył.",
-              "On": "Wł.",
+              "Viewing Light": "Światło podglądu",
+              "D50 Viewing Booth": "Kabina podglądu D50",
+              "5000K standard proof-viewing white light": "Standardowe białe światło 5000K do oceny odbitek",
+              "Follows the print medium's default illuminant": "Podąża za domyślnym oświetleniem papieru",
+              "Adjust": "Dostosuj",
+              "Recipes": "Receptury",
 
               # Filtry i kategorie (chińskie i angielskie -> polskie)
               "旧版经典": "Klasyczne",
@@ -418,6 +399,8 @@ jobs:
                       out.append('\\\\')
                   elif ch == '"':
                       out.append('\\"')
+                  elif ch == "'":
+                      out.append("\\'")
                   elif ch == '\n':
                       out.append('\\n')
                   elif ch == '\r':
@@ -433,7 +416,13 @@ jobs:
           active_smali = {}
           for k, v in translations.items():
               if k and v and k != v:
-                  active_smali[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
+                  # Dopasowujemy obie formy w smali: z wyeskejpowanym \' oraz zwykłym '
+                  k_esc = escape_smali(k)
+                  v_esc = escape_smali(v)
+                  active_smali[f'"{k_esc}"'] = f'"{v_esc}"'
+                  k_plain = k_esc.replace("\\'", "'")
+                  if k_plain != k_esc:
+                      active_smali[f'"{k_plain}"'] = f'"{v_esc}"'
 
           smali_files = glob.glob("apk_base/smali*/**/*.smali", recursive=True)
           patched_smali = 0
@@ -449,7 +438,7 @@ jobs:
                       f.write(new_txt)
                   patched_smali += 1
 
-          print(f"[PL-Full] Patched {patched_smali} smali files (dictionary size: {len(active_smali)}).")
+          print(f"[PL-Full] Patched {patched_smali} smali files (map size: {len(active_smali)}).")
 
           unsigned = "unsigned_pl.apk"
           aligned = "aligned_pl.apk"
