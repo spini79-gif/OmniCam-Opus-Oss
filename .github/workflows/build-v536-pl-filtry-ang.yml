@@ -1,0 +1,679 @@
+name: Build OmniCam Opus v536 PL (EN Filters)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-v536:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install apktool and apksigner
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
+          mkdir -p tools_bin
+          gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
+          mv tools_bin/apktool_*.jar tools_bin/apktool.jar
+
+      - name: Download v536-orig release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p orig_zip
+          gh release download v536-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
+          unzip -q orig_zip/*.zip -d orig_unpacked
+
+      - name: Build single PL UI + EN Filters KSU module for v536
+        run: |
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          python3 - << 'EOF'
+          import glob, os, shutil, subprocess, zipfile
+
+          apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
+          assert apks, "No APK found inside v536.zip!"
+          orig_apk = apks[0]
+          rel_apk_path = os.path.relpath(orig_apk, "orig_unpacked")
+          print("Target APK inside module:", rel_apk_path)
+
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
+
+          translations = {
+              # Nawigacja i nagłówki
+              "Status": "Stan",
+              "Color": "Kolory",
+              "Filters": "Filtry",
+              "Modes": "Tryby",
+              "Behavior": "Obsługa",
+              "Settings": "Ustawienia",
+              "Overview": "Przegląd",
+              "Diagnostics": "Diagnostyka",
+              "More": "Więcej",
+              "More Actions": "Więcej akcji",
+              "More Details": "Więcej szczegółów",
+              "About": "O aplikacji",
+
+              # Zakładka Stan (Status)
+              "Restart Camera": "Restart aparatu",
+              "Restart Gallery": "Restart galerii",
+              "Runtime Diagnostics": "Diagnostyka działania",
+              "Runtime Status": "Stan działania",
+              "Active": "Aktywny",
+              "Inactive": "Nieaktywny",
+              "KSU Module": "Moduł KSU",
+              "Mounted": "Zamontowany",
+              "Camera libraries mounted": "Biblioteki aparatu zamontowane",
+              "Not mounted — ensure module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
+              "Not mounted — ensure the module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
+              "Inactive — enable Camera, Gallery & System Framework in LSPosed": "Nieaktywny — włącz Aparat, Galerię i System Framework w LSPosed",
+              "Camera": "Aparat",
+              "Gallery": "Galeria",
+              "Camera Injection": "Wstrzykiwanie w Aparat",
+              "Gallery Injection": "Wstrzykiwanie w Galerię",
+              " Injection": " — wstrzykiwanie",
+              "Not injected": "Niewstrzyknięty",
+              "Not injected — check scope and restart ": "Niewstrzyknięty — sprawdź zakres i zrestartuj: ",
+              "Injection Active": "Wstrzykiwanie aktywne",
+              "Injected": "Wstrzyknięto",
+              " symbols": " symboli",
+              "Logs & Debugging": "Logi i debugowanie",
+              "System Logs": "Logi systemowe",
+              "System logs, diagnostic bundle export & frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
+              "Record Logs": "Nagrywaj logi",
+              "Record in the background, reproduce the issue, then export": "Nagrywaj w tle, odtwórz problem, a następnie wyeksportuj",
+              "Export Logs": "Eksportuj logi",
+              "Packaging diagnostic logs…": "Pakowanie logów diagnostycznych…",
+              "Bundle runtime status, camera logs & current settings": "Spakuj stan działania, logi aparatu i bieżące ustawienia",
+              "Low-Level Capture Dumps": "Niskopoziomowe zrzuty przechwytywania",
+              "HDRTransform Dump": "Zrzut HDRTransform",
+              "RAW Dump": "Zrzut RAW",
+              "ccmVec Dump": "Zrzut ccmVec",
+              "Linear RGB after WB & CCM, prior to Gamma": "Liniowe RGB po balansie bieli i CCM, przed krzywą Gamma",
+              "Raw per-frame input to HybridRaw": "Surowe klatki wejściowe do HybridRaw",
+              "HDR input & SDR output of Master main and quick-view frames": "Wejście HDR i wyjście SDR głównych klatek Master",
+              "For debugging only — each frame dump is huge. Keep off during everyday shooting.": "Tylko do debugowania — każdy zrzut zajmuje dużo miejsca. Wyłącz na co dzień.",
+              "Verification": "Weryfikacja",
+              "Verified": "Zweryfikowano",
+              "Developer Mode": "Tryb deweloperski",
+              "Versions & Device": "Wersje i urządzenie",
+              "Module Version": "Wersja modułu",
+              "Camera Version": "Wersja aparatu",
+              "Gallery Version": "Wersja galerii",
+              "Device Model": "Model telefonu",
+              "Not installed": "Niezainstalowana",
+              "Unsupported": "Nieobsługiwana",
+              "Today's shutters: ": "Dzisiejsze zdjęcia: ",
+              "Shutter count unavailable": "Licznik migawki niedostępny",
+              "Shutter count unavailable — open the camera and take a few shots first.": "Licznik migawki niedostępny — otwórz aparat i zrób kilka zdjęć.",
+
+              # Baner aktywacji silnika
+              " is not the active Master engine": " nie jest aktywnym silnikiem Master",
+              "Selecting any option below will also activate it automatically": "Wybranie dowolnej opcji poniżej aktywuje go automatycznie",
+              "Activate": "Aktywuj",
+
+              # Zakładka Obsługa (Controls & Behavior)
+              "Controls & Behavior": "Sterowanie i obsługa",
+              "Viewfinder & Controls": "Wizjer i sterowanie",
+              "Viewfinder HDR Brightness": "Jasność HDR w wizjerze",
+              "Boosts HDR highlight luminance in the live viewfinder": "Zwiększa jasność świateł HDR na podglądzie na żywo",
+              "Focus Peaking in AF": "Focus Peaking w trybie AF",
+              "Keeps focus peaking outlines visible during autofocus in Master Pro": "Utrzymuje widoczne kontury ostrości podczas autofokusa w Master Pro",
+              "Quick EV Dial": "Szybkie pokrętło EV",
+              "Shows an exposure ruler in Master & GR full-screen viewfinder; double-tap to reset, long-press to swap sides": "Pokazuje linijkę ekspozycji na pełnym ekranie w Master i GR; dwuklik resetuje, przytrzymanie zmienia stronę",
+              "Quick Filter Panel Gesture": "Gest szybkiego panelu filtrów",
+              "Swipe Up": "Przesuń w górę",
+              "Long Press": "Przytrzymanie",
+              "AI Composition": "Kompozycja AI",
+              "Enables cloud composition framing suggestions & gyroscope guidance": "Włącza sugestie kadrowania AI w chmurze i wskazówki żyroskopu",
+              "Mode Memory & Quick Launch Key": "Pamięć trybów i przycisk szybkiego uruchamiania",
+              "Per-Mode Flash Memory": "Pamięć lampy błyskowej dla trybu",
+              "Per-Mode Live Photo Memory": "Pamięć Live Photo dla trybu",
+              "Fixed Quick Launch Mode": "Stały tryb szybkiego uruchamiania",
+              "Pressing the Quick Launch button always opens a specific mode instead of the last used mode": "Naciśnięcie przycisku szybkiego uruchamiania zawsze otwiera wybrany tryb zamiast ostatnio używanego",
+              "Quick Launch Key Mode": "Tryb przycisku szybkiego uruchamiania",
+              "Shutter Sound": "Dźwięk migawki",
+              "Shutter Sound Style": "Styl dźwięku migawki",
+              "Modern": "Nowoczesny",
+              "Play Shutter in Silent & Vibrate": "Odtwarzaj migawkę w trybie cichym i wibracji",
+              "Play in Silent Mode": "Odtwarzaj w trybie cichym",
+              "Play in Vibrate Mode": "Odtwarzaj w trybie wibracji",
+              "Requires 'System Framework' checked in LSPosed": "Wymaga zaznaczenia 'System Framework' w LSPosed",
+              "Don't Interrupt Media Audio": "Nie przerywaj dźwięku multimediów",
+              "Routes shutter sound through headphones without pausing music": "Kieruje dźwięk migawki na słuchawki bez zatrzymywania muzyki",
+              "Independent Shutter Volume": "Niezależna głośność migawki",
+              "Shutter Volume": "Głośność migawki",
+              "Watermarks & Model Spoofing": "Znaki wodne i fałszowanie modelu",
+              "Per-Mode Watermarks": "Znaki wodne dla każdego trybu",
+              "Save Per Mode": "Zapisuj osobno dla każdego trybu",
+              "Night": "Noc",
+              "Telephoto": "Teleobiektyw",
+              "Tilt-Shift": "Tilt-Shift (miniatura)",
+              "Long Exposure": "Długa ekspozycja",
+              "Shared across modes": "Wspólne dla wszystkich trybów",
+              "Enabled modes remember their own watermark toggle and style independently; Ricoh GR is always independent.": "Włączone tryby pamiętają własny znak wodny i styl niezależnie; Ricoh GR jest zawsze niezależny.",
+              "Isolate XPAN Watermark": "Izoluj znak wodny XPAN",
+              "Keeps the XPAN watermark exclusive to XPAN mode": "Zachowuje znak wodny XPAN wyłącznie dla trybu XPAN",
+              "Hasselblad Badge on Leica Frames": "Znaczek Hasselblad na ramkach Leica",
+              "Replaces the Leica red dot and LEICA wordmark with the Hasselblad H emblem and HASSELBLAD": "Zastępuje czerwoną kropkę i napis LEICA emblematem H oraz napisem HASSELBLAD",
+              "Spoof EXIF Model": "Fałszuj model w EXIF",
+              "Also writes the selected model name into photo EXIF metadata": "Zapisuje również wybraną nazwę modelu w metadanych EXIF zdjęcia",
+              "Spoof Watermark Model Name": "Fałszuj nazwę modelu na znaku wodnym",
+              "Replaces the camera model text with the preset selected below": "Zastępuje tekst modelu aparatu presetem wybranym poniżej",
+              "Model Presets": "Presety modeli",
+              "Add Custom Preset": "Dodaj własny preset",
+              "Enter camera model name": "Wpisz nazwę modelu aparatu",
+              "Used for watermark text and EXIF model tag": "Używane w tekście znaku wodnego i tagu EXIF modelu",
+
+              # Zakładka Tryby (Camera Modes)
+              "Camera Modes": "Tryby aparatu",
+              "Photo": "Zdjęcia",
+              "Relax 25MP Auto-Switch Limits": "Poluzuj limity przełączania 25 MP",
+              "Relaxes lux, ISO, thermal & motion thresholds (requires 'Hi-Res Priority' enabled in Camera)": "Łagodzi progi światła, ISO, temperatury i ruchu (wymaga włączonego 'Priorytetu Hi-Res' w Aparacie)",
+              "Natural Photo Processing": "Naturalne przetwarzanie zdjęć",
+              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
+              "Disables artificial post-NPU noise injection in Photo, Portrait & Concert scenes": "Wyłącza sztuczne dodawanie szumu po NPU w trybach Zdjęcie, Portret i Koncert",
+              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
+              "Suppresses EnhanceNet, 50MP/tele PostSR & 2× USM oversharpening across Photo and Portrait": "Tłumi EnhanceNet, PostSR 50 MP/tele oraz przeostrzanie 2× USM w trybach Zdjęcie i Portret",
+              "Disable Local Contrast Boost": "Wyłącz podbicie kontrastu lokalnego",
+              "Disable Local Contrast Enhancement (LCE)": "Wyłącz wzmacnianie kontrastu lokalnego (LCE)",
+              "Disables local contrast boost at 10× and above to eliminate bright edge halos and oversharpening": "Wyłącza podbicie kontrastu lokalnego od 10× wzwyż, eliminując jasne obwódki i przeostrzanie",
+              "Disable Super-Telephoto AI SR": "Wyłącz AI SR dla super-teleobiektywu",
+              "Disables generative detail synthesis at 20× and above, keeping clean optical/standard upscale": "Wyłącza generatywną syntezę detali od 20× wzwyż, zachowując czyste powiększenie optyczne",
+              "Disable Sunset Scene Tuning": "Wyłącz korekcję sceny zachodu słońca",
+              "Disable Telephoto Contrast Boost": "Wyłącz podbicie kontrastu teleobiektywu",
+              "Master Mode": "Tryb Master",
+              "50MP RAW MAX & JPG MAX Pro": "50 MP RAW MAX i JPG MAX Pro",
+              "8-frame Pre-NPU RAW merge across all lenses, zero synthetic Pro grain, 1.0 s shutter ceiling, relaxed indoor QBC & Q98 ISLOW JPEG": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, brak sztucznego ziarna Pro, migawka do 1,0 s i JPEG Q98 ISLOW",
+              "Auto-Expand Pro Panel for Presets": "Automatycznie rozwijaj panel Pro dla presetów",
+              "Automatically switches into Pro mode when selecting a preset with saved parameters": "Automatycznie przełącza w tryb Pro po wybraniu presetu z zapisanymi parametrami",
+              "Show Badge on Filter Cards": "Pokaż plakietkę na kartach filtrów",
+              "Displays 'Pro Preset' on filters and presets that hold saved parameters": "Wyświetla 'Preset Pro' na filtrach i presetach z zapisanymi parametrami",
+              "Hi-Res Filters & Master Tone": "Filtry Hi-Res i Master Tone",
+              "Enables Filters, Master Tone palette & Soft Light in the corner of Hasselblad Hi-Res": "Włącza filtry, paletę Master Tone i miękkie światło w trybie Hasselblad Hi-Res",
+              "Unlock 200MP Capture Gates (1× & 3×)": "Odblokuj ograniczenia 200 MP (1× i 3×)",
+              "Allows true 200MP full-pixel readout on 1× and 3× without face, light, HDR or thermal restrictions": "Pozwala na pełny odczyt 200 MP na 1× i 3× bez blokad twarzy, światła, HDR i temperatury",
+              "200MP 5-Frame RAW Merge & Natural Detail": "5-klatkowy RAW 200 MP i naturalne detale",
+              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with W/8 motion masking, removes synthetic grain & AI repainting, and encodes at Q98 ISLOW": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z maskowaniem ruchu W/8, usuwa ziarno AI i zapisuje JPEG Q98 ISLOW",
+              "Stronger NPU Denoise Reduction": "Silniejsza redukcja odszumiania NPU",
+              "Retains finer optical sensor grain and micro-texture at low ISO": "Zachowuje naturalne mikroziarno matrycy i teksturę przy niskim ISO",
+              "POP SDR Style": "Styl POP SDR",
+              "Bright vintage CCD look; turn off to output Ultra HDR": "Jasny wygląd retro CCD; wyłącz, aby uzyskać Ultra HDR",
+              "POP Hi-Res (25MP)": "POP Hi-Res (25 MP)",
+              "Outputs 25MP in good light when no faces are detected": "Zapisuje 25 MP w dobrym świetle, gdy nie wykryto twarzy",
+              "XPAN Developing Live Photo": "Zdjęcie ruchome w XPAN",
+              "Saves XPAN captures as negative-developing Live Photos": "Zapisuje zdjęcia XPAN jako ruchome zdjęcia z efektem wywoływania negatywu",
+              "Clean XPAN Viewfinder": "Czysty wizjer XPAN",
+              "Stock viewfinder": "Fabryczny wizjer",
+              "Hide Large Viewfinder Mask": "Ukryj dużą maskę wizjera",
+              "Hide Small Viewfinder Mask": "Ukryj małą maskę wizjera",
+              "Disable Developing Animation": "Wyłącz animację wywoływania",
+              "Expand": "Rozwiń",
+              "Collapse": "Zwiń",
+              "10× Telephoto in Open Gate": "Teleobiektyw 10× w Open Gate",
+              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30fps) in Open Gate SDR & HDR (hidden in O-Log2)": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30 kl./s) w Open Gate SDR i HDR",
+              "4K / 60fps Video Filters": "Filtry wideo 4K / 60 kl./s",
+              "Keeps 4K 60fps instead of dropping to 1080p 30fps when video filters are active": "Utrzymuje 4K 60 kl./s zamiast obniżania do 1080p 30 kl./s przy włączonych filtrach wideo",
+              "4K / 60fps Video Retouch": "Retusz wideo 4K / 60 kl./s",
+              "Keeps 4K 60fps instead of dropping to 1080p 30fps when video retouching is active": "Utrzymuje 4K 60 kl./s zamiast obniżania do 1080p 30 kl./s przy włączonym retuszu wideo",
+
+              # Zakładka Filtry i Optyka (Filters & Optics)
+              "Filters & Optics": "Filtry i optyka",
+              "Filter List": "Lista filtrów",
+              "Optics & Presets": "Optyka i presety",
+              "Optics & Film Glow": "Optyka i poświata kliszy",
+              "Presets & Cross-Mode Sync": "Presety i synchronizacja między trybami",
+              "Level Replacement": "Zamiana poziomów",
+              "Replace ": "Zastąp ",
+              " with ": " filtrem ",
+              "Low": "Niski",
+              "High": "Wysoki",
+              "Replace Low with HDF": "Zastąp Niski filtrem HDF",
+              "Replace Medium with 1/4 Black Mist": "Zastąp Średni filtrem 1/4 Black Mist",
+              "Replace High with White Mist": "Zastąp Wysoki filtrem White Mist",
+              "Gallery & Tone Fusion": "Galeria i fuzja tonalna",
+              "Closer to a physical glass diffusion filter, with slightly softer micro-clarity": "Zbliżone do fizycznego szklanego filtra dyfuzyjnego, z nieco łagodniejszym mikrokontrastem",
+              "Sync Master Filter List to Photo Mode": "Synchronizuj listę filtrów Master z trybem Zdjęcia",
+              "Photo, Portrait & Hasselblad Hi-Res share Master Mode's filter order, visibility & imported LUTs": "Zdjęcia, Portret i Hasselblad Hi-Res współdzielą kolejność filtrów, widoczność i zaimportowane LUT-y z trybu Master",
+              "Apply in Gallery Editor": "Zastosuj w edytorze Galerii",
+              "Uses the replaced diffusion profiles when re-editing Master photos in Gallery": "Używa podmienionych profili dyfuzji podczas ponownej edycji zdjęć Master w Galerii",
+              "Neon (800T)": "Neon (800T)",
+              "Overlays CineStill 800T halation and grain": "Nakłada halację i ziarno CineStill 800T",
+              "Soft Glow (Portra)": "Miękka poświata (Portra)",
+              "Overlays Portra highlight bloom while keeping Master grain settings": "Nakłada poświatę świateł Portra, zachowując ustawienia ziarna Master",
+              "Physical Portra Emulsion": "Fizyczna emulsja Portra",
+              "Simulates scattering and halation from measured Portra 400 curves on captured photos": "Symuluje rozpraszanie i halację ze zmierzonych krzywych Portra 400 na zdjęciach",
+              "Camera filter list not synced yet": "Lista filtrów aparatu nie jest jeszcze zsynchronizowana",
+              "Open the Camera app once to sync automatically": "Otwórz raz aplikację Aparat, aby zsynchronizować automatycznie",
+              "All": "Wszystkie",
+              "My Presets": "Moje presety",
+              "Imported": "Importowane",
+              "Hidden": "Ukryte",
+              "Hidden (": "Ukryte (",
+              "Visible (": "Widoczne (",
+              "Pinned": "Przypięte",
+              "No ": "Brak: ",
+              "Tap + in the top right to import Rec.709 .cube files": "Stuknij + w prawym górnym rogu, aby zaimportować pliki Rec.709 .cube",
+              "Tap + in the top right to import .cube files (multi-select supported), applied as Log→Rec.709.": "Stuknij + w prawym górnym rogu, aby zaimportować pliki .cube (Log→Rec.709).",
+              "Tap + in the top right to import .cube files (multi-select supported). ARRI Look Library Log→Log looks are auto-detected; others are applied as Log→Rec.709.": "Stuknij + w prawym górnym rogu, aby zaimportować pliki .cube. Profile ARRI Look Library Log→Log są wykrywane automatycznie; pozostałe działają jako Log→Rec.709.",
+              "No filters are currently hidden": "Żadne filtry nie są obecnie ukryte",
+              "Hiding a filter does not affect presets saved from it; presets can be hidden individually.": "Ukrycie filtra nie wpływa na zapisane z niego presety; presety można ukrywać osobno.",
+              ") · Long-press handle to reorder": ") · Przytrzymaj uchwyt, aby zmienić kolejność",
+              "Import LUT": "Importuj LUT",
+              "Backup Config": "Kopia zapasowa konfiguracji",
+              "Restore Backup": "Przywróć kopię zapasową",
+              "Reset Default Order": "Przywróć domyślną kolejność",
+              "Reset Order": "Resetuj kolejność",
+              "Reset Defaults": "Przywróć domyślne",
+              "Reset": "Resetuj",
+              "Delete": "Usuń",
+              "Rename": "Zmień nazwę",
+              "Apply": "Zastosuj",
+              "Cancel": "Anuluj",
+              "Save": "Zapisz",
+              "Confirm": "Potwierdź",
+              "Done": "Gotowe",
+              "Close": "Zamknij",
+              "Copy": "Kopiuj",
+              "Paste": "Wklej",
+              "Share": "Udostępnij",
+              "Edit": "Edytuj",
+              "Yes": "Tak",
+              "No": "Nie",
+              "Got It": "Rozumiem",
+              "Presets saved inside the camera automatically sync here": "Presety zapisane w aparacie synchronizują się tutaj automatycznie",
+              "Custom presets return to the top; visibility settings remain unchanged.": "Własne presety wracają na górę; ustawienia widoczności pozostają bez zmian.",
+
+              # Zakładka Kolory, OPPO Stock Color, Adobe Color, Mapowanie tonalne i LOG
+              "OPPO Stock Color": "Fabryczne kolory OPPO",
+              "Model": "Model",
+              "Color Systems": "Systemy kolorów",
+              "Digital Cameras": "Aparaty cyfrowe",
+              "Tone Mapping": "Mapowanie tonalne",
+              "Tone Mapper": "Silnik mapowania tonalnego",
+              "Preserve Hue": "Zachowaj odcień (Hue)",
+              "Color Blending": "Mieszanie kolorów",
+              "Replace": "Zastąp",
+              "Blend": "Mieszaj",
+              "Tone": "Ton",
+              "0% stock, 100% selected look": "0% fabrycznego, 100% wybranego wyglądu",
+              "Blending is not needed for OPPO's stock baseline.": "Mieszanie nie jest potrzebne dla fabrycznej bazy OPPO.",
+              "Credits": "Twórcy i silniki",
+              "Upstream Lumix, Film, Canon & Darktable color pipelines": "Potoki kolorów Lumix, Film, Canon i Darktable",
+              "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
+              "Fit": "Dopasowany (Fit)",
+              "Native": "Natywny (Native)",
+              "Fit: aligns middle grey to phone display (": "Dopasowany: wyrównuje szarość średnią do ekranu telefonu (",
+              " EV brighter than vendor LUT); Native: vendor LUT as published.": " EV jaśniej niż LUT producenta); Natywny: oryginalny LUT producenta.",
+              "aligns middle grey to phone display": "wyrównuje szarość średnią do ekranu telefonu",
+              "vendor LUT as published": "oryginalny LUT producenta",
+              "Official ARRI K1S1 display transform": "Oficjalna transformacja ekranowa ARRI K1S1",
+              "Official ARRI Rec.709 display transform": "Oficjalna transformacja ekranowa ARRI Rec.709",
+              "Official Apple Log to Rec.709 transform": "Oficjalna transformacja Apple Log do Rec.709",
+              "Official DJI D-Log to Rec.709 transform": "Oficjalna transformacja DJI D-Log do Rec.709",
+              "Alignment data is unavailable for this look; manual EV offset only.": "Dane dopasowania są niedostępne dla tego profilu; dostępna tylko ręczna korekta EV.",
+              "Beauty": "Uroda (Beauty)",
+              "Analog": "Analogowy",
+              "Analog Bold": "Analogowy mocny",
+              "Teal & Orange": "Turkus i pomarańcz",
+              "City": "Miasto",
+              "Vibrant": "Żywy (Vibrant)",
+              "Pastel": "Pastelowy",
+              "Basic": "Podstawowe",
+              "Transfer Curve": "Krzywa transferu",
+              "Adobe ACR3 default tone curve, preserving RGB ratios": "Domyślna krzywa tonalna Adobe ACR3, zachowująca proporcje RGB",
+              "Passthrough": "Przepustowa (Passthrough)",
+              "Linear-to-display conversion only, no tone compression": "Tylko konwersja liniowa na ekran, bez kompresji tonów",
+              "Rec.709 video gamma with deeper shadows": "Krzywa wideo Rec.709 z głębszymi cieniami",
+              "Pure power-law curve, default 2.4": "Czysta krzywa potęgowa, domyślnie 2.4",
+              "Sigma Color Mode": "Tryb koloru Sigma",
+              "OM System Color": "Kolory OM System",
+              "Sony Creative Look": "Wygląd kreatywny Sony",
+              "Nikon Picture Control": "Styl obrazu Nikon",
+              "Teal and Orange": "Turkus i pomarańcz",
+              "Cinema": "Kinowy",
+              "Powder Blue": "Pudrowy błękit",
+              "FOV Classic Blue": "Klasyczny błękit FOV",
+              "FOV Classic Yellow": "Klasyczny żółty FOV",
+              "Forest Green": "Leśna zieleń",
+              "Sunset Red": "Czerwień zachodu słońca",
+              "Warm Gold": "Ciepłe złoto",
+              "Natural": "Naturalny",
+              "Portrait": "Portret",
+              "Rich Tone Portrait": "Portret o bogatych tonach",
+              "Landscape": "Krajobraz",
+              "Flat": "Płaski",
+              "Bleach": "Wybielony",
+              "Blue": "Niebieski",
+              "Denim": "Dżins",
+              "Dramatic": "Dramatyczny",
+              "Dream": "Senny",
+              "Melancholic": "Melancholijny",
+              "Morning": "Poranek",
+              "Pink": "Różowy",
+              "Pure": "Czysty",
+              "Red": "Czerwony",
+              "Silence": "Cisza",
+              "Somber": "Ponury",
+              "Sunday": "Niedziela",
+              "Toy": "Zabawkowy",
+              "Monotone": "Monotonny",
+              "Monotone + Or Filter": "Monotonny + filtr pomarańczowy",
+              "Monotone + R Filter": "Monotonny + filtr czerwony",
+              "Monotone + G Filter": "Monotonny + filtr zielony",
+              "Film Mode": "Tryb kliszy",
+              "Deep shadows and rich colors; fixed curve": "Głębsze cienie i bogate kolory; stała krzywa",
+              "Smooth": "Gładki",
+              "Gentle contrast and moderate saturation; fixed curve": "Łagodny kontrast i umiarkowane nasycenie; stała krzywa",
+              "Saturated": "Nasycony",
+              "Gently elevated overall color saturation (Saturated)": "Delikatnie podbite ogólne nasycenie kolorów (Saturated)",
+              "Extra Contrast": "Dodatkowy kontrast",
+              "Enhanced highlight separation and micro-contrast (Extra contrast)": "Wzmocniona separacja świateł i mikrokontrast (Extra contrast)",
+              "Lighten": "Rozjaśniony",
+              "Lifted midtones while preserving highlight detail (Lighten)": "Podniesione półtony z zachowaniem detali w światłach (Lighten)",
+              "Old Standard": "Stary standard",
+              "Classic first-generation Hasselblad film response curve (Old Standard)": "Klasyczna krzywa tonalna Hasselblad pierwszej generacji (Old Standard)",
+              "Reproduction": "Reprodukcja",
+              "Linear tone response with faithful color reproduction (Reproduction)": "Liniowa krzywa tonalna z wiernym odwzorowaniem kolorów (Reproduction)",
+              "Phocus default standard color and HDR tone response": "Domyślne standardowe kolory i odpowiedź HDR systemu Phocus",
+              "Phocus Film Grain": "Ziarno kliszy Phocus",
+              "X100VI Film Grain": "Ziarno kliszy X100VI",
+              "Grain Preset": "Preset ziarna",
+              "Grain Effect": "Efekt ziarna",
+              "No film grain added (default)": "Brak dodanego ziarna (domyślnie)",
+              "Medium ISO": "Średnie ISO",
+              "High ISO": "Wysokie ISO",
+              "Slide Medium ISO": "Slajd — średnie ISO",
+              "Slide High ISO": "Slajd — wysokie ISO",
+              "Fine Texture": "Drobna tekstura",
+              "Rough Color": "Szorstki kolor",
+              "Tabular Grain": "Ziarno tabularne",
+              "Artistic": "Artystyczne",
+              "Custom": "Własne",
+              "Applied on captured photos only (no grain in viewfinder), reproducing Phocus 4.1.1 CFilmGrainFilter.": "Stosowane tylko na zapisanych zdjęciach (bez ziarna w wizjerze), odwzorowuje filtr Phocus 4.1.1.",
+              "Applied on captured photos only (no grain in viewfinder), reproducing Fujifilm X100VI's 48µm sensor aperture and luminance grain envelope.": "Stosowane tylko na zapisanych zdjęciach (bez ziarna w wizjerze), odwzorowuje strukturę matrycy Fujifilm X100VI.",
+              "Highlight Tone": "Ton świateł",
+              "Shadow Tone": "Ton cieni",
+              "WB Shift R": "Przesunięcie BB (R)",
+              "WB Shift B": "Przesunięcie BB (B)",
+              "Color Chrome Effect": "Efekt Color Chrome",
+              "Deepens highly saturated colors to preserve tonal depth (0 Off · +1 Weak · +2 Strong)": "Pogłębia mocno nasycone kolory, zachowując głębię tonalną (0 Wył. · +1 Słaby · +2 Mocny)",
+              "Color Chrome FX Blue": "Efekt Color Chrome FX Blue",
+              "Adds depth and gradation to saturated blues and cyans (0 Off · +1 Weak · +2 Strong)": "Dodaje głębi i przejść nasyconym błękitom i cyjanom (0 Wył. · +1 Słaby · +2 Mocny)",
+              "Dynamic Range": "Zakres dynamiczny",
+              "Highlight roll-off (0 DR100 · 1 DR200); DR200 compresses highlights while keeping shadows and midtones intact": "Łagodne przejście świateł (0 DR100 · 1 DR200); DR200 kompresuje światła bez zmiany cieni i półtonów",
+              "Highlight & Gamut": "Światła i przestrzeń barw",
+              "Hard clip when colors and highlights reach full scale": "Twarde odcięcie, gdy kolory i światła osiągną maksimum",
+              "Soft Shoulder": "Miękkie przejście świateł",
+              "Smoothly roll off out-of-range colors and highlights": "Płynnie łagodzi kolory i światła wykraczające poza zakres",
+              "Wide Gamut (P3)": "Szeroka przestrzeń barw (P3)",
+              "Preserve out-of-sRGB colors within Display P3": "Zachowaj kolory spoza sRGB w przestrzeni Display P3",
+              "Highlight Recovery": "Odzyskiwanie świateł",
+              "Hard clip highlights at full scale": "Twarde odcięcie świateł przy pełnej skali",
+              "Smoothly roll off near-clipping highlights": "Płynnie łagodzi światła bliskie prześwietlenia",
+              "Extended Dynamic Range": "Rozszerzony zakres dynamiczny",
+              "Recover clipped highlight detail on HDR displays": "Odzyskaj detale w prześwietleniach na ekranach HDR",
+              "White Balance": "Balans bieli",
+              "Camera AWB": "AWB aparatu",
+              "Use the white point measured by the phone": "Użyj punktu bieli zmierzonego przez telefon",
+              "WB Preset": "Preset balansu bieli",
+              "Daylight, Cloudy, Shade, Tungsten, Fluorescent, Flash": "Światło dzienne, Pochmurno, Cień, Żarówka, Świetlówka, Lampa",
+              "M10-R AWB": "AWB Leica M10-R",
+              "Estimate white balance using Leica M10-R AWB": "Oszacuj balans bieli za pomocą AWB Leica M10-R",
+              "M240 AWB": "AWB Leica M240",
+              "Estimate white balance using Leica M240 AWB": "Oszacuj balans bieli za pomocą AWB Leica M240",
+              "M9 AWB": "AWB Leica M9",
+              "Estimate white balance using Leica M9 CCD AWB": "Oszacuj balans bieli za pomocą AWB CCD Leica M9",
+              "Manual Kelvin": "Ręczny Kelvin",
+              "Color Mode": "Tryb koloru",
+              "Monochrome": "Monochromatyczny",
+              "Pure monochrome; 3 contrast steps": "Czysta monochromia; 3 stopnie kontrastu",
+              "Pure monochrome; 5 contrast steps": "Czysta monochromia; 5 stopni kontrastu",
+              "Default; 3 steps each for contrast and saturation": "Domyślny; po 3 stopnie dla kontrastu i nasycenia",
+              "Default; 5 steps each for contrast and saturation": "Domyślny; po 5 stopni dla kontrastu i nasycenia",
+              "Parameters": "Parametry",
+              "Contrast": "Kontrast",
+              "Saturation": "Nasycenie",
+              "Brightness": "Jasność",
+              "Exposure Compensation": "Kompensacja ekspozycji",
+              "EV Offset": "Korekta EV",
+              "Align to Stock": "Dopasuj do fabrycznego",
+              "Alignment Target": "Cel dopasowania",
+              "Keep the selected look's native exposure": "Zachowaj natywną ekspozycję wybranego wyglądu",
+              "None": "Brak",
+              "White Point Shift": "Przesunięcie punktu bieli",
+              "Zero": "Zero",
+              "Cool (Blue) ← 0 → Warm (Amber); chromatic adaptation inside engine without altering camera AWB": "Chłodny (niebieski) ← 0 → Ciepły (bursztynowy); adaptacja chromatyczna w silniku bez zmiany AWB aparatu",
+              "Green ← 0 → Magenta; chromatic adaptation inside engine without altering camera AWB": "Zielony ← 0 → Magenta; adaptacja chromatyczna w silniku bez zmiany AWB aparatu",
+              "Performs Bradford chromatic adaptation (±800 K and green/magenta tint) inside the color engine without altering camera AWB.": "Wykonuje adaptację chromatyczną Bradforda (±800 K i odcień zieleń/magenta) w silniku kolorów bez zmiany AWB aparatu.",
+              "WB Temperature": "Temperatura balansu bieli",
+              "WB Tint": "Odcień balansu bieli",
+              "No saved recipes yet": "Brak zapisanych receptur",
+              "Dial in a ": "Ustaw wygląd ",
+              " look under 'Adjust' and tap the left button to save it here; copy a shared recipe code and tap the right button to import it.": " w zakładce 'Dostosuj' i stuknij lewy przycisk, aby zapisać go tutaj; skopiuj kod receptury i stuknij prawy przycisk, aby ją zaimportować.",
+              "Optical Vignette": "Winieta optyczna",
+              "Optical Vignette Simulation": "Symulacja winiety optycznej",
+              "Disables optical vignette simulation; keeps Master Mode's default vignette": "Wyłącza symulację winiety optycznej; zachowuje domyślną winietę trybu Master",
+              "Per Engine": "Według silnika",
+              "Vignette Style": "Styl winiety",
+              "Global Luminance Compensation": "Globalna kompensacja luminancji",
+              "Optical Soft Light": "Optyczne miękkie światło",
+              "Disabled": "Wyłączone",
+              "Off": "Wył.",
+              "On": "Wł.",
+              "Weak": "Słaby",
+              "Strong": "Mocny",
+              "Small": "Mały",
+              "Medium": "Średni",
+              "Large": "Duży",
+
+              # Symulacja kliszy i ciemnia (cały ekran i wszystkie listy rozwijane)
+              "Film Simulation": "Symulacja kliszy",
+              "Film Stock": "Rodzaj kliszy",
+              "Currently active: ": "Obecnie aktywna: ",
+              "Color Negative · Kodak": "Kolorowy negatyw · Kodak",
+              "Color Negative · Fujifilm": "Kolorowy negatyw · Fujifilm",
+              "Color Negative · Other": "Kolorowy negatyw · Inne",
+              "Motion Picture": "Film kinowy",
+              "Slide · Fujifilm": "Slajd · Fujifilm",
+              "Slide · Kodak": "Slajd · Kodak",
+              "Slide · Agfa": "Slajd · Agfa",
+              "Experimental": "Eksperymentalne",
+              "B&W": "Czarno-biały",
+              "Instant Film": "Natychmiastowy",
+              "Lens Filter": "Filtr obiektywowy",
+              "Filter Category": "Kategoria filtra",
+              "No Filter": "Brak filtra",
+              "Color Conversion": "Konwersja barw",
+              "Warming & Cooling": "Ocieplające i ochładzające",
+              "B&W & Contrast": "Czarno-białe i kontrast",
+              "Specialty Optical": "Specjalne optyczne",
+              "CC Compensation": "Korekcja barwna (CC)",
+              "Development": "Wywoływanie",
+              "Default": "Domyślny",
+              " · Default": " · Domyślny",
+              "Box-speed standard chemical development": "Wywoływanie standardowe w nominalnym czasie",
+              "Push & Pull Chemical Processing": "Wywoływanie forsowne i łagodne (Push/Pull)",
+              "Push +1 Stop": "Forsowanie +1 EV",
+              "Push +2 Stops": "Forsowanie +2 EV",
+              "Push +3 Stops": "Forsowanie +3 EV",
+              "Push +4 Stops": "Forsowanie +4 EV",
+              "Pull -1 Stop": "Osłabienie -1 EV",
+              "Pull -2 Stops": "Osłabienie -2 EV",
+              "Deeper shadows, brighter upper tones, and noticeably punchier contrast & chroma": "Głębsze cienie, jaśniejsze górne tony oraz wyraźnie mocniejszy kontrast i nasycenie",
+              "Further tightens shadows and steepens highlights atop high contrast and saturation": "Jeszcze mocniej dociska cienie i wyostrza światła przy wysokim kontraście i nasyceniu",
+              "Print & Finish": "Papier i wykończenie",
+              "Printing & Darkroom": "Odbitki i ciemnia",
+              "Paper · Kodak Ektacolor Edge": "Papier · Kodak Ektacolor Edge",
+              "Paper · Fujifilm Crystal Archive": "Papier · Fujifilm Crystal Archive",
+              "Paper · Kodak Endura Premier": "Papier · Kodak Endura Premier",
+              "RA-4 color negative paper": "Papier do kolorowych negatywów RA-4",
+              "Digital Reference": "Cyfrowy wzorzec",
+              "Direct digital inversion without optical print paper": "Bezpośrednia inwersja cyfrowa bez papieru fotograficznego",
+              "Print Film · Kodak Vision 2383": "Taśma kinowa · Kodak Vision 2383",
+              "Print Film · Kodak Vision 2393": "Taśma kinowa · Kodak Vision 2393",
+              "Print Film · Fujifilm Eterna-CP": "Taśma kinowa · Fujifilm Eterna-CP",
+              "Print Film · Kodak Eastman EXR 5386": "Taśma kinowa · Kodak Eastman EXR 5386",
+              "Print Film · Fujifilm Eterna-CP 3521XD": "Taśma kinowa · Fujifilm Eterna-CP 3521XD",
+              "Print Film · Agfa CP30": "Taśma kinowa · Agfa CP30",
+              "Theatrical release print (Xenon)": "Kopia kinowa (ksenon)",
+              "Direct Negative": "Bezpośredni negatyw",
+              "Uninverted negative on a transilluminated lightbox": "Nieodwrócony negatyw na podświetlanym stole",
+              "Paper Grade": "Gradacja papieru",
+              "Viewing Light": "Światło podglądu",
+              "D50 Viewing Booth": "Kabina podglądu D50",
+              "5000K standard proof-viewing white light": "Standardowe białe światło 5000K do oceny odbitek",
+              "Follows the print medium's default illuminant": "Podąża za domyślnym oświetleniem papieru",
+              "Daylight": "Światło dzienne",
+              "6500K daylight: slightly cooler cyan-blue balance": "Światło dzienne 6500K: lekko chłodniejszy balans cyjanowo-niebieski",
+              "Tungsten": "Światło żarowe",
+              "2856K tungsten: warmer red-orange skin tones, deeper cyan-greens": "Światło żarowe 2856K: cieplejsze odcienie skóry, głębsze zielenie",
+              "Paper Pre-Flash": "Naświetlanie wstępne papieru",
+              "Light": "Lekkie",
+              "Subtle paper pre-flash: softens highlights on negative paper, lifts shadows on reversal paper": "Delikatne naświetlenie wstępne papieru: łagodzi światła na negatywie, podnosi cienie na slajdzie",
+              "Heavy": "Mocne",
+              "Strong paper pre-flash: visibly lowers highlights on negative paper, opens shadows on reversal paper": "Mocne naświetlenie wstępne papieru: wyraźnie obniża światła na negatywie, otwiera cienie na slajdzie",
+              "Grain & Halation": "Ziarno i halacja",
+              "Grain": "Ziarno",
+              "Measured RMS granularity modulated across negative density": "Zmierzona ziarnistość RMS modulowana według gęstości negatywu",
+              "Halation": "Halacja",
+              "Bright light scatters off the film base into a warm red-orange halo": "Jasne światło rozprasza się na podłożu kliszy, tworząc ciepłą czerwono-pomarańczową poświatę",
+              "Format": "Format",
+              "Medium Format 645": "Średni format 645",
+              "Medium Format 6×6": "Średni format 6×6",
+              "Medium Format 6×7": "Średni format 6×7",
+              "Half Frame": "Połówka klatki",
+              "35mm": "Mały obrazek 35 mm",
+              "Large Format 4×5": "Wielki format 4×5",
+              "56×41.5 mm: finer grain, tighter halation": "56×41,5 mm: drobniejsze ziarno, mniejsza halacja",
+              "Highlight Emitter Boost": "Wzmocnienie źródeł światła",
+              "Balanced": "Zbalansowane",
+              "Subtle": "Subtelne",
+              "Bold": "Mocne",
+              "Balanced halation on point/line lights, lamps, and backlit windows while suppressing overcast skies and white walls": "Zbalansowana halacja na punktowych światłach, lampach i oknach przy tłumieniu zachmurzonego nieba i białych ścian",
+              "Emulsion & Chemistry": "Emulsja i chemia",
+              "Expired Age": "Wiek przeterminowania",
+              " yr": " lat",
+              "Simulates thermal base fog over decades: lifts shadows with a subtle cool veil while anchoring mid-grey": "Symuluje termiczne zadymienie podłoża przez dekady: unosi cienie subtelną chłodną mgiełką, zachowując szarość średnią",
+              "Film Pre-Flash": "Naświetlanie wstępne kliszy",
+              "Uniform pre-exposure on the film stock to lift deep shadows and soften contrast": "Jednolite naświetlenie wstępne kliszy podnoszące głębokie cienie i łagodzące kontrast",
+              "Bleach Bypass": "Proces Bleach Bypass",
+              "Retains metallic silver during processing, lowering saturation and steepening contrast": "Zatrzymuje metaliczne srebro podczas obróbki, obniżając nasycenie i wzmacniając kontrast",
+              "Color Separation (DIR)": "Separacja kolorów (DIR)",
+              "Inter-image DIR coupler inhibition; 100% is stock emulsion, higher yields purer color separation": "Hamowanie międzywarstwowe DIR; 100% to fabryczna emulsja, wyższe wartości dają czystszą separację kolorów",
+              "Enlarger Yellow (Warmth)": "Żółty powiększalnika (ciepło)",
+              "Dichroic yellow filtration: negative values warm color paper, positive cools (reversed on slide paper)": "Filtracja dichroiczna żółta: wartości ujemne ocieplają papier kolorowy, dodatnie ochładzają (odwrotnie na slajdzie)",
+              "Enlarger Magenta (Tint)": "Magenta powiększalnika (odcień)",
+              "Dichroic magenta filtration: negative shifts toward magenta, positive shifts toward green (reversed on slide paper)": "Filtracja dichroiczna magenta: wartości ujemne przesuwają ku magencie, dodatnie ku zieleni (odwrotnie na slajdzie)",
+              "Shadow Recovery": "Odzyskiwanie cieni",
+              "Darkroom dodging to hold shadow detail": "Rozjaśnianie w ciemni dla zachowania detali w cieniach",
+              "Darkroom burning to hold highlight detail": "Przyciemnianie w ciemni dla zachowania detali w światłach",
+              "Adjust": "Dostosuj",
+              "Recipes": "Receptury",
+
+              # Filtry i kategorie zachowane w oryginale po angielsku (zero chińskich znaków)
+              "旧版经典": "Classic",
+              "徕卡风格": "Leica Style",
+              "富士滤镜": "Fujifilm Filters",
+              "理光滤镜": "Ricoh Filters",
+              "胶片模拟": "Film Simulation",
+              "预置滤镜": "Stock Presets",
+              "标准": "Standard",
+              "清透": "Clear",
+              "琥珀": "Amber",
+              "大师童话": "Master Fairy",
+              "大师风光": "Master Landscape",
+              "菲林": "Film",
+              "暖调": "Warm",
+              "胶片": "Negative Film",
+              "徕卡 M9": "Leica M9",
+              "MONOPAN 50 迫冲": "MONOPAN 50 Push",
+              "高级灰": "Morandi",
+              "黑白": "Black & White",
+              "单色": "Mono",
+              "赛博朋克": "Cyberpunk",
+              "灰调": "Muted",
+          }
+
+          def escape_smali(s):
+              out = []
+              for ch in s:
+                  code = ord(ch)
+                  if ch == '\\':
+                      out.append('\\\\')
+                  elif ch == '"':
+                      out.append('\\"')
+                  elif ch == "'":
+                      out.append("\\'")
+                  elif ch == '\n':
+                      out.append('\\n')
+                  elif ch == '\r':
+                      out.append('\\r')
+                  elif ch == '\t':
+                      out.append('\\t')
+                  elif code > 127:
+                      out.append(f'\\u{code:04x}')
+                  else:
+                      out.append(ch)
+              return ''.join(out)
+
+          active_smali = {}
+          for k, v in translations.items():
+              if k and v and k != v:
+                  k_esc = escape_smali(k)
+                  v_esc = escape_smali(v)
+                  active_smali[f'"{k_esc}"'] = f'"{v_esc}"'
+                  k_plain = k_esc.replace("\\'", "'")
+                  if k_plain != k_esc:
+                      active_smali[f'"{k_plain}"'] = f'"{v_esc}"'
+
+          smali_files = glob.glob("apk_base/smali*/**/*.smali", recursive=True)
+          patched_smali = 0
+          for sf in smali_files:
+              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                  txt = f.read()
+              new_txt = txt
+              for old_s, new_s in active_smali.items():
+                  if old_s in new_txt:
+                      new_txt = new_txt.replace(old_s, new_s)
+              if new_txt != txt:
+                  with open(sf, "w", encoding="utf-8") as f:
+                      f.write(new_txt)
+                  patched_smali += 1
+
+          print(f"[PL-EN-Filters] Patched {patched_smali} smali files (map size: {len(active_smali)}).")
+
+          unsigned = "unsigned_pl_en.apk"
+          aligned = "aligned_pl_en.apk"
+          signed = "signed_pl_en.apk"
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", "apk_base", "-o", unsigned], check=True)
+          subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
+          subprocess.run([
+              "apksigner", "sign", "--ks", "debug.keystore",
+              "--ks-pass", "pass:android", "--key-pass", "pass:android",
+              "--out", signed, aligned
+          ], check=True)
+
+          mod_dir = "mod_pl_en"
+          shutil.copytree("orig_unpacked", mod_dir)
+          shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
+
+          os.makedirs("out_zips", exist_ok=True)
+          out_zip = "out_zips/OmniCam-Opus-v536-PL-Filtry-ANG-KSU.zip"
+          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+              for root, _, files in os.walk(mod_dir):
+                  for fn in files:
+                      full = os.path.join(root, fn)
+                      arc = os.path.relpath(full, mod_dir)
+                      zf.write(full, arc)
+          print("Created PL UI + EN Filters KSU module:", out_zip)
+          EOF
+
+      - name: Upload v536 PL UI + EN Filters KSU package
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniCam-Opus-v536-PL-Filtry-ANG-KSU
+          path: out_zips/OmniCam-Opus-v536-PL-Filtry-ANG-KSU.zip
