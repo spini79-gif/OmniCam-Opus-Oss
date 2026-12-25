@@ -79,6 +79,7 @@ jobs:
               "Not injected — check scope and restart ": "Niewstrzyknięty — sprawdź zakres i zrestartuj: ",
               "Injection Active": "Wstrzykiwanie aktywne",
               "Injected": "Wstrzyknięto",
+              "Injected · ": "Wstrzyknięto · ",
               " symbols": " symboli",
               "Logs & Debugging": "Logi i debugowanie",
               "System Logs": "Logi systemowe",
@@ -112,6 +113,9 @@ jobs:
 
               # Baner aktywacji silnika
               " is not the active Master engine": " nie jest aktywnym silnikiem Master",
+              " is not the active Master\nengine": " nie jest aktywnym silnikiem Master",
+              "Film is not the active Master engine": "Klisza nie jest aktywnym silnikiem Master",
+              "Film is not the active Master\nengine": "Klisza nie jest aktywnym silnikiem Master",
               "Selecting any option below will also activate it automatically": "Wybranie dowolnej opcji poniżej aktywuje go automatycznie",
               "Activate": "Aktywuj",
 
