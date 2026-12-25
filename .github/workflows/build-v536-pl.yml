@@ -10,12 +10,6 @@ jobs:
   build-v536:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PL branch (full translation base)
-        uses: actions/checkout@v4
-        with:
-          ref: opus-pl-final
-          path: pl_branch
-
       - name: Install apktool and apksigner
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -34,11 +28,11 @@ jobs:
           gh release download v536-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
           unzip -q orig_zip/*.zip -d orig_unpacked
 
-      - name: Build PL and EN-Filters KSU modules for v536
+      - name: Build single full PL KSU module for v536
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
-          import ast, glob, os, re, shutil, subprocess, zipfile
+          import glob, os, shutil, subprocess, zipfile
 
           apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
           assert apks, "No APK found inside v536.zip!"
@@ -48,32 +42,29 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          ui_pairs = {}
-
-          for wf_file in glob.glob("pl_branch/.github/workflows/*.yml") + glob.glob("pl_branch/**/*.py", recursive=True):
-              with open(wf_file, "r", encoding="utf-8", errors="ignore") as f:
-                  content = f.read()
-              for m in re.finditer(r'("[^"\n\\]*(?:\\.[^"\n\\]*)*"|\'[^\'\n\\]*(?:\\.[^\'\n\\]*)*\')\s*:\s*("[^"\n\\]*(?:\\.[^\n\\]*)*"|\'[^\'\n\\]*(?:\\.[^\'\n\\]*)*\')', content):
-                  try:
-                      k = ast.literal_eval(m.group(1))
-                      v = ast.literal_eval(m.group(2))
-                      if isinstance(k, str) and isinstance(v, str) and k != v and len(k) > 1:
-                          if not k.startswith(("http", "/", "com.", "android.", "java.", "ro.", "persist.", "L")):
-                              ui_pairs[k] = v
-                  except Exception:
-                      pass
-
-          print(f"Loaded {len(ui_pairs)} translations from opus-pl-final branch.")
-
-          v536_updates = {
+          # Kompletny słownik 1:1 z pliku all_ui_strings.txt
+          translations = {
+              # Nawigacja główna i nagłówki
               "Status": "Stan",
               "Color": "Kolory",
               "Filters": "Filtry",
               "Modes": "Tryby",
               "Behavior": "Obsługa",
+              "Settings": "Ustawienia",
+              "Overview": "Przegląd",
+              "Diagnostics": "Diagnostyka",
+              "More": "Więcej",
+              "More Actions": "Więcej akcji",
+              "More Details": "Więcej szczegółów",
+              "About": "O aplikacji",
+
+              # Zakładka Stan (Status)
               "Restart Camera": "Restart aparatu",
               "Restart Gallery": "Restart galerii",
               "Runtime Diagnostics": "Diagnostyka działania",
+              "Runtime Status": "Stan działania",
+              "Active": "Aktywny",
+              "Inactive": "Nieaktywny",
               "KSU Module": "Moduł KSU",
               "Mounted": "Zamontowany",
               "Not mounted — ensure module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
@@ -81,34 +72,107 @@ jobs:
               "Camera Injection": "Wstrzykiwanie w Aparat",
               "Gallery Injection": "Wstrzykiwanie w Galerię",
               "Not injected": "Niewstrzyknięty",
+              "Injection Active": "Wstrzykiwanie aktywne",
               "Logs & Debugging": "Logi i debugowanie",
+              "System Logs": "Logi systemowe",
               "System logs, diagnostic bundle export & frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
+              "System logs, diagnostic package export, and frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
+              "Record Logs": "Nagrywaj logi",
+              "Record in the background, reproduce the issue, then export": "Nagrywaj w tle, odtwórz problem, a następnie wyeksportuj",
+              "Export Logs": "Eksportuj logi",
+              "Packaging diagnostic logs…": "Pakowanie logów diagnostycznych…",
+              "Bundle runtime status, camera logs & current settings": "Spakuj stan działania, logi aparatu i bieżące ustawienia",
+              "HDRTransform Dump": "Zrzut HDRTransform",
+              "RAW Dump": "Zrzut RAW",
+              "Raw per-frame input to HybridRaw": "Surowe klatki wejściowe do HybridRaw",
+              "HDR input & SDR output of Master main and quick-view frames": "Wejście HDR i wyjście SDR głównych klatek Master",
+              "For debugging only — each frame dump is huge. Keep off during everyday shooting.": "Tylko do debugowania — każdy zrzut zajmuje dużo miejsca. Wyłącz na co dzień.",
               "Verification": "Weryfikacja",
               "Verified": "Zweryfikowano",
+              "Verification passed": "Weryfikacja zakończona",
+              "Developer Mode": "Tryb deweloperski",
               "Versions & Device": "Wersje i urządzenie",
               "Module Version": "Wersja modułu",
               "Camera Version": "Wersja aparatu",
               "Gallery Version": "Wersja galerii",
               "Device Model": "Model urządzenia",
               "Not installed": "Niezainstalowana",
-              "Color Systems": "Systemy kolorów",
-              "Digital Cameras": "Aparaty cyfrowe",
-              "Film": "Klisza",
-              "Tone Mapping": "Mapowanie tonalne",
-              "Color Blending": "Mieszanie kolorów",
-              "Replace": "Zastąp",
-              "Blend": "Mieszaj",
-              "Credits": "Twórcy i silniki",
-              "Upstream Lumix, Film, Canon & Darktable color pipelines": "Potoki kolorów Lumix, Film, Canon i Darktable",
-              "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
+              "Unsupported": "Nieobsługiwana",
+              "Today's shutters: ": "Dzisiejsze zdjęcia: ",
+              "Shutter count unavailable": "Licznik migawki niedostępny",
+              "Shutter count unavailable — open the camera and take a few shots first.": "Licznik migawki niedostępny — otwórz aparat i zrób kilka zdjęć.",
+
+              # Zakładka Obsługa (Controls & Behavior)
+              "Controls & Behavior": "Sterowanie i obsługa",
+              "Viewfinder & Controls": "Wizjer i sterowanie",
+              "Viewfinder HDR Brightness": "Jasność HDR w wizjerze",
+              "Boosts HDR highlight luminance in the live viewfinder": "Zwiększa jasność świateł HDR na podglądzie na żywo",
+              "Focus Peaking in AF": "Focus Peaking w trybie AF",
+              "Keeps focus peaking outlines visible during autofocus in Master Pro": "Utrzymuje widoczne kontury ostrości podczas autofokusa w Master Pro",
+              "Quick EV Dial": "Szybkie pokrętło EV",
+              "Shows an exposure ruler in Master & GR full-screen viewfinder; double-tap to reset, long-press to swap sides": "Pokazuje linijkę ekspozycji na pełnym ekranie w Master i GR; dwuklik resetuje, przytrzymanie zmienia stronę",
+              "Quick Filter Panel Gesture": "Gest szybkiego panelu filtrów",
+              "Swipe Up": "Przesuń w górę",
+              "AI Composition": "Kompozycja AI",
+              "Enables cloud composition framing suggestions & gyroscope guidance": "Włącza sugestie kadrowania AI w chmurze i wskazówki żyroskopu",
+              "Mode Memory & Quick Launch Key": "Pamięć trybów i przycisk szybkiego uruchamiania",
+              "Per-Mode Flash Memory": "Pamięć lampy błyskowej dla trybu",
+              "Per-Mode Live Photo Memory": "Pamięć Live Photo dla trybu",
+              "Fixed Quick Launch Mode": "Stały tryb szybkiego uruchamiania",
+              "Pressing the Quick Launch button always opens a specific mode instead of the last used mode": "Naciśnięcie przycisku szybkiego uruchamiania zawsze otwiera wybrany tryb zamiast ostatnio używanego",
+              "Quick Launch Key Mode": "Tryb przycisku szybkiego uruchamiania",
+              "Shutter Sound": "Dźwięk migawki",
+              "Shutter Sound Style": "Styl dźwięku migawki",
+              "Modern": "Nowoczesny",
+              "Play Shutter in Silent & Vibrate": "Odtwarzaj migawkę w trybie cichym i wibracji",
+              "Play in Silent Mode": "Odtwarzaj w trybie cichym",
+              "Play in Vibrate Mode": "Odtwarzaj w trybie wibracji",
+              "Requires 'System Framework' checked in LSPosed": "Wymaga zaznaczenia 'System Framework' w LSPosed",
+              "Don't Interrupt Media Audio": "Nie przerywaj dźwięku multimediów",
+              "Routes shutter sound through headphones without pausing music": "Kieruje dźwięk migawki na słuchawki bez zatrzymywania muzyki",
+              "Independent Shutter Volume": "Niezależna głośność migawki",
+              "Shutter Volume": "Głośność migawki",
+              "Watermarks & Model Spoofing": "Znaki wodne i fałszowanie modelu",
+              "Per-Mode Watermarks": "Znaki wodne dla każdego trybu",
+              "Shared across modes": "Wspólne dla wszystkich trybów",
+              "Enabled modes remember their own watermark toggle and style independently; Ricoh GR is always independent.": "Włączone tryby pamiętają własny znak wodny i styl niezależnie; Ricoh GR jest zawsze niezależny.",
+              "Isolate XPAN Watermark": "Izoluj znak wodny XPAN",
+              "Keeps the XPAN watermark exclusive to XPAN mode": "Zachowuje znak wodny XPAN wyłącznie dla trybu XPAN",
+              "Hasselblad Badge on Leica Frames": "Znaczek Hasselblad na ramkach Leica",
+              "Replaces the Leica red dot and LEICA wordmark with the Hasselblad H emblem and HASSELBLAD": "Zastępuje czerwoną kropkę i napis LEICA emblematem H oraz napisem HASSELBLAD",
+              "Spoof EXIF Model": "Fałszuj model w EXIF",
+              "Also writes the selected model name into photo EXIF metadata": "Zapisuje również wybraną nazwę modelu w metadanych EXIF zdjęcia",
+              "Spoof Watermark Model Name": "Fałszuj nazwę modelu na znaku wodnym",
+              "Replaces the camera model text with the preset selected below": "Zastępuje tekst modelu aparatu presetem wybranym poniżej",
+              "Model Presets": "Presety modeli",
+              "Add Custom Preset": "Dodaj własny preset",
+              "Enter camera model name": "Wpisz nazwę modelu aparatu",
+              "Used for watermark text and EXIF model tag": "Używane w tekście znaku wodnego i tagu EXIF modelu",
+
+              # Zakładka Tryby (Camera Modes)
               "Camera Modes": "Tryby aparatu",
               "Photo": "Zdjęcia",
               "Relax 25MP Auto-Switch Limits": "Poluzuj limity przełączania 25 MP",
               "Relaxes lux, ISO, thermal & motion thresholds (requires 'Hi-Res Priority' enabled in Camera)": "Łagodzi progi światła, ISO, temperatury i ruchu (wymaga włączonego 'Priorytetu Hi-Res' w Aparacie)",
               "Natural Photo Processing": "Naturalne przetwarzanie zdjęć",
+              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
+              "Disables artificial post-NPU noise injection in Photo, Portrait & Concert scenes": "Wyłącza sztuczne dodawanie szumu po NPU w trybach Zdjęcie, Portret i Koncert",
+              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
+              "Suppresses EnhanceNet, 50MP/tele PostSR & 2× USM oversharpening across Photo and Portrait": "Tłumi EnhanceNet, PostSR 50 MP/tele oraz przeostrzanie 2× USM w trybach Zdjęcie i Portret",
+              "Disable Local Contrast Boost": "Wyłącz podbicie kontrastu lokalnego",
+              "Disable Local Contrast Enhancement (LCE)": "Wyłącz wzmacnianie kontrastu lokalnego (LCE)",
+              "Disables local contrast boost at 10× and above to eliminate bright edge halos and oversharpening": "Wyłącza podbicie kontrastu lokalnego od 10× wzwyż, eliminując jasne obwódki i przeostrzanie",
+              "Disable Super-Telephoto AI SR": "Wyłącz AI SR dla super-teleobiektywu",
+              "Disables generative detail synthesis at 20× and above, keeping clean optical/standard upscale": "Wyłącza generatywną syntezę detali od 20× wzwyż, zachowując czyste powiększenie optyczne",
+              "Disable Sunset Scene Tuning": "Wyłącz korekcję sceny zachodu słońca",
+              "Disable Telephoto Contrast Boost": "Wyłącz podbicie kontrastu teleobiektywu",
               "Master Mode": "Tryb Master",
               "50MP RAW MAX & JPG MAX Pro": "50 MP RAW MAX i JPG MAX Pro",
               "8-frame Pre-NPU RAW merge across all lenses, zero synthetic Pro grain, 1.0 s shutter ceiling, relaxed indoor QBC & Q98 ISLOW JPEG": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, brak sztucznego ziarna Pro, migawka do 1,0 s i JPEG Q98 ISLOW",
+              "Auto-Expand Pro Panel for Presets": "Automatycznie rozwijaj panel Pro dla presetów",
+              "Automatically switches into Pro mode when selecting a preset with saved parameters": "Automatycznie przełącza w tryb Pro po wybraniu presetu z zapisanymi parametrami",
+              "Show Badge on Filter Cards": "Pokaż plakietkę na kartach filtrów",
+              "Displays 'Pro Preset' on filters and presets that hold saved parameters": "Wyświetla 'Preset Pro' na filtrach i presetach z zapisanymi parametrami",
               "Hi-Res Filters & Master Tone": "Filtry Hi-Res i Master Tone",
               "Enables Filters, Master Tone palette & Soft Light in the corner of Hasselblad Hi-Res": "Włącza filtry, paletę Master Tone i miękkie światło w trybie Hasselblad Hi-Res",
               "Unlock 200MP Capture Gates (1× & 3×)": "Odblokuj ograniczenia 200 MP (1× i 3×)",
@@ -122,13 +186,191 @@ jobs:
               "POP Hi-Res (25MP)": "POP Hi-Res (25 MP)",
               "Outputs 25MP in good light when no faces are detected": "Zapisuje 25 MP w dobrym świetle, gdy nie wykryto twarzy",
               "XPAN Developing Live Photo": "Zdjęcie ruchome w XPAN",
+              "Saves XPAN captures as negative-developing Live Photos": "Zapisuje zdjęcia XPAN jako ruchome zdjęcia z efektem wywoływania negatywu",
               "Clean XPAN Viewfinder": "Czysty wizjer XPAN",
               "Stock viewfinder": "Fabryczny wizjer",
+              "Hide Large Viewfinder Mask": "Ukryj dużą maskę wizjera",
+              "Hide Small Viewfinder Mask": "Ukryj małą maskę wizjera",
               "Expand": "Rozwiń",
-          }
-          ui_pairs.update(v536_updates)
+              "Collapse": "Zwiń",
+              "10× Telephoto in Open Gate": "Teleobiektyw 10× w Open Gate",
+              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30fps) in Open Gate SDR & HDR (hidden in O-Log2)": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30 kl./s) w Open Gate SDR i HDR",
+              "4K / 60fps Video Filters": "Filtry wideo 4K / 60 kl./s",
+              "Keeps 4K 60fps instead of dropping to 1080p 30fps when video filters are active": "Utrzymuje 4K 60 kl./s zamiast obniżania do 1080p 30 kl./s przy włączonych filtrach wideo",
+              "4K / 60fps Video Retouch": "Retusz wideo 4K / 60 kl./s",
+              "Keeps 4K 60fps instead of dropping to 1080p 30fps when video retouching is active": "Utrzymuje 4K 60 kl./s zamiast obniżania do 1080p 30 kl./s przy włączonym retuszu wideo",
 
-          filters_to_pl = {
+              # Zakładka Filtry i Optyka (Filters & Optics)
+              "Filters & Optics": "Filtry i optyka",
+              "Filter List": "Lista filtrów",
+              "Optics & Presets": "Optyka i presety",
+              "Presets & Cross-Mode Sync": "Presety i synchronizacja między trybami",
+              "Sync Master Filter List to Photo Mode": "Synchronizuj listę filtrów Master z trybem Zdjęcia",
+              "Photo, Portrait & Hasselblad Hi-Res share Master Mode's filter order, visibility & imported LUTs": "Zdjęcia, Portret i Hasselblad Hi-Res współdzielą kolejność filtrów, widoczność i zaimportowane LUT-y z trybu Master",
+              "Apply in Gallery Editor": "Zastosuj w edytorze Galerii",
+              "Uses the replaced diffusion profiles when re-editing Master photos in Gallery": "Używa podmienionych profili dyfuzji podczas ponownej edycji zdjęć Master w Galerii",
+              "Camera filter list not synced yet": "Lista filtrów aparatu nie jest jeszcze zsynchronizowana",
+              "Open the Camera app once to sync automatically": "Otwórz raz aplikację Aparat, aby zsynchronizować automatycznie",
+              "Camera filter list not read yet": "Nie odczytano jeszcze listy filtrów aparatu",
+              "Launch the camera app once to sync the list": "Uruchom raz aplikację aparatu, aby zsynchronizować listę",
+              "All": "Wszystkie",
+              "My Presets": "Moje presety",
+              "Imported": "Importowane",
+              "Hidden": "Ukryte",
+              "Pinned": "Przypięte",
+              "Built-in": "Wbudowany",
+              "Fixed": "Stały",
+              "No filters are currently hidden": "Żadne filtry nie są obecnie ukryte",
+              ") · Long-press handle to reorder": ") · Przytrzymaj uchwyt, aby zmienić kolejność",
+              "Import LUT": "Importuj LUT",
+              "Import": "Importuj",
+              "Export": "Eksportuj",
+              "Backup Config": "Kopia zapasowa konfiguracji",
+              "Restore Backup": "Przywróć kopię zapasową",
+              "Reset Default Order": "Przywróć domyślną kolejność",
+              "Reset Order": "Resetuj kolejność",
+              "Reset Defaults": "Przywróć domyślne",
+              "Reset": "Resetuj",
+              "Delete": "Usuń",
+              "Rename": "Zmień nazwę",
+              "Rename Filter": "Zmień nazwę filtra",
+              "Rename LUT": "Zmień nazwę LUT",
+              "Rename Recipe": "Zmień nazwę receptury",
+              "Delete Custom Preset": "Usuń własny preset",
+              "Delete Imported Filter": "Usuń zaimportowany filtr",
+              "Delete Imported LUT": "Usuń zaimportowany LUT",
+              "Delete Recipe": "Usuń recepturę",
+              "Apply": "Zastosuj",
+              "Cancel": "Anuluj",
+              "Save": "Zapisz",
+              "Confirm": "Potwierdź",
+              "Done": "Gotowe",
+              "Close": "Zamknij",
+              "Copy": "Kopiuj",
+              "Paste": "Wklej",
+              "Share": "Udostępnij",
+              "Edit": "Edytuj",
+              "Yes": "Tak",
+              "No": "Nie",
+              "Got It": "Rozumiem",
+              "Presets saved inside the camera automatically sync here": "Presety zapisane w aparacie synchronizują się tutaj automatycznie",
+              "Custom presets return to the top; visibility settings remain unchanged.": "Własne presety wracają na górę; ustawienia widoczności pozostają bez zmian.",
+
+              # Zakładka Kolory (Master Color Engine) i podstrony
+              "Color Systems": "Systemy kolorów",
+              "Digital Cameras": "Aparaty cyfrowe",
+              "Film": "Klisza",
+              "Tone Mapping": "Mapowanie tonalne",
+              "Color Blending": "Mieszanie kolorów",
+              "Replace": "Zastąp",
+              "Blend": "Mieszaj",
+              "Blending is not needed for OPPO's stock baseline.": "Mieszanie nie jest potrzebne dla fabrycznej bazy OPPO.",
+              "Credits": "Twórcy i silniki",
+              "Upstream Lumix, Film, Canon & Darktable color pipelines": "Potoki kolorów Lumix, Film, Canon i Darktable",
+              "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
+              "White Balance": "Balans bieli",
+              "Camera AWB": "AWB aparatu",
+              "Use the white point measured by the phone": "Użyj punktu bieli zmierzonego przez telefon",
+              "WB Preset": "Preset balansu bieli",
+              "Daylight, Cloudy, Shade, Tungsten, Fluorescent, Flash": "Światło dzienne, Pochmurno, Cień, Żarówka, Świetlówka, Lampa",
+              "M10-R AWB": "AWB Leica M10-R",
+              "Estimate white balance using Leica M10-R AWB": "Oszacuj balans bieli za pomocą AWB Leica M10-R",
+              "M240 AWB": "AWB Leica M240",
+              "Estimate white balance using Leica M240 AWB": "Oszacuj balans bieli za pomocą AWB Leica M240",
+              "M9 AWB": "AWB Leica M9",
+              "Estimate white balance using Leica M9 CCD AWB": "Oszacuj balans bieli za pomocą AWB CCD Leica M9",
+              "Manual Kelvin": "Ręczny Kelvin",
+              "Color Mode": "Tryb koloru",
+              "Monochrome": "Monochromatyczny",
+              "Pure monochrome; 3 contrast steps": "Czysta monochromia; 3 stopnie kontrastu",
+              "Pure monochrome; 5 contrast steps": "Czysta monochromia; 5 stopni kontrastu",
+              "Default; 3 steps each for contrast and saturation": "Domyślny; po 3 stopnie dla kontrastu i nasycenia",
+              "Default; 5 steps each for contrast and saturation": "Domyślny; po 5 stopni dla kontrastu i nasycenia",
+              "Parameters": "Parametry",
+              "Contrast": "Kontrast",
+              "Saturation": "Nasycenie",
+              "Brightness": "Jasność",
+              "Exposure Compensation": "Kompensacja ekspozycji",
+              "EV Offset": "Korekta EV",
+              "Align to Stock": "Dopasuj do fabrycznego",
+              "Alignment Target": "Cel dopasowania",
+              "White Point Shift": "Przesunięcie punktu bieli",
+              "Zero": "Zero",
+              "WB Temperature": "Temperatura balansu bieli",
+              "WB Tint": "Odcień balansu bieli",
+              "Optical Vignette": "Winieta optyczna",
+              "Optical Vignette Simulation": "Symulacja winiety optycznej",
+              "Vignette Style": "Styl winiety",
+              "Global Luminance Compensation": "Globalna kompensacja luminancji",
+              "Optical Soft Light": "Optyczne miękkie światło",
+              "Highlights": "Światła",
+              "Shadows": "Cienie",
+              "Midtones": "Półtony",
+              "Highlight Tone": "Ton świateł",
+              "Shadow Tone": "Ton cieni",
+              "Color Chrome Effect": "Efekt Color Chrome",
+              "Color Chrome FX Blue": "Efekt Color Chrome FX Blue",
+              "Dynamic Range": "Zakres dynamiczny",
+              "Grain Effect": "Efekt ziarna",
+              "Grain Amount": "Ilość ziarna",
+              "Grain Size": "Rozmiar ziarna",
+              "Grain Type": "Rodzaj ziarna",
+              "Grain & Halation": "Ziarno i halacja",
+              "Halation": "Halacja",
+              "Viewing Light": "Światło podglądu",
+              "D50 Viewing Booth": "Kabina podglądu D50",
+              "5000K standard proof-viewing white light": "Standardowe białe światło 5000K do oceny odbitek",
+              "Follows the print medium's default illuminant": "Podąża za domyślnym oświetleniem papieru",
+              "Adjust": "Dostosuj",
+              "Recipes": "Receptury",
+
+              # Symulacja kliszy i ciemnia
+              "Film Simulation": "Symulacja kliszy",
+              "Film Stock": "Rodzaj kliszy",
+              "Development": "Wywoływanie",
+              "Push & Pull Chemical Processing": "Wywoływanie forsowne i łagodne (Push/Pull)",
+              "Push +1 Stop": "Forsowanie +1 EV",
+              "Push +2 Stops": "Forsowanie +2 EV",
+              "Push +3 Stops": "Forsowanie +3 EV",
+              "Push +4 Stops": "Forsowanie +4 EV",
+              "Pull -1 Stop": "Osłabienie -1 EV",
+              "Pull -2 Stops": "Osłabienie -2 EV",
+              "Deeper shadows, brighter upper tones, and noticeably punchier contrast & chroma": "Głębsze cienie, jaśniejsze górne tony oraz wyraźnie mocniejszy kontrast i nasycenie",
+              "Further tightens shadows and steepens highlights atop high contrast and saturation": "Jeszcze mocniej dociska cienie i wyostrza światła przy wysokim kontraście i nasyceniu",
+              "Print & Finish": "Papier i wykończenie",
+              "Printing & Darkroom": "Odbitki i ciemnia",
+              "Digital Reference": "Cyfrowy wzorzec",
+              "Direct digital inversion without optical print paper": "Bezpośrednia inwersja cyfrowa bez papieru fotograficznego",
+              "Direct Negative": "Bezpośredni negatyw",
+              "Uninverted negative on a transilluminated lightbox": "Nieodwrócony negatyw na podświetlanym stole",
+              "Paper Grade": "Gradacja papieru",
+              "Paper Pre-Flash": "Naświetlanie wstępne papieru",
+              "Film Pre-Flash": "Naświetlanie wstępne kliszy",
+              "Darkroom Burning (0–100%)": "Przyciemnianie w ciemni (0–100%)",
+              "Darkroom Dodging (0–100%)": "Rozjaśnianie w ciemni (0–100%)",
+              "Emulsion & Chemistry": "Emulsja i chemia",
+              "Silver Retention Process (0–100%)": "Proces zatrzymania srebra (0–100%)",
+              "Thermal Base Fog (0–40 Years)": "Zadymienie termiczne bazy (0–40 lat)",
+              "Color Styles": "Style kolorów",
+              "Color Profiles": "Profile kolorów",
+              "Picture Style": "Styl obrazu",
+              "Photo Style": "Styl zdjęcia",
+              "Creative Look": "Wygląd kreatywny",
+              "Daylight": "Światło dzienne",
+              "Cloudy": "Pochmurno",
+              "Shade": "Cień",
+              "Tungsten": "Żarówka",
+              "Fluorescent": "Świetlówka",
+              "Flash": "Lampa błyskowa",
+              "Weak": "Słaby",
+              "Strong": "Mocny",
+              "Small": "Mały",
+              "Medium": "Średni",
+              "Large": "Duży",
+              "Off": "Wył.",
+              "On": "Wł.",
+
+              # Filtry i kategorie (chińskie i angielskie -> polskie)
               "旧版经典": "Klasyczne",
               "徕卡风格": "Styl Leica",
               "富士滤镜": "Filtry Fujifilm",
@@ -150,45 +392,23 @@ jobs:
               "单色": "Monochromatyczny",
               "赛博朋克": "Cyberpunk",
               "灰调": "Odcienie szarości",
+              "Classic": "Klasyczne",
+              "Stock Presets": "Filtry wbudowane",
+              "Fujifilm Filters": "Filtry Fujifilm",
+              "Leica Style": "Styl Leica",
+              "Ricoh Filters": "Filtry Ricoh",
+              "Standard": "Standardowy",
+              "Clear": "Przejrzysty",
+              "Amber": "Bursztynowy",
+              "Master Fairy": "Master Bajkowy",
+              "Master Landscape": "Master Krajobraz",
+              "Warm Tone": "Ciepły ton",
+              "Warm": "Ciepły",
+              "Negative Film": "Film",
+              "Morandi Gray": "Szlachetna szarość",
+              "Black & White": "Czarno-biały",
+              "Vivid Gray": "Odcienie szarości",
           }
-
-          filters_to_en = {
-              "旧版经典": "Classic",
-              "徕卡风格": "Leica Style",
-              "富士滤镜": "Fujifilm Filters",
-              "理光滤镜": "Ricoh Filters",
-              "胶片模拟": "Film Simulation",
-              "预置滤镜": "Stock Presets",
-              "标准": "Standard",
-              "清透": "Clear",
-              "琥珀": "Amber",
-              "大师童话": "Master Fairy",
-              "大师风光": "Master Landscape",
-              "菲林": "Film",
-              "暖调": "Warm Tone",
-              "胶片": "Negative Film",
-              "徕卡 M9": "Leica M9",
-              "MONOPAN 50 迫冲": "MONOPAN 50 Push",
-              "高级灰": "Morandi Gray",
-              "黑白": "Black & White",
-              "单色": "Monochrome",
-              "赛博朋克": "Cyberpunk",
-              "灰调": "Vivid Gray",
-          }
-
-          os.makedirs("out_zips", exist_ok=True)
-          extracted = set()
-          for sf in glob.glob("apk_base/smali*/**/*.smali", recursive=True):
-              if any(x in sf for x in ["/kotlin/", "/kotlinx/", "/androidx/", "/android/", "/google/"]):
-                  continue
-              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
-                  for m in re.finditer(r'const-string(?:/jumbo)?\s+[vp]\d+,\s+"((?:\\.|[^"\\])*)"', f.read()):
-                      val = m.group(1)
-                      if 2 <= len(val) <= 220 and not val.startswith(("L", "com.", "android.", "java.", "http", "/", "ro.", "persist.")):
-                          extracted.add(val)
-          with open("out_zips/all_ui_strings.txt", "w", encoding="utf-8") as f:
-              for line in sorted(extracted):
-                  f.write(line + "\n")
 
           def escape_smali(s):
               out = []
@@ -210,73 +430,55 @@ jobs:
                       out.append(ch)
               return ''.join(out)
 
-          def build_variant(variant_name, keep_en_filters):
-              work_dir = f"apk_{variant_name}"
-              if os.path.exists(work_dir):
-                  shutil.rmtree(work_dir)
-              shutil.copytree("apk_base", work_dir)
+          active_smali = {}
+          for k, v in translations.items():
+              if k and v and k != v:
+                  active_smali[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
 
-              combined_map = dict(ui_pairs)
-              if keep_en_filters:
-                  combined_map.update(filters_to_en)
-              else:
-                  combined_map.update(filters_to_pl)
+          smali_files = glob.glob("apk_base/smali*/**/*.smali", recursive=True)
+          patched_smali = 0
+          for sf in smali_files:
+              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                  txt = f.read()
+              new_txt = txt
+              for old_s, new_s in active_smali.items():
+                  if old_s in new_txt:
+                      new_txt = new_txt.replace(old_s, new_s)
+              if new_txt != txt:
+                  with open(sf, "w", encoding="utf-8") as f:
+                      f.write(new_txt)
+                  patched_smali += 1
 
-              active_smali = {}
-              for k, v in combined_map.items():
-                  if k and v and k != v:
-                      active_smali[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
+          print(f"[PL-Full] Patched {patched_smali} smali files (dictionary size: {len(active_smali)}).")
 
-              smali_files = glob.glob(f"{work_dir}/smali*/**/*.smali", recursive=True)
-              patched_smali = 0
-              for sf in smali_files:
-                  with open(sf, "r", encoding="utf-8", errors="ignore") as f:
-                      txt = f.read()
-                  new_txt = txt
-                  for old_s, new_s in active_smali.items():
-                      if old_s in new_txt:
-                          new_txt = new_txt.replace(old_s, new_s)
-                  if new_txt != txt:
-                      with open(sf, "w", encoding="utf-8") as f:
-                          f.write(new_txt)
-                      patched_smali += 1
+          unsigned = "unsigned_pl.apk"
+          aligned = "aligned_pl.apk"
+          signed = "signed_pl.apk"
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", "apk_base", "-o", unsigned], check=True)
+          subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
+          subprocess.run([
+              "apksigner", "sign", "--ks", "debug.keystore",
+              "--ks-pass", "pass:android", "--key-pass", "pass:android",
+              "--out", signed, aligned
+          ], check=True)
 
-              print(f"[{variant_name}] Patched {patched_smali} smali files (map size: {len(active_smali)}).")
+          mod_dir = "mod_pl"
+          shutil.copytree("orig_unpacked", mod_dir)
+          shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
 
-              unsigned = f"unsigned_{variant_name}.apk"
-              aligned = f"aligned_{variant_name}.apk"
-              signed = f"signed_{variant_name}.apk"
-              subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", work_dir, "-o", unsigned], check=True)
-              subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
-              subprocess.run([
-                  "apksigner", "sign", "--ks", "debug.keystore",
-                  "--ks-pass", "pass:android", "--key-pass", "pass:android",
-                  "--out", signed, aligned
-              ], check=True)
-
-              mod_dir = f"mod_{variant_name}"
-              if os.path.exists(mod_dir):
-                  shutil.rmtree(mod_dir)
-              shutil.copytree("orig_unpacked", mod_dir)
-              shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
-
-              out_zip = f"out_zips/OmniCam-Opus-v536-{variant_name}-KSU.zip"
-              with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
-                  for root, _, files in os.walk(mod_dir):
-                      for fn in files:
-                          full = os.path.join(root, fn)
-                          arc = os.path.relpath(full, mod_dir)
-                          zf.write(full, arc)
-              print("Created KSU module:", out_zip)
-
-          build_variant("PL-Filtry-PL", keep_en_filters=False)
-          build_variant("PL-Filtry-ANG", keep_en_filters=True)
+          os.makedirs("out_zips", exist_ok=True)
+          out_zip = "out_zips/OmniCam-Opus-v536-PL-KSU.zip"
+          with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+              for root, _, files in os.walk(mod_dir):
+                  for fn in files:
+                      full = os.path.join(root, fn)
+                      arc = os.path.relpath(full, mod_dir)
+                      zf.write(full, arc)
+          print("Created single PL KSU module:", out_zip)
           EOF
 
-      - name: Upload both v536 KSU packages and extracted strings
+      - name: Upload single v536 PL KSU package
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-v536-PL-Packages
-          path: |
-            out_zips/*.zip
-            out_zips/all_ui_strings.txt
+          name: OmniCam-Opus-v536-PL-KSU
+          path: out_zips/OmniCam-Opus-v536-PL-KSU.zip
