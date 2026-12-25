@@ -16,18 +16,6 @@ jobs:
           ref: opus-pl-final
           path: pl_branch
 
-      - name: Checkout EN filters branch
-        uses: actions/checkout@v4
-        with:
-          ref: opus-pl-final-ang-filtry
-          path: en_branch
-
-      - name: Checkout main branch (original EN base)
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: orig_branch
-
       - name: Install apktool and apksigner
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,7 +39,6 @@ jobs:
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
           import glob, os, re, shutil, subprocess, zipfile
-          import xml.etree.ElementTree as ET
 
           apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
           assert apks, "No APK found inside v536.zip!"
@@ -61,78 +48,112 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          # 1. Słownik tłumaczeń (w tym nowe opcje v536 oraz chińskie i angielskie nazwy filtrów)
           ui_pairs = {
-              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
-              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
-              "10x Open Gate Video": "Wideo Open Gate 10×",
-              "200MP Natural Detail": "Naturalne detale 200 MP",
-              "Master 50MP RAW MAX": "Master 50 MP RAW MAX",
-              "Restart Camera": "Restart kamery",
-              "Restart Gallery": "Restart galerii",
-              "Runtime Diagnostics": "Diagnostyka działania",
-              "Camera Injection": "Aparat (wstrzykiwanie)",
-              "Gallery Injection": "Galeria (wstrzykiwanie)",
-              "Logs & Debugging": "Logi i debugowanie",
-              "Versions & Device": "Wersje i urządzenie",
-              "Module Version": "Wersja modułu",
-              "Camera Version": "Wersja aparatu",
-              "Gallery Version": "Wersja galerii",
               "Status": "Stan",
               "Color": "Kolory",
               "Filters": "Filtry",
               "Modes": "Tryby",
               "Behavior": "Obsługa",
-              "Camera": "Kamera",
-              "Gallery": "Galeria",
               "Settings": "Ustawienia",
-              "Master Filters": "Filtry Master",
+              "Restart Camera": "Restart aparatu",
+              "Restart Gallery": "Restart galerii",
+              "Runtime Diagnostics": "Diagnostyka działania",
+              "Active": "Aktywny",
+              "Inactive": "Nieaktywny",
+              "KSU Module": "Moduł KSU",
+              "Mounted": "Zamontowany",
+              "Not mounted — ensure module is enabled and reboot": "Niezamontowany — upewnij się, że moduł jest włączony i uruchom ponownie telefon",
+              "Camera Injection": "Aparat (wstrzykiwanie)",
+              "Gallery Injection": "Galeria (wstrzykiwanie)",
+              "Not injected — check scope and reboot: Camera": "Niewstrzyknięty — zaznacz zakres i uruchom ponownie: Aparat",
+              "Not injected — check scope and reboot: Gallery": "Niewstrzyknięty — zaznacz zakres i uruchom ponownie: Galeria",
+              "Logs & Debugging": "Logi i debugowanie",
+              "System logs, diagnostic package export, and frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
+              "Verification": "Weryfikacja",
+              "Verification passed": "Weryfikacja zakończona",
+              "Developer Mode": "Tryb deweloperski",
+              "Versions & Device": "Wersje i urządzenie",
+              "Module Version": "Wersja modułu",
+              "Camera Version": "Wersja aparatu",
+              "Gallery Version": "Wersja galerii",
+              "Device Model": "Model urządzenia",
+              "Not installed": "Niezainstalowana",
+              "Unsupported": "Nieobsługiwana",
+              "Color & Image": "Kolory i obraz",
+              "Color Science": "Profile kolorów",
+              "Master Color": "Mistrzowskie kolory",
+              "Natural Color": "Naturalne kolory",
+              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
+              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
+              "Disable AI Sharpening": "Wyłącz wyostrzanie AI",
+              "Naturalization": "Naturalizacja obrazu",
+              "Soft Light": "Miękkie światło",
+              "Optical Simulation": "Symulacja optyczna",
+              "JPEG Quality": "Jakość JPEG",
+              "10-bit HDR": "10-bitowy HDR",
+              "Tone Mapping": "Mapowanie tonalne",
+              "Highlight Protection": "Ochrona prześwietleń",
+              "Shadow Recovery": "Wyciąganie cieni",
+              "Filters & Optics": "Filtry i optyka",
+              "Filter List": "Lista filtrów",
+              "Effects & Presets": "Efekty i presety",
+              "Camera filter list not read yet": "Nie odczytano jeszcze listy filtrów aparatu",
+              "Launch the camera app once to sync the list": "Uruchom raz aplikację aparatu, aby zsynchronizować listę",
+              "All": "Wszystkie",
+              "My Presets": "Moje presety",
+              "Imported": "Importowane",
+              "Hidden": "Ukryte",
+              "Built-in": "Stały",
+              "Fixed": "Stały",
               "Import LUT": "Importuj LUT",
+              "Master Filters": "Filtry Master",
+              "Reset Order": "Resetuj kolejność",
               "Backup": "Kopia zapasowa",
               "Restore": "Przywróć",
-              "Reset Order": "Resetuj kolejność",
+              "Export": "Eksportuj",
+              "Import": "Importuj",
+              "Delete": "Usuń",
+              "Rename": "Zmień nazwę",
+              "Apply": "Zastosuj",
+              "Cancel": "Anuluj",
+              "Save": "Zapisz",
+              "Confirm": "Potwierdź",
+              "Camera Modes": "Tryby aparatu",
+              "Open Gate": "Open Gate",
+              "10x Open Gate Video": "Wideo Open Gate 10×",
+              "200MP Natural Detail": "Naturalne detale 200 MP",
+              "Master 50MP RAW MAX": "Master 50 MP RAW MAX",
+              "Master Mode": "Tryb Master",
+              "GR Mode": "Tryb GR",
+              "XPAN Mode": "Tryb XPAN",
+              "POP Mode": "Tryb POP",
+              "Portrait Mode": "Tryb Portretowy",
+              "Night Mode": "Tryb Nocny",
+              "Pro Mode": "Tryb Pro",
+              "Video Bitrate": "Bitrate wideo",
+              "High Bitrate Video": "Wysoki bitrate wideo",
+              "Live Photo": "Zdjęcie ruchome (Live Photo)",
+              "App Behavior": "Zachowanie aplikacji",
+              "Auto Restart Camera": "Automatyczny restart aparatu",
+              "Watermark": "Znak wodny",
+              "Hasselblad Watermark": "Znak wodny Hasselblad",
+              "Shutter Sound": "Dźwięk migawki",
+              "Export Logs": "Eksportuj logi",
+              "Clear Logs": "Wyczyść logi",
+              "Frame Dump": "Zrzut klatek",
+              "Enable Frame Dump": "Włącz zrzut klatek",
+              "Language": "Język",
+              "About": "O aplikacji",
           }
 
-          # Wyciągnięcie par EN (z orig_branch) -> PL (z pl_branch) dla kodu Java/Kotlin
-          def extract_literals(root_dir):
-              lits = {}
-              for java_file in glob.glob(f"{root_dir}/app/src/main/java/**/*.java", recursive=True) + glob.glob(f"{root_dir}/app/src/main/java/**/*.kt", recursive=True):
-                  rel = os.path.relpath(java_file, root_dir)
-                  with open(java_file, "r", encoding="utf-8", errors="ignore") as f:
-                      lits[rel] = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', f.read())
-              return lits
+          for wf_file in glob.glob("pl_branch/.github/workflows/*.yml") + glob.glob("pl_branch/*.py") + glob.glob("pl_branch/*.sh"):
+              with open(wf_file, "r", encoding="utf-8", errors="ignore") as f:
+                  content = f.read()
+              for m in re.finditer(r'["\']([^"\'\\]{2,120})["\']\s*:\s*["\']([^"\'\\]{2,160})["\']', content):
+                  k, v = m.group(1), m.group(2)
+                  if k != v and not k.startswith("http") and not k.startswith("/"):
+                      ui_pairs[k] = v
 
-          orig_lits = extract_literals("orig_branch")
-          pl_lits = extract_literals("pl_branch")
-          for rel, p_list in pl_lits.items():
-              o_list = orig_lits.get(rel, [])
-              if len(p_list) == len(o_list):
-                  for en_s, pl_s in zip(o_list, p_list):
-                      if en_s != pl_s and len(en_s) > 1:
-                          ui_pairs[en_s] = pl_s
-
-          # Wyciągnięcie par z XML (orig_branch vs pl_branch)
-          def parse_strings_xml(path):
-              res = {}
-              if os.path.isfile(path):
-                  try:
-                      tree = ET.parse(path)
-                      for elem in tree.getroot().findall("string"):
-                          name = elem.get("name")
-                          if name and elem.text:
-                              res[name] = elem.text
-                  except Exception as e:
-                      print("XML parse warning:", path, e)
-              return res
-
-          orig_xml = parse_strings_xml("orig_branch/app/src/main/res/values/strings.xml")
-          pl_xml = parse_strings_xml("pl_branch/app/src/main/res/values-pl/strings.xml") or parse_strings_xml("pl_branch/app/src/main/res/values/strings.xml")
-          for k, pl_val in pl_xml.items():
-              en_val = orig_xml.get(k)
-              if en_val and en_val != pl_val:
-                  ui_pairs[en_val] = pl_val
-
-          # 2. Mapowania filtrów i kategorii (z chińskiego i angielskiego -> na PL lub EN)
           filters_to_pl = {
               "旧版经典": "Klasyczne",
               "徕卡风格": "Styl Leica",
@@ -164,7 +185,6 @@ jobs:
               "Leica Style": "Styl Leica",
               "Ricoh Filters": "Filtry Ricoh",
               "Film Simulation": "Symulacja kliszy",
-              "Imported": "Importowane",
               "Master Fairy": "Master Bajkowy",
               "Master Landscape": "Master Krajobraz",
               "Film": "Klisza",
@@ -209,46 +229,45 @@ jobs:
                   shutil.rmtree(work_dir)
               shutil.copytree("apk_base", work_dir)
 
-              # A. Wstrzyknięcie polskich zasobów XML do APK (zarówno values-pl, jak i podmiana w values)
-              base_strings_path = os.path.join(work_dir, "res/values/strings.xml")
-              if os.path.isfile(base_strings_path) and pl_xml:
-                  os.makedirs(os.path.join(work_dir, "res/values-pl"), exist_ok=True)
-                  tree = ET.parse(base_strings_path)
-                  root = tree.getroot()
-                  for elem in root.findall("string"):
-                      k = elem.get("name")
-                      if k in pl_xml:
-                          elem.text = pl_xml[k]
-                  tree.write(os.path.join(work_dir, "res/values-pl/strings.xml"), encoding="utf-8", xml_declaration=True)
-                  tree.write(base_strings_path, encoding="utf-8", xml_declaration=True)
-
-              # B. Przygotowanie mapy zamian dla kodu Smali (UI + Filtry)
               combined_map = dict(ui_pairs)
               if keep_en_filters:
                   combined_map.update(filters_to_en)
               else:
                   combined_map.update(filters_to_pl)
 
-              active_map = {}
+              active_smali = {}
               for k, v in combined_map.items():
                   if k and v and k != v:
-                      active_map[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
+                      active_smali[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
 
               smali_files = glob.glob(f"{work_dir}/smali*/**/*.smali", recursive=True)
-              patched_count = 0
+              patched_smali = 0
               for sf in smali_files:
                   with open(sf, "r", encoding="utf-8", errors="ignore") as f:
                       txt = f.read()
                   new_txt = txt
-                  for old_s, new_s in active_map.items():
+                  for old_s, new_s in active_smali.items():
                       if old_s in new_txt:
                           new_txt = new_txt.replace(old_s, new_s)
                   if new_txt != txt:
                       with open(sf, "w", encoding="utf-8") as f:
                           f.write(new_txt)
-                      patched_count += 1
+                      patched_smali += 1
 
-              print(f"[{variant_name}] Patched {patched_count} smali files (map size: {len(active_map)}).")
+              patched_xml = 0
+              for xf in glob.glob(f"{work_dir}/res/values*/strings.xml"):
+                  with open(xf, "r", encoding="utf-8", errors="ignore") as f:
+                      xtxt = f.read()
+                  new_xtxt = xtxt
+                  for k, v in combined_map.items():
+                      if k and v and k != v:
+                          new_xtxt = new_xtxt.replace(f">{k}<", f">{v}<")
+                  if new_xtxt != xtxt:
+                      with open(xf, "w", encoding="utf-8") as f:
+                          f.write(new_xtxt)
+                      patched_xml += 1
+
+              print(f"[{variant_name}] Patched {patched_smali} smali files and {patched_xml} XML files (total dictionary: {len(combined_map)}).")
 
               unsigned = f"unsigned_{variant_name}.apk"
               aligned = f"aligned_{variant_name}.apk"
