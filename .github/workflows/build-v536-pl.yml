@@ -22,6 +22,12 @@ jobs:
           ref: opus-pl-final-ang-filtry
           path: en_branch
 
+      - name: Checkout main branch (original EN base)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: orig_branch
+
       - name: Install apktool and apksigner
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -45,6 +51,7 @@ jobs:
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
           import glob, os, re, shutil, subprocess, zipfile
+          import xml.etree.ElementTree as ET
 
           apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
           assert apks, "No APK found inside v536.zip!"
@@ -54,9 +61,8 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          # Extract English -> Polish string pairs from pl_branch Java/Kotlin sources vs orig_unpacked or known dictionaries
-          # Also check if build-ksu.yml on pl_branch contains any translation script/replacements
-          extra_pairs = {
+          # 1. Słownik tłumaczeń (w tym nowe opcje v536 oraz chińskie i angielskie nazwy filtrów)
+          ui_pairs = {
               "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
               "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
               "10x Open Gate Video": "Wideo Open Gate 10×",
@@ -64,15 +70,91 @@ jobs:
               "Master 50MP RAW MAX": "Master 50 MP RAW MAX",
               "Restart Camera": "Restart kamery",
               "Restart Gallery": "Restart galerii",
+              "Runtime Diagnostics": "Diagnostyka działania",
+              "Camera Injection": "Aparat (wstrzykiwanie)",
+              "Gallery Injection": "Galeria (wstrzykiwanie)",
+              "Logs & Debugging": "Logi i debugowanie",
+              "Versions & Device": "Wersje i urządzenie",
+              "Module Version": "Wersja modułu",
+              "Camera Version": "Wersja aparatu",
+              "Gallery Version": "Wersja galerii",
+              "Status": "Stan",
+              "Color": "Kolory",
+              "Filters": "Filtry",
+              "Modes": "Tryby",
+              "Behavior": "Obsługa",
               "Camera": "Kamera",
               "Gallery": "Galeria",
               "Settings": "Ustawienia",
-              "Filters": "Filtry",
               "Master Filters": "Filtry Master",
               "Import LUT": "Importuj LUT",
               "Backup": "Kopia zapasowa",
               "Restore": "Przywróć",
               "Reset Order": "Resetuj kolejność",
+          }
+
+          # Wyciągnięcie par EN (z orig_branch) -> PL (z pl_branch) dla kodu Java/Kotlin
+          def extract_literals(root_dir):
+              lits = {}
+              for java_file in glob.glob(f"{root_dir}/app/src/main/java/**/*.java", recursive=True) + glob.glob(f"{root_dir}/app/src/main/java/**/*.kt", recursive=True):
+                  rel = os.path.relpath(java_file, root_dir)
+                  with open(java_file, "r", encoding="utf-8", errors="ignore") as f:
+                      lits[rel] = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', f.read())
+              return lits
+
+          orig_lits = extract_literals("orig_branch")
+          pl_lits = extract_literals("pl_branch")
+          for rel, p_list in pl_lits.items():
+              o_list = orig_lits.get(rel, [])
+              if len(p_list) == len(o_list):
+                  for en_s, pl_s in zip(o_list, p_list):
+                      if en_s != pl_s and len(en_s) > 1:
+                          ui_pairs[en_s] = pl_s
+
+          # Wyciągnięcie par z XML (orig_branch vs pl_branch)
+          def parse_strings_xml(path):
+              res = {}
+              if os.path.isfile(path):
+                  try:
+                      tree = ET.parse(path)
+                      for elem in tree.getroot().findall("string"):
+                          name = elem.get("name")
+                          if name and elem.text:
+                              res[name] = elem.text
+                  except Exception as e:
+                      print("XML parse warning:", path, e)
+              return res
+
+          orig_xml = parse_strings_xml("orig_branch/app/src/main/res/values/strings.xml")
+          pl_xml = parse_strings_xml("pl_branch/app/src/main/res/values-pl/strings.xml") or parse_strings_xml("pl_branch/app/src/main/res/values/strings.xml")
+          for k, pl_val in pl_xml.items():
+              en_val = orig_xml.get(k)
+              if en_val and en_val != pl_val:
+                  ui_pairs[en_val] = pl_val
+
+          # 2. Mapowania filtrów i kategorii (z chińskiego i angielskiego -> na PL lub EN)
+          filters_to_pl = {
+              "旧版经典": "Klasyczne",
+              "徕卡风格": "Styl Leica",
+              "富士滤镜": "Filtry Fujifilm",
+              "理光滤镜": "Filtry Ricoh",
+              "胶片模拟": "Symulacja kliszy",
+              "预置滤镜": "Filtry wbudowane",
+              "标准": "Standardowy",
+              "清透": "Przejrzysty",
+              "琥珀": "Bursztynowy",
+              "大师童话": "Master Bajkowy",
+              "大师风光": "Master Krajobraz",
+              "菲林": "Klisza",
+              "暖调": "Ciepły ton",
+              "胶片": "Film",
+              "徕卡 M9": "Leica M9",
+              "MONOPAN 50 迫冲": "MONOPAN 50 Push",
+              "高级灰": "Szlachetna szarość",
+              "黑白": "Czarno-biały",
+              "单色": "Monochromatyczny",
+              "赛博朋克": "Cyberpunk",
+              "灰调": "Odcienie szarości",
               "Standard": "Standardowy",
               "Clear": "Przejrzysty",
               "Amber": "Bursztynowy",
@@ -91,37 +173,32 @@ jobs:
               "Morandi Gray": "Szlachetna szarość",
               "Black & White": "Czarno-biały",
               "Monochrome": "Monochromatyczny",
-              "Cyberpunk": "Cyberpunk",
               "Vivid Gray": "Odcienie szarości",
           }
 
-          # Pull any additional UI translations from pl_branch source files
-          def extract_literals(root_dir):
-              lits = {}
-              for java_file in glob.glob(f"{root_dir}/app/src/main/java/**/*.java", recursive=True) + glob.glob(f"{root_dir}/app/src/main/java/**/*.kt", recursive=True):
-                  rel = os.path.relpath(java_file, root_dir)
-                  with open(java_file, "r", encoding="utf-8", errors="ignore") as f:
-                      lits[rel] = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', f.read())
-              return lits
-
-          pl_lits = extract_literals("pl_branch")
-          en_lits = extract_literals("en_branch")
-          for rel, p_list in pl_lits.items():
-              e_list = en_lits.get(rel, [])
-              if len(p_list) == len(e_list):
-                  for en_s, pl_s in zip(e_list, p_list):
-                      if en_s != pl_s and len(en_s) > 1:
-                          extra_pairs[en_s] = pl_s
-
-          # Also inspect build-ksu.yml from pl_branch for any sed/python translation map
-          bksu = "pl_branch/.github/workflows/build-ksu.yml"
-          if os.path.isfile(bksu):
-              with open(bksu, "r", encoding="utf-8", errors="ignore") as f:
-                  content = f.read()
-              for m in re.finditer(r'["\']([^"\']+)["\']\s*:\s*["\']([^"\']+)["\']', content):
-                  k, v = m.group(1), m.group(2)
-                  if any(c in v for c in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ") or len(k) > 3:
-                      extra_pairs[k] = v
+          filters_to_en = {
+              "旧版经典": "Classic",
+              "徕卡风格": "Leica Style",
+              "富士滤镜": "Fujifilm Filters",
+              "理光滤镜": "Ricoh Filters",
+              "胶片模拟": "Film Simulation",
+              "预置滤镜": "Stock Presets",
+              "标准": "Standard",
+              "清透": "Clear",
+              "琥珀": "Amber",
+              "大师童话": "Master Fairy",
+              "大师风光": "Master Landscape",
+              "菲林": "Film",
+              "暖调": "Warm Tone",
+              "胶片": "Negative Film",
+              "徕卡 M9": "Leica M9",
+              "MONOPAN 50 迫冲": "MONOPAN 50 Push",
+              "高级灰": "Morandi Gray",
+              "黑白": "Black & White",
+              "单色": "Monochrome",
+              "赛博朋克": "Cyberpunk",
+              "灰调": "Vivid Gray",
+          }
 
           def escape_smali(s):
               return s.encode("unicode_escape").decode("ascii").replace('"', '\\"')
@@ -132,20 +209,29 @@ jobs:
                   shutil.rmtree(work_dir)
               shutil.copytree("apk_base", work_dir)
 
-              filter_keys = {
-                  "Standard", "Clear", "Amber", "Stock Presets", "Classic",
-                  "Fujifilm Filters", "Leica Style", "Ricoh Filters",
-                  "Film Simulation", "Imported", "Master Fairy",
-                  "Master Landscape", "Film", "Warm Tone", "Negative Film",
-                  "Morandi Gray", "Black & White", "Monochrome",
-                  "Cyberpunk", "Vivid Gray"
-              }
+              # A. Wstrzyknięcie polskich zasobów XML do APK (zarówno values-pl, jak i podmiana w values)
+              base_strings_path = os.path.join(work_dir, "res/values/strings.xml")
+              if os.path.isfile(base_strings_path) and pl_xml:
+                  os.makedirs(os.path.join(work_dir, "res/values-pl"), exist_ok=True)
+                  tree = ET.parse(base_strings_path)
+                  root = tree.getroot()
+                  for elem in root.findall("string"):
+                      k = elem.get("name")
+                      if k in pl_xml:
+                          elem.text = pl_xml[k]
+                  tree.write(os.path.join(work_dir, "res/values-pl/strings.xml"), encoding="utf-8", xml_declaration=True)
+                  tree.write(base_strings_path, encoding="utf-8", xml_declaration=True)
+
+              # B. Przygotowanie mapy zamian dla kodu Smali (UI + Filtry)
+              combined_map = dict(ui_pairs)
+              if keep_en_filters:
+                  combined_map.update(filters_to_en)
+              else:
+                  combined_map.update(filters_to_pl)
 
               active_map = {}
-              for k, v in extra_pairs.items():
-                  if keep_en_filters and k in filter_keys:
-                      continue
-                  if k != v:
+              for k, v in combined_map.items():
+                  if k and v and k != v:
                       active_map[f'"{escape_smali(k)}"'] = f'"{escape_smali(v)}"'
 
               smali_files = glob.glob(f"{work_dir}/smali*/**/*.smali", recursive=True)
