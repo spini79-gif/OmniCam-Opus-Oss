@@ -10,12 +10,6 @@ jobs:
   build-v536:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout PL branch
-        uses: actions/checkout@v4
-        with:
-          ref: opus-pl-final
-          path: pl_branch
-
       - name: Install apktool and apksigner
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -47,6 +41,24 @@ jobs:
           print("Target APK inside module:", rel_apk_path)
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
+
+          # Zrzut wszystkich stringów UI z plików smali do all_ui_strings.txt
+          os.makedirs("out_zips", exist_ok=True)
+          extracted = set()
+          for sf in glob.glob("apk_base/smali*/**/*.smali", recursive=True):
+              # Pomijamy biblioteki systemowe/Google/Kotlin, skupiamy się na pakiecie aplikacji
+              if any(x in sf for x in ["/kotlin/", "/kotlinx/", "/androidx/", "/android/", "/google/"]):
+                  continue
+              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                  for m in re.finditer(r'const-string(?:/jumbo)?\s+[vp]\d+,\s+"((?:\\.|[^"\\])*)"', f.read()):
+                      val = m.group(1)
+                      if 2 <= len(val) <= 200 and not val.startswith(("L", "com.", "android.", "java.", "http", "/", "ro.", "persist.")):
+                          extracted.add(val)
+
+          with open("out_zips/all_ui_strings.txt", "w", encoding="utf-8") as f:
+              for line in sorted(extracted):
+                  f.write(line + "\n")
+          print(f"Extracted {len(extracted)} UI strings to all_ui_strings.txt")
 
           ui_pairs = {
               "Status": "Stan",
@@ -146,14 +158,6 @@ jobs:
               "About": "O aplikacji",
           }
 
-          for wf_file in glob.glob("pl_branch/.github/workflows/*.yml") + glob.glob("pl_branch/*.py") + glob.glob("pl_branch/*.sh"):
-              with open(wf_file, "r", encoding="utf-8", errors="ignore") as f:
-                  content = f.read()
-              for m in re.finditer(r'["\']([^"\'\\]{2,120})["\']\s*:\s*["\']([^"\'\\]{2,160})["\']', content):
-                  k, v = m.group(1), m.group(2)
-                  if k != v and not k.startswith("http") and not k.startswith("/"):
-                      ui_pairs[k] = v
-
           filters_to_pl = {
               "旧版经典": "Klasyczne",
               "徕卡风格": "Styl Leica",
@@ -221,7 +225,24 @@ jobs:
           }
 
           def escape_smali(s):
-              return s.encode("unicode_escape").decode("ascii").replace('"', '\\"')
+              out = []
+              for ch in s:
+                  code = ord(ch)
+                  if ch == '\\':
+                      out.append('\\\\')
+                  elif ch == '"':
+                      out.append('\\"')
+                  elif ch == '\n':
+                      out.append('\\n')
+                  elif ch == '\r':
+                      out.append('\\r')
+                  elif ch == '\t':
+                      out.append('\\t')
+                  elif code > 127:
+                      out.append(f'\\u{code:04x}')
+                  else:
+                      out.append(ch)
+              return ''.join(out)
 
           def build_variant(variant_name, keep_en_filters):
               work_dir = f"apk_{variant_name}"
@@ -254,20 +275,7 @@ jobs:
                           f.write(new_txt)
                       patched_smali += 1
 
-              patched_xml = 0
-              for xf in glob.glob(f"{work_dir}/res/values*/strings.xml"):
-                  with open(xf, "r", encoding="utf-8", errors="ignore") as f:
-                      xtxt = f.read()
-                  new_xtxt = xtxt
-                  for k, v in combined_map.items():
-                      if k and v and k != v:
-                          new_xtxt = new_xtxt.replace(f">{k}<", f">{v}<")
-                  if new_xtxt != xtxt:
-                      with open(xf, "w", encoding="utf-8") as f:
-                          f.write(new_xtxt)
-                      patched_xml += 1
-
-              print(f"[{variant_name}] Patched {patched_smali} smali files and {patched_xml} XML files (total dictionary: {len(combined_map)}).")
+              print(f"[{variant_name}] Patched {patched_smali} smali files.")
 
               unsigned = f"unsigned_{variant_name}.apk"
               aligned = f"aligned_{variant_name}.apk"
@@ -286,7 +294,6 @@ jobs:
               shutil.copytree("orig_unpacked", mod_dir)
               shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
 
-              os.makedirs("out_zips", exist_ok=True)
               out_zip = f"out_zips/OmniCam-Opus-v536-{variant_name}-KSU.zip"
               with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
                   for root, _, files in os.walk(mod_dir):
@@ -300,8 +307,10 @@ jobs:
           build_variant("PL-Filtry-ANG", keep_en_filters=True)
           EOF
 
-      - name: Upload both v536 KSU packages
+      - name: Upload both v536 KSU packages and extracted strings
         uses: actions/upload-artifact@v4
         with:
           name: OmniCam-Opus-v536-PL-Packages
-          path: out_zips/*.zip
+          path: |
+            out_zips/*.zip
+            out_zips/all_ui_strings.txt
