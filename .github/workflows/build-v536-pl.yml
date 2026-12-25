@@ -10,6 +10,12 @@ jobs:
   build-v536:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout PL branch (full translation base)
+        uses: actions/checkout@v4
+        with:
+          ref: opus-pl-final
+          path: pl_branch
+
       - name: Install apktool and apksigner
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -32,7 +38,7 @@ jobs:
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
-          import glob, os, re, shutil, subprocess, zipfile
+          import ast, glob, os, re, shutil, subprocess, zipfile
 
           apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
           assert apks, "No APK found inside v536.zip!"
@@ -42,121 +48,85 @@ jobs:
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
-          # Zrzut wszystkich stringów UI z plików smali do all_ui_strings.txt
-          os.makedirs("out_zips", exist_ok=True)
-          extracted = set()
-          for sf in glob.glob("apk_base/smali*/**/*.smali", recursive=True):
-              # Pomijamy biblioteki systemowe/Google/Kotlin, skupiamy się na pakiecie aplikacji
-              if any(x in sf for x in ["/kotlin/", "/kotlinx/", "/androidx/", "/android/", "/google/"]):
-                  continue
-              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
-                  for m in re.finditer(r'const-string(?:/jumbo)?\s+[vp]\d+,\s+"((?:\\.|[^"\\])*)"', f.read()):
-                      val = m.group(1)
-                      if 2 <= len(val) <= 200 and not val.startswith(("L", "com.", "android.", "java.", "http", "/", "ro.", "persist.")):
-                          extracted.add(val)
+          ui_pairs = {}
 
-          with open("out_zips/all_ui_strings.txt", "w", encoding="utf-8") as f:
-              for line in sorted(extracted):
-                  f.write(line + "\n")
-          print(f"Extracted {len(extracted)} UI strings to all_ui_strings.txt")
+          for wf_file in glob.glob("pl_branch/.github/workflows/*.yml") + glob.glob("pl_branch/**/*.py", recursive=True):
+              with open(wf_file, "r", encoding="utf-8", errors="ignore") as f:
+                  content = f.read()
+              for m in re.finditer(r'("[^"\n\\]*(?:\\.[^"\n\\]*)*"|\'[^\'\n\\]*(?:\\.[^\'\n\\]*)*\')\s*:\s*("[^"\n\\]*(?:\\.[^\n\\]*)*"|\'[^\'\n\\]*(?:\\.[^\'\n\\]*)*\')', content):
+                  try:
+                      k = ast.literal_eval(m.group(1))
+                      v = ast.literal_eval(m.group(2))
+                      if isinstance(k, str) and isinstance(v, str) and k != v and len(k) > 1:
+                          if not k.startswith(("http", "/", "com.", "android.", "java.", "ro.", "persist.", "L")):
+                              ui_pairs[k] = v
+                  except Exception:
+                      pass
 
-          ui_pairs = {
+          print(f"Loaded {len(ui_pairs)} translations from opus-pl-final branch.")
+
+          v536_updates = {
               "Status": "Stan",
               "Color": "Kolory",
               "Filters": "Filtry",
               "Modes": "Tryby",
               "Behavior": "Obsługa",
-              "Settings": "Ustawienia",
               "Restart Camera": "Restart aparatu",
               "Restart Gallery": "Restart galerii",
               "Runtime Diagnostics": "Diagnostyka działania",
-              "Active": "Aktywny",
-              "Inactive": "Nieaktywny",
               "KSU Module": "Moduł KSU",
               "Mounted": "Zamontowany",
-              "Not mounted — ensure module is enabled and reboot": "Niezamontowany — upewnij się, że moduł jest włączony i uruchom ponownie telefon",
-              "Camera Injection": "Aparat (wstrzykiwanie)",
-              "Gallery Injection": "Galeria (wstrzykiwanie)",
-              "Not injected — check scope and reboot: Camera": "Niewstrzyknięty — zaznacz zakres i uruchom ponownie: Aparat",
-              "Not injected — check scope and reboot: Gallery": "Niewstrzyknięty — zaznacz zakres i uruchom ponownie: Galeria",
+              "Not mounted — ensure module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
+              "Inactive — enable Camera, Gallery & System Framework in LSPosed": "Nieaktywny — włącz Aparat, Galerię i System Framework w LSPosed",
+              "Camera Injection": "Wstrzykiwanie w Aparat",
+              "Gallery Injection": "Wstrzykiwanie w Galerię",
+              "Not injected": "Niewstrzyknięty",
               "Logs & Debugging": "Logi i debugowanie",
-              "System logs, diagnostic package export, and frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
+              "System logs, diagnostic bundle export & frame dumps": "Logi systemowe, eksport pakietu diagnostycznego i zrzuty klatek",
               "Verification": "Weryfikacja",
-              "Verification passed": "Weryfikacja zakończona",
-              "Developer Mode": "Tryb deweloperski",
+              "Verified": "Zweryfikowano",
               "Versions & Device": "Wersje i urządzenie",
               "Module Version": "Wersja modułu",
               "Camera Version": "Wersja aparatu",
               "Gallery Version": "Wersja galerii",
               "Device Model": "Model urządzenia",
               "Not installed": "Niezainstalowana",
-              "Unsupported": "Nieobsługiwana",
-              "Color & Image": "Kolory i obraz",
-              "Color Science": "Profile kolorów",
-              "Master Color": "Mistrzowskie kolory",
-              "Natural Color": "Naturalne kolory",
-              "Disable Synthetic Grain": "Wyłącz syntetyczne ziarno",
-              "Disable AI Detail Enhancement": "Wyłącz wyostrzanie AI (USM)",
-              "Disable AI Sharpening": "Wyłącz wyostrzanie AI",
-              "Naturalization": "Naturalizacja obrazu",
-              "Soft Light": "Miękkie światło",
-              "Optical Simulation": "Symulacja optyczna",
-              "JPEG Quality": "Jakość JPEG",
-              "10-bit HDR": "10-bitowy HDR",
+              "Color Systems": "Systemy kolorów",
+              "Digital Cameras": "Aparaty cyfrowe",
+              "Film": "Klisza",
               "Tone Mapping": "Mapowanie tonalne",
-              "Highlight Protection": "Ochrona prześwietleń",
-              "Shadow Recovery": "Wyciąganie cieni",
-              "Filters & Optics": "Filtry i optyka",
-              "Filter List": "Lista filtrów",
-              "Effects & Presets": "Efekty i presety",
-              "Camera filter list not read yet": "Nie odczytano jeszcze listy filtrów aparatu",
-              "Launch the camera app once to sync the list": "Uruchom raz aplikację aparatu, aby zsynchronizować listę",
-              "All": "Wszystkie",
-              "My Presets": "Moje presety",
-              "Imported": "Importowane",
-              "Hidden": "Ukryte",
-              "Built-in": "Stały",
-              "Fixed": "Stały",
-              "Import LUT": "Importuj LUT",
-              "Master Filters": "Filtry Master",
-              "Reset Order": "Resetuj kolejność",
-              "Backup": "Kopia zapasowa",
-              "Restore": "Przywróć",
-              "Export": "Eksportuj",
-              "Import": "Importuj",
-              "Delete": "Usuń",
-              "Rename": "Zmień nazwę",
-              "Apply": "Zastosuj",
-              "Cancel": "Anuluj",
-              "Save": "Zapisz",
-              "Confirm": "Potwierdź",
+              "Color Blending": "Mieszanie kolorów",
+              "Replace": "Zastąp",
+              "Blend": "Mieszaj",
+              "Credits": "Twórcy i silniki",
+              "Upstream Lumix, Film, Canon & Darktable color pipelines": "Potoki kolorów Lumix, Film, Canon i Darktable",
+              "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
               "Camera Modes": "Tryby aparatu",
-              "Open Gate": "Open Gate",
-              "10x Open Gate Video": "Wideo Open Gate 10×",
-              "200MP Natural Detail": "Naturalne detale 200 MP",
-              "Master 50MP RAW MAX": "Master 50 MP RAW MAX",
+              "Photo": "Zdjęcia",
+              "Relax 25MP Auto-Switch Limits": "Poluzuj limity przełączania 25 MP",
+              "Relaxes lux, ISO, thermal & motion thresholds (requires 'Hi-Res Priority' enabled in Camera)": "Łagodzi progi światła, ISO, temperatury i ruchu (wymaga włączonego 'Priorytetu Hi-Res' w Aparacie)",
+              "Natural Photo Processing": "Naturalne przetwarzanie zdjęć",
               "Master Mode": "Tryb Master",
-              "GR Mode": "Tryb GR",
-              "XPAN Mode": "Tryb XPAN",
-              "POP Mode": "Tryb POP",
-              "Portrait Mode": "Tryb Portretowy",
-              "Night Mode": "Tryb Nocny",
-              "Pro Mode": "Tryb Pro",
-              "Video Bitrate": "Bitrate wideo",
-              "High Bitrate Video": "Wysoki bitrate wideo",
-              "Live Photo": "Zdjęcie ruchome (Live Photo)",
-              "App Behavior": "Zachowanie aplikacji",
-              "Auto Restart Camera": "Automatyczny restart aparatu",
-              "Watermark": "Znak wodny",
-              "Hasselblad Watermark": "Znak wodny Hasselblad",
-              "Shutter Sound": "Dźwięk migawki",
-              "Export Logs": "Eksportuj logi",
-              "Clear Logs": "Wyczyść logi",
-              "Frame Dump": "Zrzut klatek",
-              "Enable Frame Dump": "Włącz zrzut klatek",
-              "Language": "Język",
-              "About": "O aplikacji",
+              "50MP RAW MAX & JPG MAX Pro": "50 MP RAW MAX i JPG MAX Pro",
+              "8-frame Pre-NPU RAW merge across all lenses, zero synthetic Pro grain, 1.0 s shutter ceiling, relaxed indoor QBC & Q98 ISLOW JPEG": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, brak sztucznego ziarna Pro, migawka do 1,0 s i JPEG Q98 ISLOW",
+              "Hi-Res Filters & Master Tone": "Filtry Hi-Res i Master Tone",
+              "Enables Filters, Master Tone palette & Soft Light in the corner of Hasselblad Hi-Res": "Włącza filtry, paletę Master Tone i miękkie światło w trybie Hasselblad Hi-Res",
+              "Unlock 200MP Capture Gates (1× & 3×)": "Odblokuj ograniczenia 200 MP (1× i 3×)",
+              "Allows true 200MP full-pixel readout on 1× and 3× without face, light, HDR or thermal restrictions": "Pozwala na pełny odczyt 200 MP na 1× i 3× bez blokad twarzy, światła, HDR i temperatury",
+              "200MP 5-Frame RAW Merge & Natural Detail": "5-klatkowy RAW 200 MP i naturalne detale",
+              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with W/8 motion masking, removes synthetic grain & AI repainting, and encodes at Q98 ISLOW": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z maskowaniem ruchu W/8, usuwa ziarno AI i zapisuje JPEG Q98 ISLOW",
+              "Stronger NPU Denoise Reduction": "Silniejsza redukcja odszumiania NPU",
+              "Retains finer optical sensor grain and micro-texture at low ISO": "Zachowuje naturalne mikroziarno matrycy i teksturę przy niskim ISO",
+              "POP SDR Style": "Styl POP SDR",
+              "Bright vintage CCD look; turn off to output Ultra HDR": "Jasny wygląd retro CCD; wyłącz, aby uzyskać Ultra HDR",
+              "POP Hi-Res (25MP)": "POP Hi-Res (25 MP)",
+              "Outputs 25MP in good light when no faces are detected": "Zapisuje 25 MP w dobrym świetle, gdy nie wykryto twarzy",
+              "XPAN Developing Live Photo": "Zdjęcie ruchome w XPAN",
+              "Clean XPAN Viewfinder": "Czysty wizjer XPAN",
+              "Stock viewfinder": "Fabryczny wizjer",
+              "Expand": "Rozwiń",
           }
+          ui_pairs.update(v536_updates)
 
           filters_to_pl = {
               "旧版经典": "Klasyczne",
@@ -180,24 +150,6 @@ jobs:
               "单色": "Monochromatyczny",
               "赛博朋克": "Cyberpunk",
               "灰调": "Odcienie szarości",
-              "Standard": "Standardowy",
-              "Clear": "Przejrzysty",
-              "Amber": "Bursztynowy",
-              "Stock Presets": "Filtry wbudowane",
-              "Classic": "Klasyczne",
-              "Fujifilm Filters": "Filtry Fujifilm",
-              "Leica Style": "Styl Leica",
-              "Ricoh Filters": "Filtry Ricoh",
-              "Film Simulation": "Symulacja kliszy",
-              "Master Fairy": "Master Bajkowy",
-              "Master Landscape": "Master Krajobraz",
-              "Film": "Klisza",
-              "Warm Tone": "Ciepły ton",
-              "Negative Film": "Film",
-              "Morandi Gray": "Szlachetna szarość",
-              "Black & White": "Czarno-biały",
-              "Monochrome": "Monochromatyczny",
-              "Vivid Gray": "Odcienie szarości",
           }
 
           filters_to_en = {
@@ -223,6 +175,20 @@ jobs:
               "赛博朋克": "Cyberpunk",
               "灰调": "Vivid Gray",
           }
+
+          os.makedirs("out_zips", exist_ok=True)
+          extracted = set()
+          for sf in glob.glob("apk_base/smali*/**/*.smali", recursive=True):
+              if any(x in sf for x in ["/kotlin/", "/kotlinx/", "/androidx/", "/android/", "/google/"]):
+                  continue
+              with open(sf, "r", encoding="utf-8", errors="ignore") as f:
+                  for m in re.finditer(r'const-string(?:/jumbo)?\s+[vp]\d+,\s+"((?:\\.|[^"\\])*)"', f.read()):
+                      val = m.group(1)
+                      if 2 <= len(val) <= 220 and not val.startswith(("L", "com.", "android.", "java.", "http", "/", "ro.", "persist.")):
+                          extracted.add(val)
+          with open("out_zips/all_ui_strings.txt", "w", encoding="utf-8") as f:
+              for line in sorted(extracted):
+                  f.write(line + "\n")
 
           def escape_smali(s):
               out = []
@@ -275,7 +241,7 @@ jobs:
                           f.write(new_txt)
                       patched_smali += 1
 
-              print(f"[{variant_name}] Patched {patched_smali} smali files.")
+              print(f"[{variant_name}] Patched {patched_smali} smali files (map size: {len(active_smali)}).")
 
               unsigned = f"unsigned_{variant_name}.apk"
               aligned = f"aligned_{variant_name}.apk"
