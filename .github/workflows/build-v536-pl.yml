@@ -741,6 +741,23 @@ jobs:
               "Linear amplitude with strong highlight roll-off (Fine Texture / Rough Color / Tabular)": "Liniowa amplituda z łagodnym przejściem świateł (Drobna tekstura / Szorstki kolor / Tabularne)",
               "4-octave harmonics with gentle shadow response (Medium / High ISO / Slide)": "4-oktawowe harmoniczne z łagodną reakcją w cieniach (Średnie / Wysokie ISO / Slajd)",
               "3-octave uniform coarse grain (Artistic)": "3-oktawowe równomierne grube ziarno (Artystyczne)",
+                        # Finalne uzupelnienie: Winieta optyczna, CC05B oraz Szorstki kolor (X2D)
+              "Optical color compensating density 05 (Blue)": "Optyczna gęstość kompensacji barwnej 05 (Niebieski)",
+              "Coarse vivid color grain · Amount 100 · Size 75 · Roughness 100 · Color 25": "Grube, żywe ziarno barwne · Ilość 100 · Rozmiar 75 · Chropowatość 100 · Kolor 25",
+              "Physical": "Fizyczna",
+              "Flavor": "Stylizowana",
+              "Strength": "Siła",
+              "Shape": "Kształt",
+              "Wide": "Szeroki",
+              "Medium Tele": "Średnie tele",
+              "Each color engine page controls its own optical vignette toggle and luminance compensation": "Każda strona silnika kolorów steruje własnym przełącznikiem winiety optycznej i kompensacją luminancji",
+              "Applies optical vignette across all Master color engines and disables stock vignette": "Stosuje winietę optyczną we wszystkich silnikach kolorów Master i wyłącza fabryczną winietę",
+              "Disables optical vignette simulation and keeps Master Mode's stock vignette": "Wyłącza symulację winiety optycznej i zachowuje fabryczną winietę trybu Master",
+              "Computed from the active lens focal length; vignette falloff changes naturally per lens": "Obliczana na podstawie ogniskowej aktywnego obiektywu; spadek winiety zmienia się naturalnie dla każdego obiektywu",
+              "Fixed shape and intensity regardless of lens, like subtle residual vignette after lens correction": "Stały kształt i intensywność niezależnie od obiektywu, jak subtelna winieta szczątkowa po korekcji obiektywu",
+              "Degree of corner darkening": "Stopień przyciemnienia narożników",
+              "Wide begins gradual falloff from mid-frame; Medium Tele darkens only the outer corners": "Szeroki rozpoczyna łagodny spadek od połowy kadru; Średnie tele przyciemnia tylko zewnętrzne narożniki",
+              "Compensates overall cos⁴θ falloff in linear space for the active focal length and format without altering center-to-corner falloff or EV display": "Kompensuje ogólny spadek cos⁴θ w przestrzeni liniowej dla aktywnej ogniskowej i formatu bez zmiany spadku od środka do narożników oraz wskazania EV",
           }
 
           def escape_smali(s):
