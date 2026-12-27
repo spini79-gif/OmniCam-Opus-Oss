@@ -770,6 +770,8 @@ jobs:
               "LUT is not the active Master engine": "LUT nie jest aktywnym silnikiem Master",
               "Custom LUT is not the active Master engine": "Własny LUT nie jest aktywnym silnikiem Master",
                         "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
+                        "Master Color Engine": "Mistrzowski silnik kolorów",
+              "Fotufilm": "Photofilm",
           }
 
           def escape_smali(s):
