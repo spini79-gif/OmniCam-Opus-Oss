@@ -769,6 +769,7 @@ jobs:
               "Digital Cameras is not the active Master engine": "Aparaty cyfrowe nie są aktywnym silnikiem Master",
               "LUT is not the active Master engine": "LUT nie jest aktywnym silnikiem Master",
               "Custom LUT is not the active Master engine": "Własny LUT nie jest aktywnym silnikiem Master",
+                        "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
           }
 
           def escape_smali(s):
