@@ -763,6 +763,12 @@ jobs:
               "Tone Mapping is not the active Master engine": "Mapowanie tonalne nie jest aktywnym silnikiem Master",
               "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
               "Fit: aligns middle grey to phone display (~0.7 EV brighter than vendor LUT); Native: vendor LUT as published.": "Dopasowany (Fit): dopasowuje szarość średnią do ekranu telefonu (~0,7 EV jaśniej niż LUT producenta); Natywny (Native): fabryczny LUT producenta bez zmian.",
+                        # Brakujace banery aktywacji Master Engine (Symulacja kliszy, Aparaty cyfrowe, LUT / Master)
+              "Film is not the active Master engine": "Symulacja kliszy nie jest aktywnym silnikiem Master",
+              "Digital Camera is not the active Master engine": "Aparat cyfrowy nie jest aktywnym silnikiem Master",
+              "Digital Cameras is not the active Master engine": "Aparaty cyfrowe nie są aktywnym silnikiem Master",
+              "LUT is not the active Master engine": "LUT nie jest aktywnym silnikiem Master",
+              "Custom LUT is not the active Master engine": "Własny LUT nie jest aktywnym silnikiem Master",
           }
 
           def escape_smali(s):
