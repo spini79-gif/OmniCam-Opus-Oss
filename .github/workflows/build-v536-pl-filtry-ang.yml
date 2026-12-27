@@ -748,6 +748,8 @@ jobs:
               "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
               "Fit: aligns middle grey to phone display (~0.7 EV brighter than vendor LUT); Native: vendor LUT as published.": "Dopasowany (Fit): dopasowuje szarość średnią do ekranu telefonu (~0,7 EV jaśniej niż LUT producenta); Natywny (Native): fabryczny LUT producenta bez zmian.",
                         "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
+                        "Master Color Engine": "Mistrzowski silnik kolorów",
+              "Fotufilm": "Photofilm",
           }
 
           def escape_smali(s):
