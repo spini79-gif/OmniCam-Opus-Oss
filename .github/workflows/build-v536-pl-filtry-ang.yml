@@ -742,6 +742,11 @@ jobs:
               "Degree of corner darkening": "Stopień przyciemnienia narożników",
               "Wide begins gradual falloff from mid-frame; Medium Tele darkens only the outer corners": "Szeroki rozpoczyna łagodny spadek od połowy kadru; Średnie tele przyciemnia tylko zewnętrzne narożniki",
               "Compensates overall cos⁴θ falloff in linear space for the active focal length and format without altering center-to-corner falloff or EV display": "Kompensuje ogólny spadek cos⁴θ w przestrzeni liniowej dla aktywnej ogniskowej i formatu bez zmiany spadku od środka do narożników oraz wskazania EV",
+                        # Ostatnie 3 screeny: banery aktywacji Master Engine oraz opis Jasnosci w LOG
+              "OPPO is not the active Master engine": "Silnik OPPO nie jest aktywnym silnikiem Master",
+              "Tone Mapping is not the active Master engine": "Mapowanie tonalne nie jest aktywnym silnikiem Master",
+              "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
+              "Fit: aligns middle grey to phone display (~0.7 EV brighter than vendor LUT); Native: vendor LUT as published.": "Dopasowany (Fit): dopasowuje szarość średnią do ekranu telefonu (~0,7 EV jaśniej niż LUT producenta); Natywny (Native): fabryczny LUT producenta bez zmian.",
           }
 
           def escape_smali(s):
