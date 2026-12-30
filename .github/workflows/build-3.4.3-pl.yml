@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p orig_zip
-          • gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
+          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
           unzip -q orig_zip/*.zip -d orig_unpacked
 
       - name: Build single full PL KSU module for v536
