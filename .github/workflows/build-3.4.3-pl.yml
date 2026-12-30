@@ -1,4 +1,4 @@
-name: Build OmniCam Opus v536 PL
+name: Build OmniCam Opus 3.4.3 PL
 
 on:
   workflow_dispatch:
@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p orig_zip
-          gh release download v536-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
+          • gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
           unzip -q orig_zip/*.zip -d orig_unpacked
 
       - name: Build single full PL KSU module for v536
@@ -772,6 +772,23 @@ jobs:
                         "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
                         "Master Color Engine": "Mistrzowski silnik kolorów",
               "Fotufilm": "Photofilm",
+                        # Nowe funkcje z OmniCam Opus 3.4.3 EEA Plus (APV, Open Gate 60 FPS, Slow Motion 480 FPS, Kompozycja AI, LSPosed)
+              "Video": "Wideo",
+              "O-Log2 as APV": "O-Log2 jako APV",
+              "Record O-Log2 video using the APV codec in 4K and Open Gate up to 60 fps": "Nagrywaj wideo O-Log2 za pomocą kodeka APV w 4K i Open Gate do 60 kl./s",
+              "APV codec for O-Log2": "Kodek APV dla O-Log2",
+              "Records Pro Video O-Log2 as APV 4:2:2 10-bit instead of H.265, in 4K & Open Gate up to 60fps. Files are large: about 3 GB per minute in 4K30 and 9 GB in Open Gate 60. High bitrate in Camera adds 40%": "Nagrywa Pro Video O-Log2 jako APV 4:2:2 10-bit zamiast H.265 w 4K i Open Gate do 60 kl./s. Pliki są duże: ok. 3 GB/min w 4K30 i 9 GB/min w Open Gate 60. Wysoki bitrate w Aparacie dodaje 40%",
+              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30/60fps) in Open Gate SDR, HDR & O-Log2": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30/60 kl./s) w Open Gate SDR, HDR i O-Log2",
+              "Open Gate 60 fps": "Open Gate 60 kl./s",
+              "Open Gate 60 FPS": "Open Gate 60 kl./s",
+              "Open Gate O-Log2": "Open Gate O-Log2",
+              "Open Gate High Bitrate": "Open Gate wysoki bitrate",
+              "High Bitrate": "Wysoki bitrate",
+              "Slow motion 1080p 480 fps": "Zwolnione tempo 1080p 480 kl./s",
+              "Slow Motion": "Zwolnione tempo",
+              "Unsupported .cube file": "Nieobsługiwany plik .cube",
+              "Framing suggestions from OPPO's cloud, with gyroscope guidance. Each suggestion sends a viewfinder picture to OPPO": "Sugestie kadrowania z chmury OPPO ze wskazówkami żyroskopu. Każda sugestia wysyła obraz z wizjera do OPPO",
+              "Requires 'System Framework' checked in LSPosed. Restart the phone after changing": "Wymaga zaznaczenia 'System Framework' w LSPosed. Uruchom ponownie telefon po zmianie",
           }
 
           def escape_smali(s):
@@ -838,7 +855,7 @@ jobs:
           shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
 
           os.makedirs("out_zips", exist_ok=True)
-          out_zip = "out_zips/OmniCam-Opus-v536-PL-KSU.zip"
+          out_zip = "out_zips/OmniCam-Opus-3.4.3-PL-KSU.zip"
           with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
               for root, _, files in os.walk(mod_dir):
                   for fn in files:
@@ -851,5 +868,5 @@ jobs:
       - name: Upload single v536 PL KSU package
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-v536-PL-KSU
-          path: out_zips/OmniCam-Opus-v536-PL-KSU.zip
+          name: OmniCam-Opus-3.4.3-PL-KSU
+          path: out_zips/OmniCam-Opus-3.4.3-PL-KSU.zip
