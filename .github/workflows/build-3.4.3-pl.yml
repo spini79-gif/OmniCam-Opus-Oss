@@ -789,6 +789,11 @@ jobs:
               "Unsupported .cube file": "Nieobsługiwany plik .cube",
               "Framing suggestions from OPPO's cloud, with gyroscope guidance. Each suggestion sends a viewfinder picture to OPPO": "Sugestie kadrowania z chmury OPPO ze wskazówkami żyroskopu. Każda sugestia wysyła obraz z wizjera do OPPO",
               "Requires 'System Framework' checked in LSPosed. Restart the phone after changing": "Wymaga zaznaczenia 'System Framework' w LSPosed. Uruchom ponownie telefon po zmianie",
+                        # Brakujace opisy z 3.4.3 EEA Plus (Tryby aparatu -> Zdjecia)
+              "Prevents flat blown-out sun discs and synthetic edge halos": "Zapobiega płaskim, prześwietlonym tarczom słońca oraz sztucznym obwódkom na krawędziach",
+              "Extra Softening": "Dodatkowe zmiękczenie",
+              "Applies to standard Photo mode only": "Dotyczy wyłącznie standardowego trybu Zdjęcia",
+
           }
 
           def escape_smali(s):
