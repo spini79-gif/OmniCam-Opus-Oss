@@ -761,6 +761,14 @@ jobs:
               "Slow motion 1080p 480 fps": "Zwolnione tempo 1080p 480 kl./s",
               "Slow Motion": "Zwolnione tempo",
               "Unsupported .cube file": "Nieobsługiwany plik .cube",
+                        # Doprecyzowane opisy z 3.4.3 EEA Plus (Video APV, Open Gate 60fps, Kompozycja AI, LSPosed)
+              "Video": "Wideo",
+              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30/60fps) in Open Gate SDR, HDR & O-Log2": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30/60 kl./s) w Open Gate SDR, HDR i O-Log2",
+              "APV codec for O-Log2": "Kodek APV dla O-Log2",
+              "Records Pro Video O-Log2 as APV 4:2:2 10-bit instead of H.265, in 4K & Open Gate up to 60fps. Files are large: about 3 GB per minute in 4K30 and 9 GB in Open Gate 60. High bitrate in Camera adds 40%": "Nagrywa Pro Video O-Log2 jako APV 4:2:2 10-bit zamiast H.265 w 4K i Open Gate do 60 kl./s. Pliki są duże: ok. 3 GB/min w 4K30 i 9 GB/min w Open Gate 60. Wysoki bitrate w Aparacie dodaje 40%",
+              "Framing suggestions from OPPO's cloud, with gyroscope guidance. Each suggestion sends a viewfinder picture to OPPO": "Sugestie kadrowania z chmury OPPO ze wskazówkami żyroskopu. Każda sugestia wysyła obraz z wizjera do OPPO",
+              "Requires 'System Framework' checked in LSPosed. Restart the phone after changing": "Wymaga zaznaczenia 'System Framework' w LSPosed. Uruchom ponownie telefon po zmianie",
+
           }
           def escape_smali(s):
               out = []
