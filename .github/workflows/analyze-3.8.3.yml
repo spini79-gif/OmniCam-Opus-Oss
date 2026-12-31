@@ -1,0 +1,78 @@
+name: Analiza roznic 3.4.3 vs 3.8.3
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz narzedzia i obie paczki ZIP
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y openjdk-17-jdk unzip python3
+          mkdir -p tools_bin zip_343 zip_383 unp_343 unp_383
+          gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
+          mv tools_bin/apktool_*.jar tools_bin/apktool.jar
+          
+          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_343
+          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_383
+          
+          unzip -q zip_343/*.zip -d unp_343
+          unzip -q zip_383/*.zip -d unp_383
+
+      - name: Porownaj pliki modulu i wyciagnij nowe teksty z APK
+        run: |
+          python3 - << 'EOF'
+          import os, glob, hashlib, subprocess, re
+
+          def scan_dir(base):
+              res = {}
+              for root, _, files in os.walk(base):
+                  for f in files:
+                      full = os.path.join(root, f)
+                      rel = os.path.relpath(full, base)
+                      h = hashlib.md5(open(full, "rb").read()).hexdigest()[:8]
+                      res[rel] = (os.path.getsize(full), h)
+              return res
+
+          d343 = scan_dir("unp_343")
+          d383 = scan_dir("unp_383")
+
+          print("=== 1. ROZNICE W PLIKACH MODULU (3.4.3 vs 3.8.3) ===")
+          all_keys = sorted(set(d343.keys()) | set(d383.keys()))
+          for k in all_keys:
+              if k not in d343:
+                  print(f"[NOWY W 3.8.3]  {k} ({d383[k][0]} B)")
+              elif k not in d383:
+                  print(f"[USUNIETY]     {k}")
+              elif d343[k][1] != d383[k][1]:
+                  print(f"[ZMIENIONY]    {k}: 3.4.3={d343[k][0]}B -> 3.8.3={d383[k][0]}B")
+
+          print("\n=== 2. ZAWARTOSC module.prop i customize.sh W 3.8.3 ===")
+          for fname in ["module.prop", "customize.sh", "post-fs-data.sh", "service.sh"]:
+              p = os.path.join("unp_383", fname)
+              if os.path.exists(p):
+                  print(f"--- {fname} ---")
+                  print(open(p, errors="ignore").read()[:2000])
+
+          print("\n=== 3. DEKOMPILACJA APK 3.8.3 I SZUKANIE NOWYCH TEKSTOW ===")
+          apks = glob.glob("unp_383/**/*.apk", recursive=True)
+          subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", apks[0], "-o", "apk_383"], check=True)
+
+          strings_found = set()
+          for sf in glob.glob("apk_383/smali*/**/*.smali", recursive=True):
+              txt = open(sf, encoding="utf-8", errors="ignore").read()
+              for m in re.findall(r'const-string(?:/jumbo)? [vp]\d+, "([^"\\]{4,})"', txt):
+                  if any(c.isalpha() for c in m) and " " in m and not m.startswith(("http", "android.", "com.", "oplus.", "java.", "kotlin.")):
+                      strings_found.add(m)
+
+          print(f"Znaleziono {len(strings_found)} fraz tekstowych w APK 3.8.3. Przykladowe nowe:")
+          for s in sorted(strings_found):
+              if any(w in s for w in ["6.7K", "APV", "Vector", "NeoZygisk", "17.0.", "Open Gate", "SONY", "Nikon", "OM SYSTEM", "recompiled", "stutter"]):
+                  print("  ->", s)
+          EOF
