@@ -25,9 +25,9 @@ jobs:
           unzip -q zip_343/*.zip -d unp_343
           unzip -q zip_383/*.zip -d unp_383
 
-      - name: Porownaj pliki modulu i wyciagnij nowe teksty z APK
+      - name: Generuj raport TXT z porownania 3.4.3 vs 3.8.3
         run: |
-          python3 - << 'EOF'
+          python3 - << 'EOF' > raport-3.8.3.txt
           import os, glob, hashlib, subprocess, re
 
           def scan_dir(base):
@@ -53,26 +53,31 @@ jobs:
               elif d343[k][1] != d383[k][1]:
                   print(f"[ZMIENIONY]    {k}: 3.4.3={d343[k][0]}B -> 3.8.3={d383[k][0]}B")
 
-          print("\n=== 2. ZAWARTOSC module.prop i customize.sh W 3.8.3 ===")
+          print("\n=== 2. SKRYPTY MODULU W 3.8.3 ===")
           for fname in ["module.prop", "customize.sh", "post-fs-data.sh", "service.sh"]:
               p = os.path.join("unp_383", fname)
               if os.path.exists(p):
-                  print(f"--- {fname} ---")
-                  print(open(p, errors="ignore").read()[:2000])
+                  print(f"\n--- {fname} ---")
+                  print(open(p, errors="ignore").read())
 
-          print("\n=== 3. DEKOMPILACJA APK 3.8.3 I SZUKANIE NOWYCH TEKSTOW ===")
+          print("\n=== 3. DEKOMPILACJA APK 3.8.3 I WSZYSTKIE FRAZY TEKSTOWE ===")
           apks = glob.glob("unp_383/**/*.apk", recursive=True)
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", apks[0], "-o", "apk_383"], check=True)
 
           strings_found = set()
           for sf in glob.glob("apk_383/smali*/**/*.smali", recursive=True):
               txt = open(sf, encoding="utf-8", errors="ignore").read()
-              for m in re.findall(r'const-string(?:/jumbo)? [vp]\d+, "([^"\\]{4,})"', txt):
-                  if any(c.isalpha() for c in m) and " " in m and not m.startswith(("http", "android.", "com.", "oplus.", "java.", "kotlin.")):
+              for m in re.findall(r'const-string(?:/jumbo)? [vp]\d+, "([^"\\]{3,})"', txt):
+                  if any(c.isalpha() for c in m) and not m.startswith(("http", "android.", "com.", "oplus.", "java.", "kotlin.", "androidx.")):
                       strings_found.add(m)
 
-          print(f"Znaleziono {len(strings_found)} fraz tekstowych w APK 3.8.3. Przykladowe nowe:")
+          print(f"Lacznie znaleziono {len(strings_found)} fraz:")
           for s in sorted(strings_found):
-              if any(w in s for w in ["6.7K", "APV", "Vector", "NeoZygisk", "17.0.", "Open Gate", "SONY", "Nikon", "OM SYSTEM", "recompiled", "stutter"]):
-                  print("  ->", s)
+              print(s)
           EOF
+
+      - name: Zapisz raport jako plik do pobrania
+        uses: actions/upload-artifact@v4
+        with:
+          name: raport-3.8.3
+          path: raport-3.8.3.txt
