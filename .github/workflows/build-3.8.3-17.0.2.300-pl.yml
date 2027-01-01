@@ -1,4 +1,4 @@
-name: Build OmniCam Opus 3.8.3 Hybrid PL (Full) for 17.0.1.200
+name: Build OmniCam Opus 3.8.3 (OS 2.300) Full PL
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build-383-hybrid-pl:
+  build-383-2300-full-pl:
     runs-on: ubuntu-latest
     steps:
       - name: Install apktool and apksigner
@@ -16,29 +16,32 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
-          mkdir -p tools_bin zip_343 zip_383 unp_343 unp_383
+          mkdir -p tools_bin
           gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
           mv tools_bin/apktool_*.jar tools_bin/apktool.jar
 
-          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_343
-          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_383
+      - name: Download v3.8.3-orig release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p orig_zip
+          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
+          unzip -q orig_zip/*.zip -d orig_unpacked
 
-          unzip -q zip_343/*.zip -d unp_343
-          unzip -q zip_383/*.zip -d unp_383
-
-      - name: Build Hybrid 3.8.3 (17.0.1.200 base) Full PL KSU module
+      - name: Build single Full PL KSU module for 3.8.3 (OS 2.300)
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
           import glob, hashlib, os, re, shutil, subprocess, zipfile
 
-          apks = glob.glob("unp_383/*.apk")
-          assert apks, "Brak APK w paczce 3.8.3!"
+          apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
+          assert apks, "No APK found inside 3.8.3.zip!"
           orig_apk = apks[0]
-          apk_filename = os.path.basename(orig_apk)
-          print("Dekompilacja:", apk_filename)
+          rel_apk_path = os.path.relpath(orig_apk, "orig_unpacked")
+          print("Target APK inside module:", rel_apk_path)
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
+
 
           translations = {
               # Nawigacja i nagłówki
@@ -911,7 +914,7 @@ jobs:
               "Cinema (Yellow)": "Kinowy (Żółty)",
           }
 
-          def escape_smali(s):
+              def escape_smali(s):
               out = []
               for ch in s:
                   code = ord(ch)
@@ -957,11 +960,11 @@ jobs:
                       f.write(new_txt)
                   patched_smali += 1
 
-          print(f"[Hybrid 3.8.3 Full PL] Spolszczono {patched_smali} plikow smali.")
+          print(f"[3.8.3 OS 2.300 Full PL] Spolszczono {patched_smali} plikow smali.")
 
-          unsigned = "unsigned_pl.apk"
-          aligned = "aligned_pl.apk"
-          signed = "signed_pl.apk"
+          unsigned = "unsigned_full_pl.apk"
+          aligned = "aligned_full_pl.apk"
+          signed = "signed_full_pl.apk"
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", "apk_base", "-o", unsigned], check=True)
           subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
           subprocess.run([
@@ -970,12 +973,10 @@ jobs:
               "--out", signed, aligned
           ], check=True)
 
-          # Składanie hybrydowego modułu KSU 3.8.3 z warstwą systemową 17.0.1.200 z 3.4.3
-          mod_dir = "mod_hybrid_383_pl"
-          shutil.copytree("unp_383", mod_dir)
+          mod_dir = "mod_383_2300_full_pl"
+          shutil.copytree("orig_unpacked", mod_dir)
 
-          # 1. Podmiana APK na spolszczone i przeliczenie SHA-256 w omnicam-apk.properties
-          target_apk = os.path.join(mod_dir, apk_filename)
+          target_apk = os.path.join(mod_dir, rel_apk_path)
           shutil.copy2(signed, target_apk)
           new_sha256 = hashlib.sha256(open(target_apk, "rb").read()).hexdigest()
           prop_path = os.path.join(mod_dir, "omnicam-apk.properties")
@@ -985,35 +986,19 @@ jobs:
               open(prop_path, "w", encoding="utf-8").write(prop_txt)
               print("Zaktualizowano SHA-256 w omnicam-apk.properties:", new_sha256)
 
-          # 2. Podmiana binarek sensorow (isp/*.bin) na te z 3.4.3 (17.0.1.200)
-          isp_343 = glob.glob("unp_343/payload/isp/*.bin")
-          odm_cam_383 = os.path.join(mod_dir, "system/odm/lib64/camera")
-          if isp_343 and os.path.isdir(odm_cam_383):
-              for b in isp_343:
-                  shutil.copy2(b, os.path.join(odm_cam_383, os.path.basename(b)))
-              print(f"Podmieniono {len(isp_343)} plikow sensorow/tuning z bazy 17.0.1.200 (3.4.3).")
-
-          # 3. Oznaczenie wersji w module.prop
-          mprop = os.path.join(mod_dir, "module.prop")
-          if os.path.exists(mprop):
-              mp_txt = open(mprop, "r", encoding="utf-8").read()
-              mp_txt = mp_txt.replace("17.0.2.300", "17.0.1.200 (Hybrid Full PL)")
-              open(mprop, "w", encoding="utf-8").write(mp_txt)
-
           os.makedirs("out_zips", exist_ok=True)
-          out_zip = "out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU.zip"
+          out_zip = "out_zips/OmniCam-Opus-3.8.3-17.0.2.300-Full-PL-KSU.zip"
           with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
               for root, _, files in os.walk(mod_dir):
                   for fn in files:
                       full = os.path.join(root, fn)
                       arc = os.path.relpath(full, mod_dir)
                       zf.write(full, arc)
-          print("Gotowy modul hybrydowy Full PL KSU:", out_zip)
+          print("Gotowy modul KSU:", out_zip)
           EOF
 
-      - name: Upload Hybrid 3.8.3 Full PL KSU module
+      - name: Upload 3.8.3 (OS 2.300) Full PL KSU module
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU
-          path: out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU.zip
-
+          name: OmniCam-Opus-3.8.3-17.0.2.300-Full-PL-KSU
+          path: out_zips/OmniCam-Opus-3.8.3-17.0.2.300-Full-PL-KSU.zip
