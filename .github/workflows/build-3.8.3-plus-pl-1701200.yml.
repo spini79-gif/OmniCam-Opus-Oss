@@ -831,7 +831,6 @@ jobs:
           })
 
           for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth", "Analog", "Analog Bold", "City", "Pastel", "Teal & Orange", "Beauty", "Vibrant", "B&W"]:
-          
               translations.pop(_k, None)
 
           def escape_smali(s):
@@ -882,28 +881,47 @@ jobs:
 
           print(f"[Hybrid 3.8.3 PL-EN] Spolszczono {patched_smali} plikow smali.")
 
+          def find_sdk_tool(name):
+              p = shutil.which(name)
+              if p:
+                  return p
+              matches = sorted(glob.glob(f"/usr/lib/android-sdk/build-tools/*/{name}"))
+              assert matches, f"Brak narzędzia {name} w PATH ani w android-sdk!"
+              return matches[-1]
+
+          zipalign_bin = find_sdk_tool("zipalign")
+          apksigner_bin = find_sdk_tool("apksigner")
+
           unsigned = "unsigned_pl_en.apk"
           aligned = "aligned_pl_en.apk"
           signed = "signed_pl_en.apk"
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "b", "apk_base", "-o", unsigned], check=True)
-          subprocess.run(["zipalign", "-p", "4", unsigned, aligned], check=True)
+          subprocess.run([zipalign_bin, "-p", "4", unsigned, aligned], check=True)
           subprocess.run([
-              "apksigner", "sign", "--ks", "debug.keystore",
+              apksigner_bin, "sign", "--ks", "debug.keystore",
               "--ks-pass", "pass:android", "--key-pass", "pass:android",
               "--out", signed, aligned
           ], check=True)
 
           mod_dir = "mod_hybrid_383_pl_en"
+          if os.path.exists(mod_dir):
+              shutil.rmtree(mod_dir)
           shutil.copytree("unp_383", mod_dir)
 
-          target_apk = os.path.join(mod_dir, apk_filename)
+          rel_target = locals().get("rel_apk_path") or locals().get("apk_filename") or "OmniCam.apk"
+          target_apk = os.path.join(mod_dir, rel_target)
+          os.makedirs(os.path.dirname(target_apk), exist_ok=True)
           shutil.copy2(signed, target_apk)
-          new_sha256 = hashlib.sha256(open(target_apk, "rb").read()).hexdigest()
+          with open(target_apk, "rb") as f:
+              new_sha256 = hashlib.sha256(f.read()).hexdigest()
+
           prop_path = os.path.join(mod_dir, "omnicam-apk.properties")
           if os.path.exists(prop_path):
-              prop_txt = open(prop_path, "r", encoding="utf-8").read()
+              with open(prop_path, "r", encoding="utf-8") as f:
+                  prop_txt = f.read()
               prop_txt = re.sub(r"sha256=[0-9a-fA-F]+", f"sha256={new_sha256}", prop_txt)
-              open(prop_path, "w", encoding="utf-8").write(prop_txt)
+              with open(prop_path, "w", encoding="utf-8") as f:
+                  f.write(prop_txt)
               print("Zaktualizowano SHA-256 w omnicam-apk.properties:", new_sha256)
 
           isp_343 = glob.glob("unp_343/payload/isp/*.bin")
@@ -915,9 +933,11 @@ jobs:
 
           mprop = os.path.join(mod_dir, "module.prop")
           if os.path.exists(mprop):
-              mp_txt = open(mprop, "r", encoding="utf-8").read()
+              with open(mprop, "r", encoding="utf-8") as f:
+                  mp_txt = f.read()
               mp_txt = mp_txt.replace("17.0.2.300", "17.0.1.200 (Hybrid PL)")
-              open(mprop, "w", encoding="utf-8").write(mp_txt)
+              with open(mprop, "w", encoding="utf-8") as f:
+                  f.write(mp_txt)
 
           os.makedirs("out_zips", exist_ok=True)
           out_zip = "out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-Filtry-ANG-KSU.zip"
