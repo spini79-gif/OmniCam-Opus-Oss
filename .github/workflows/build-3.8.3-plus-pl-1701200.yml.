@@ -32,7 +32,7 @@ jobs:
           python3 - << 'EOF'
           import glob, hashlib, os, re, shutil, subprocess, zipfile
 
-          apks = glob.glob("unp_383/*.apk")
+          apks = sorted(glob.glob("unp_383/**/*.apk", recursive=True))
           assert apks, "Brak APK w paczce 3.8.3!"
           orig_apk = apks[0]
           apk_filename = os.path.basename(orig_apk)
