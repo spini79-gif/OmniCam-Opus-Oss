@@ -836,7 +836,7 @@ jobs:
           for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth"]:
               translations.pop(_k, None)
 
-              def escape_smali(s):
+          def escape_smali(s):
               out = []
               for ch in s:
                   code = ord(ch)
