@@ -596,7 +596,7 @@ jobs:
               "单色": "Mono",
               "赛博朋克": "Cyberpunk",
               "灰调": "Muted",
-                        # Nowe poprawki z 15 zrzutow ekranu (Aparaty cyfrowe, Symulacja kliszy, Mapowanie tonalne, Kolory Adobe)
+              # Nowe poprawki z 15 zrzutów ekranu (Aparaty cyfrowe, Symulacja kliszy, Mapowanie tonalne, Kolory Adobe)
               "Color Profiles": "Profile kolorów",
               "Adobe Color": "Kolory Adobe",
               "Black Point": "Punkt czerni",
@@ -647,6 +647,7 @@ jobs:
               "Absorbs UV and faint violet haze for slightly cleaner highlights": "Pochłania promieniowanie UV i delikatną fioletową mgiełkę, zapewniając czystsze światła",
               "Optical color compensating density 05 (Red)": "Optyczna gęstość kompensacji barwnej 05 (Czerwony)",
               "Converts daylight to 3200K for tungsten stocks (500T / 800T), or adds deep amber warmth": "Konwertuje światło dzienne do 3200K dla klisz żarowych (500T / 800T) lub dodaje głębokie bursztynowe ciepło",
+              # Uzupełnienie opisów filtrów, formatu klatki, ziarna Phocus i X100VI (serie 1-5)
                         # Uzupelnienie opisow filtrow, formatu klatki, ziarna Phocus i X100VI (serie 1-5)
               "85 (5500K→3400K)": "85 (5500K→3400K — dzienne na żarowe Typu A)",
               "85C (5500K→3800K)": "85C (5500K→3800K — umiarkowane bursztynowe)",
