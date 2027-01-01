@@ -833,7 +833,7 @@ jobs:
               "B&W & Monochrome": "Czarno-białe i monochromatyczne",
           })
 
-          for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth"]:
+              for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth", "Analog", "Analog Bold", "City", "Pastel", "Teal & Orange", "Beauty", "Vibrant", "B&W"]:
               translations.pop(_k, None)
 
           def escape_smali(s):
