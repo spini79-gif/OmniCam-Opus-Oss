@@ -6,6 +6,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate workflow YAML
+        with:
+          ref: main
+      - name: Check workflows dir and validate YAML
         run: |
+          ls -la .github/workflows
           python3 -c 'import yaml; yaml.safe_load(open(".github/workflows/build-3.8.3-plus-pl-1701200.yml", encoding="utf-8")); print("YAML OK")'
+          
