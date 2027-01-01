@@ -16,14 +16,11 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
-          mkdir -p tools_bin zip_343 zip_383 unp_343 unp_383
+          mkdir -p tools_bin zip_383 unp_383
           gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
           mv tools_bin/apktool_*.jar tools_bin/apktool.jar
 
-          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_343
           gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_383
-
-          unzip -q zip_343/*.zip -d unp_343
           unzip -q zip_383/*.zip -d unp_383
 
       - name: Build Hybrid 3.8.3 (17.0.1.200 base) PL UI + EN Filters KSU module
@@ -32,7 +29,9 @@ jobs:
           python3 - << 'EOF'
           import glob, hashlib, os, re, shutil, subprocess, zipfile
 
-          apks = sorted(glob.glob("unp_383/**/*.apk", recursive=True))
+          apks = sorted(
+              set(glob.glob("unp_383/*.apk") + glob.glob("unp_383/**/*.apk", recursive=True))
+          )
           assert apks, "Brak APK w paczce 3.8.3!"
           orig_apk = apks[0]
           apk_filename = os.path.basename(orig_apk)
