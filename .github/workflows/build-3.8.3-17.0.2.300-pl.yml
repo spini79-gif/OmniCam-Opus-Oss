@@ -914,7 +914,7 @@ jobs:
               "Cinema (Yellow)": "Kinowy (Żółty)",
           }
 
-              def escape_smali(s):
+          def escape_smali(s):
               out = []
               for ch in s:
                   code = ord(ch)
