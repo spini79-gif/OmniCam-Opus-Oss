@@ -1,4 +1,4 @@
-name: Build OmniCam Opus 3.4.3 PL (EN Filters)
+name: Build OmniCam Opus 3.8.3 Hybrid PL (EN Filters) for 17.0.1.200
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build-v536:
+  build-383-hybrid:
     runs-on: ubuntu-latest
     steps:
       - name: Install apktool and apksigner
@@ -16,29 +16,27 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
-          mkdir -p tools_bin
+          mkdir -p tools_bin zip_343 zip_383 unp_343 unp_383
           gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
           mv tools_bin/apktool_*.jar tools_bin/apktool.jar
 
-      - name: Download v536-orig release asset
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          mkdir -p orig_zip
-          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
-          unzip -q orig_zip/*.zip -d orig_unpacked
+          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_343
+          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_383
 
-      - name: Build single PL UI + EN Filters KSU module for v536
+          unzip -q zip_343/*.zip -d unp_343
+          unzip -q zip_383/*.zip -d unp_383
+
+      - name: Build Hybrid 3.8.3 (17.0.1.200 base) PL UI + EN Filters KSU module
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
-          import glob, os, shutil, subprocess, zipfile
+          import glob, hashlib, os, re, shutil, subprocess, zipfile
 
-          apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
-          assert apks, "No APK found inside v536.zip!"
+          apks = glob.glob("unp_383/*.apk")
+          assert apks, "Brak APK w paczce 3.8.3!"
           orig_apk = apks[0]
-          rel_apk_path = os.path.relpath(orig_apk, "orig_unpacked")
-          print("Target APK inside module:", rel_apk_path)
+          apk_filename = os.path.basename(orig_apk)
+          print("Dekompilacja:", apk_filename)
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
@@ -774,6 +772,36 @@ jobs:
               "Applies to standard Photo mode only": "Dotyczy wyłącznie standardowego trybu Zdjęcia",
 
           }
+                    # Dopisanie nowosci z 3.8.3 + pozostawienie angielskich profili Nikon/Sony/OM
+          for _k in ["Portrait", "Rich Tone Portrait", "Landscape", "Flat", "Monochrome", "Dream", "Morning", "Sunday", "Bleach", "Blue", "Denim", "Dramatic", "Melancholic", "Pink", "Pure", "Red", "Silence", "Somber", "Toy"]:
+              translations.pop(_k, None)
+
+          translations.update({
+              "Nikon Cloud is not the active Master engine": "Nikon Cloud nie jest aktywnym silnikiem Master",
+              "Built-in": "Wbudowane",
+              "Adjustments": "Dostosowanie",
+              "Tap + in the top right to import Nikon NP3 recipes": "Stuknij + w prawym górnym rogu, aby zaimportować receptury Nikon NP3",
+              "Select a Nikon Flexible Color NP3 recipe": "Wybierz recepturę Nikon Flexible Color NP3",
+              "Import NP3": "Importuj NP3",
+              "Leica Pure, L-Log to Rec.709": "Leica Pure, L-Log do Rec.709",
+              "Per-Mode Aspect Ratio Memory": "Pamięć proporcji obrazu dla trybu",
+              "8-frame Pre-NPU RAW merge across all lenses, 1.0 s shutter ceiling & relaxed indoor QBC": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, migawka do 1,0 s i złagodzone QBC w pomieszczeniach",
+              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with noise-based motion rejection and removes synthetic grain & AI repainting": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z odrzucaniem ruchu na podstawie szumu oraz usuwa ziarno i przemalowywanie AI",
+              "APV failed. O-Log2 records H.265 until the camera restarts.": "Błąd kodeka APV. O-Log2 nagrywa w H.265 do momentu restartu aparatu.",
+              "APV files are large: about 3 GB per minute in 4K at 30 fps": "Pliki APV są duże: około 3 GB na minutę w 4K przy 30 kl./s",
+              "Batch Watermark": "Seryjny znak wodny",
+              "Convert to JPEG": "Konwertuj do JPEG",
+              "Save as Pro Preset": "Zapisz jako preset Pro",
+              "Clear Pro Params": "Wyczyść parametry Pro",
+              "About Grain & Halation": "O ziarnie i halacji",
+              "Not mounted — ensure the module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
+              "Phocus Color, 0 = pure monochrome silver, > 0 adds YCoCg chroma grain": "Ziarno kolorowe Phocus — 0 = czyste monochromatyczne srebro, > 0 dodaje ziarno chromatyczne YCoCg",
+              "Immersive Mode": "Tryb immersyjny",
+              "Filter cards in Master mode follow the active color engine. Engines with their own cards open them with the filter button, not with a swipe up": "Karty filtrów w trybie Master podążają za aktywnym silnikiem kolorów. Silniki z własnymi kartami otwiera się przyciskiem filtra, a nie przesunięciem w górę",
+              "Photo Processing": "Przetwarzanie zdjęć",
+              "Faster Processing": "Szybsze przetwarzanie",
+          })
+
           def escape_smali(s):
               out = []
               for ch in s:
@@ -820,7 +848,7 @@ jobs:
                       f.write(new_txt)
                   patched_smali += 1
 
-          print(f"[PL-EN-Filters] Patched {patched_smali} smali files (map size: {len(active_smali)}).")
+          print(f"[Hybrid 3.8.3 PL-EN] Spolszczono {patched_smali} plikow smali.")
 
           unsigned = "unsigned_pl_en.apk"
           aligned = "aligned_pl_en.apk"
@@ -833,23 +861,45 @@ jobs:
               "--out", signed, aligned
           ], check=True)
 
-          mod_dir = "mod_pl_en"
-          shutil.copytree("orig_unpacked", mod_dir)
-          shutil.copy2(signed, os.path.join(mod_dir, rel_apk_path))
+          mod_dir = "mod_hybrid_383_pl_en"
+          shutil.copytree("unp_383", mod_dir)
+
+          target_apk = os.path.join(mod_dir, apk_filename)
+          shutil.copy2(signed, target_apk)
+          new_sha256 = hashlib.sha256(open(target_apk, "rb").read()).hexdigest()
+          prop_path = os.path.join(mod_dir, "omnicam-apk.properties")
+          if os.path.exists(prop_path):
+              prop_txt = open(prop_path, "r", encoding="utf-8").read()
+              prop_txt = re.sub(r"sha256=[0-9a-fA-F]+", f"sha256={new_sha256}", prop_txt)
+              open(prop_path, "w", encoding="utf-8").write(prop_txt)
+              print("Zaktualizowano SHA-256 w omnicam-apk.properties:", new_sha256)
+
+          isp_343 = glob.glob("unp_343/payload/isp/*.bin")
+          odm_cam_383 = os.path.join(mod_dir, "system/odm/lib64/camera")
+          if isp_343 and os.path.isdir(odm_cam_383):
+              for b in isp_343:
+                  shutil.copy2(b, os.path.join(odm_cam_383, os.path.basename(b)))
+              print(f"Podmieniono {len(isp_343)} plikow sensorow/tuning z bazy 17.0.1.200 (3.4.3).")
+
+          mprop = os.path.join(mod_dir, "module.prop")
+          if os.path.exists(mprop):
+              mp_txt = open(mprop, "r", encoding="utf-8").read()
+              mp_txt = mp_txt.replace("17.0.2.300", "17.0.1.200 (Hybrid PL)")
+              open(mprop, "w", encoding="utf-8").write(mp_txt)
 
           os.makedirs("out_zips", exist_ok=True)
-          out_zip = "out_zips/OmniCam-Opus-3.4.3-PL-Filtry-ANG-KSU.zip"
+          out_zip = "out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-Filtry-ANG-KSU.zip"
           with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
               for root, _, files in os.walk(mod_dir):
                   for fn in files:
                       full = os.path.join(root, fn)
                       arc = os.path.relpath(full, mod_dir)
                       zf.write(full, arc)
-          print("Created PL UI + EN Filters KSU module:", out_zip)
+          print("Gotowy modul hybrydowy KSU:", out_zip)
           EOF
 
-      - name: Upload v536 PL UI + EN Filters KSU package
+      - name: Upload Hybrid 3.8.3 KSU module
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-3.4.3-PL-Filtry-ANG-KSU
-          path: out_zips/OmniCam-Opus-3.4.3-PL-Filtry-ANG-KSU.zip
+          name: OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-Filtry-ANG-KSU
+          path: out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-Filtry-ANG-KSU.zip
