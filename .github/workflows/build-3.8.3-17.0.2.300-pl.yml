@@ -1,4 +1,4 @@
-name: Build OmniCam Opus 3.8.3 (OS 2.300) Full PL
+name: Build OmniCam Opus 3.8.3 Hybrid PL (Full) for 17.0.1.200
 
 on:
   workflow_dispatch:
@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  build-383-2300-full-pl:
+  build-383-hybrid-pl:
     runs-on: ubuntu-latest
     steps:
       - name: Install apktool and apksigner
@@ -16,24 +16,27 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y openjdk-17-jdk zip unzip curl python3 android-sdk-build-tools
-          mkdir -p tools_bin orig_zip orig_unpacked
+          mkdir -p tools_bin zip_343 zip_383 unp_343 unp_383
           gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
           mv tools_bin/apktool_*.jar tools_bin/apktool.jar
 
-          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir orig_zip
-          unzip -q orig_zip/*.zip -d orig_unpacked
+          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_343
+          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir zip_383
 
-      - name: Build 3.8.3 (OS 2.300) Full PL KSU module
+          unzip -q zip_343/*.zip -d unp_343
+          unzip -q zip_383/*.zip -d unp_383
+
+      - name: Build Hybrid 3.8.3 (17.0.1.200 base) Full PL KSU module
         run: |
           keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           python3 - << 'EOF'
           import glob, hashlib, os, re, shutil, subprocess, zipfile
 
-          apks = glob.glob("orig_unpacked/**/*.apk", recursive=True)
-          assert apks, "Brak APK w paczce v3.8.3-orig!"
+          apks = glob.glob("unp_383/*.apk")
+          assert apks, "Brak APK w paczce 3.8.3!"
           orig_apk = apks[0]
-          rel_apk_path = os.path.relpath(orig_apk, "orig_unpacked")
-          print("Target APK inside module:", rel_apk_path)
+          apk_filename = os.path.basename(orig_apk)
+          print("Dekompilacja:", apk_filename)
 
           subprocess.run(["java", "-jar", "tools_bin/apktool.jar", "d", "-f", orig_apk, "-o", "apk_base"], check=True)
 
@@ -106,19 +109,9 @@ jobs:
               "Shutter count unavailable": "Licznik migawki niedostępny",
               "Shutter count unavailable — open the camera and take a few shots first.": "Licznik migawki niedostępny — otwórz aparat i zrób kilka zdjęć.",
 
-              # Banery aktywacji silnika Master
+              # Baner aktywacji silnika
               " is not the active Master engine": " nie jest aktywnym silnikiem Master",
               " is not the active Master\nengine": " nie jest aktywnym silnikiem Master",
-              "Film is not the active Master engine": "Symulacja kliszy nie jest aktywnym silnikiem Master",
-              "Film is not the active Master\nengine": "Symulacja kliszy nie jest aktywnym silnikiem Master",
-              "OPPO is not the active Master engine": "Silnik OPPO nie jest aktywnym silnikiem Master",
-              "Tone Mapping is not the active Master engine": "Mapowanie tonalne nie jest aktywnym silnikiem Master",
-              "Nikon Cloud is not the active Master engine": "Nikon Cloud nie jest aktywnym silnikiem Master",
-              "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
-              "Digital Camera is not the active Master engine": "Aparat cyfrowy nie jest aktywnym silnikiem Master",
-              "Digital Cameras is not the active Master engine": "Aparaty cyfrowe nie są aktywnym silnikiem Master",
-              "LUT is not the active Master engine": "LUT nie jest aktywnym silnikiem Master",
-              "Custom LUT is not the active Master engine": "Własny LUT nie jest aktywnym silnikiem Master",
               "Selecting any option below will also activate it automatically": "Wybranie dowolnej opcji poniżej aktywuje go automatycznie",
               "Activate": "Aktywuj",
 
@@ -136,11 +129,9 @@ jobs:
               "Long Press": "Przytrzymanie",
               "AI Composition": "Kompozycja AI",
               "Enables cloud composition framing suggestions & gyroscope guidance": "Włącza sugestie kadrowania AI w chmurze i wskazówki żyroskopu",
-              "Framing suggestions from OPPO's cloud, with gyroscope guidance. Each suggestion sends a viewfinder picture to OPPO": "Sugestie kadrowania z chmury OPPO ze wskazówkami żyroskopu. Każda sugestia wysyła obraz z wizjera do OPPO",
               "Mode Memory & Quick Launch Key": "Pamięć trybów i przycisk szybkiego uruchamiania",
               "Per-Mode Flash Memory": "Pamięć lampy błyskowej dla trybu",
               "Per-Mode Live Photo Memory": "Pamięć Live Photo dla trybu",
-              "Per-Mode Aspect Ratio Memory": "Pamięć proporcji obrazu dla trybu",
               "Fixed Quick Launch Mode": "Stały tryb szybkiego uruchamiania",
               "Pressing the Quick Launch button always opens a specific mode instead of the last used mode": "Naciśnięcie przycisku szybkiego uruchamiania zawsze otwiera wybrany tryb zamiast ostatnio używanego",
               "Quick Launch Key Mode": "Tryb przycisku szybkiego uruchamiania",
@@ -151,7 +142,6 @@ jobs:
               "Play in Silent Mode": "Odtwarzaj w trybie cichym",
               "Play in Vibrate Mode": "Odtwarzaj w trybie wibracji",
               "Requires 'System Framework' checked in LSPosed": "Wymaga zaznaczenia 'System Framework' w LSPosed",
-              "Requires 'System Framework' checked in LSPosed. Restart the phone after changing": "Wymaga zaznaczenia 'System Framework' w LSPosed. Uruchom ponownie telefon po zmianie",
               "Don't Interrupt Media Audio": "Nie przerywaj dźwięku multimediów",
               "Routes shutter sound through headphones without pausing music": "Kieruje dźwięk migawki na słuchawki bez zatrzymywania muzyki",
               "Independent Shutter Volume": "Niezależna głośność migawki",
@@ -181,7 +171,6 @@ jobs:
               # Zakładka Tryby (Camera Modes)
               "Camera Modes": "Tryby aparatu",
               "Photo": "Zdjęcia",
-              "Video": "Wideo",
               "Relax 25MP Auto-Switch Limits": "Poluzuj limity przełączania 25 MP",
               "Relaxes lux, ISO, thermal & motion thresholds (requires 'Hi-Res Priority' enabled in Camera)": "Łagodzi progi światła, ISO, temperatury i ruchu (wymaga włączonego 'Priorytetu Hi-Res' w Aparacie)",
               "Natural Photo Processing": "Naturalne przetwarzanie zdjęć",
@@ -195,13 +184,9 @@ jobs:
               "Disable Super-Telephoto AI SR": "Wyłącz AI SR dla super-teleobiektywu",
               "Disables generative detail synthesis at 20× and above, keeping clean optical/standard upscale": "Wyłącza generatywną syntezę detali od 20× wzwyż, zachowując czyste powiększenie optyczne",
               "Disable Sunset Scene Tuning": "Wyłącz korekcję sceny zachodu słońca",
-              "Prevents flat blown-out sun discs and synthetic edge halos": "Zapobiega płaskim, prześwietlonym tarczom słońca oraz sztucznym obwódkom na krawędziach",
-              "Extra Softening": "Dodatkowe zmiękczenie",
-              "Applies to standard Photo mode only": "Dotyczy wyłącznie standardowego trybu Zdjęcia",
               "Disable Telephoto Contrast Boost": "Wyłącz podbicie kontrastu teleobiektywu",
               "Master Mode": "Tryb Master",
               "50MP RAW MAX & JPG MAX Pro": "50 MP RAW MAX i JPG MAX Pro",
-              "8-frame Pre-NPU RAW merge across all lenses, 1.0 s shutter ceiling & relaxed indoor QBC": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, migawka do 1,0 s i złagodzone QBC w pomieszczeniach",
               "8-frame Pre-NPU RAW merge across all lenses, zero synthetic Pro grain, 1.0 s shutter ceiling, relaxed indoor QBC & Q98 ISLOW JPEG": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, brak sztucznego ziarna Pro, migawka do 1,0 s i JPEG Q98 ISLOW",
               "Auto-Expand Pro Panel for Presets": "Automatycznie rozwijaj panel Pro dla presetów",
               "Automatically switches into Pro mode when selecting a preset with saved parameters": "Automatycznie przełącza w tryb Pro po wybraniu presetu z zapisanymi parametrami",
@@ -212,7 +197,7 @@ jobs:
               "Unlock 200MP Capture Gates (1× & 3×)": "Odblokuj ograniczenia 200 MP (1× i 3×)",
               "Allows true 200MP full-pixel readout on 1× and 3× without face, light, HDR or thermal restrictions": "Pozwala na pełny odczyt 200 MP na 1× i 3× bez blokad twarzy, światła, HDR i temperatury",
               "200MP 5-Frame RAW Merge & Natural Detail": "5-klatkowy RAW 200 MP i naturalne detale",
-              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with noise-based motion rejection and removes synthetic grain & AI repainting": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z odrzucaniem ruchu na podstawie szumu oraz usuwa ziarno i przemalowywanie AI",
+              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with W/8 motion masking, removes synthetic grain & AI repainting, and encodes at Q98 ISLOW": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z maskowaniem ruchu W/8, usuwa ziarno AI i zapisuje JPEG Q98 ISLOW",
               "Stronger NPU Denoise Reduction": "Silniejsza redukcja odszumiania NPU",
               "Retains finer optical sensor grain and micro-texture at low ISO": "Zachowuje naturalne mikroziarno matrycy i teksturę przy niskim ISO",
               "POP SDR Style": "Styl POP SDR",
@@ -229,12 +214,7 @@ jobs:
               "Expand": "Rozwiń",
               "Collapse": "Zwiń",
               "10× Telephoto in Open Gate": "Teleobiektyw 10× w Open Gate",
-              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30/60fps) in Open Gate SDR, HDR & O-Log2": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30/60 kl./s) w Open Gate SDR, HDR i O-Log2",
-              "O-Log2 as APV": "O-Log2 jako APV",
-              "APV codec for O-Log2": "Kodek APV dla O-Log2",
-              "Records Pro Video O-Log2 as APV 4:2:2 10-bit instead of H.265, in 4K & Open Gate up to 60fps. Files are large: about 3 GB per minute in 4K30 and 9 GB in Open Gate 60. High bitrate in Camera adds 40%": "Nagrywa Pro Video O-Log2 jako APV 4:2:2 10-bit zamiast H.265 w 4K i Open Gate do 60 kl./s. Pliki są duże: ok. 3 GB/min w 4K30 i 9 GB/min w Open Gate 60. Wysoki bitrate w Aparacie dodaje 40%",
-              "APV failed. O-Log2 records H.265 until the camera restarts.": "Błąd kodeka APV. O-Log2 nagrywa w H.265 do momentu restartu aparatu.",
-              "APV files are large: about 3 GB per minute in 4K at 30 fps": "Pliki APV są duże: około 3 GB na minutę w 4K przy 30 kl./s",
+              "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30fps) in Open Gate SDR & HDR (hidden in O-Log2)": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30 kl./s) w Open Gate SDR i HDR",
               "4K / 60fps Video Filters": "Filtry wideo 4K / 60 kl./s",
               "Keeps 4K 60fps instead of dropping to 1080p 30fps when video filters are active": "Utrzymuje 4K 60 kl./s zamiast obniżania do 1080p 30 kl./s przy włączonych filtrach wideo",
               "4K / 60fps Video Retouch": "Retusz wideo 4K / 60 kl./s",
@@ -268,8 +248,6 @@ jobs:
               "Camera filter list not synced yet": "Lista filtrów aparatu nie jest jeszcze zsynchronizowana",
               "Open the Camera app once to sync automatically": "Otwórz raz aplikację Aparat, aby zsynchronizować automatycznie",
               "All": "Wszystkie",
-              "Built-in": "Wbudowane",
-              "Adjustments": "Dostosowanie",
               "My Presets": "Moje presety",
               "Imported": "Importowane",
               "Hidden": "Ukryte",
@@ -280,9 +258,6 @@ jobs:
               "Tap + in the top right to import Rec.709 .cube files": "Stuknij + w prawym górnym rogu, aby zaimportować pliki Rec.709 .cube",
               "Tap + in the top right to import .cube files (multi-select supported), applied as Log→Rec.709.": "Stuknij + w prawym górnym rogu, aby zaimportować pliki .cube (Log→Rec.709).",
               "Tap + in the top right to import .cube files (multi-select supported). ARRI Look Library Log→Log looks are auto-detected; others are applied as Log→Rec.709.": "Stuknij + w prawym górnym rogu, aby zaimportować pliki .cube. Profile ARRI Look Library Log→Log są wykrywane automatycznie; pozostałe działają jako Log→Rec.709.",
-              "Tap + in the top right to import Nikon NP3 recipes": "Stuknij + w prawym górnym rogu, aby zaimportować receptury Nikon NP3",
-              "Select a Nikon Flexible Color NP3 recipe": "Wybierz recepturę Nikon Flexible Color NP3",
-              "Import NP3": "Importuj NP3",
               "No filters are currently hidden": "Żadne filtry nie są obecnie ukryte",
               "Hiding a filter does not affect presets saved from it; presets can be hidden individually.": "Ukrycie filtra nie wpływa na zapisane z niego presety; presety można ukrywać osobno.",
               ") · Long-press handle to reorder": ") · Przytrzymaj uchwyt, aby zmienić kolejność",
@@ -313,7 +288,6 @@ jobs:
 
               # Zakładka Kolory, OPPO Stock Color, Adobe Color, Mapowanie tonalne i LOG
               "OPPO Stock Color": "Fabryczne kolory OPPO",
-              "Master Color Engine": "Mistrzowski silnik kolorów",
               "Model": "Model",
               "Color Systems": "Systemy kolorów",
               "Digital Cameras": "Aparaty cyfrowe",
@@ -332,32 +306,15 @@ jobs:
               "Photochemical film engine; film stock profiles under CC BY-SA 4.0": "Silnik kliszy fotochemicznej; profile filmowe na licencji CC BY-SA 4.0",
               "Fit": "Dopasowany (Fit)",
               "Native": "Natywny (Native)",
-              "Fit: aligns middle grey to phone display (~0.7 EV brighter than vendor LUT); Native: vendor LUT as published.": "Dopasowany (Fit): dopasowuje szarość średnią do ekranu telefonu (~0,7 EV jaśniej niż LUT producenta); Natywny (Native): fabryczny LUT producenta bez zmian.",
               "Fit: aligns middle grey to phone display (": "Dopasowany: wyrównuje szarość średnią do ekranu telefonu (",
               " EV brighter than vendor LUT); Native: vendor LUT as published.": " EV jaśniej niż LUT producenta); Natywny: oryginalny LUT producenta.",
               "aligns middle grey to phone display": "wyrównuje szarość średnią do ekranu telefonu",
               "vendor LUT as published": "oryginalny LUT producenta",
-              "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
               "Official ARRI K1S1 display transform": "Oficjalna transformacja ekranowa ARRI K1S1",
               "Official ARRI Rec.709 display transform": "Oficjalna transformacja ekranowa ARRI Rec.709",
               "Official Apple Log to Rec.709 transform": "Oficjalna transformacja Apple Log do Rec.709",
               "Official DJI D-Log to Rec.709 transform": "Oficjalna transformacja DJI D-Log do Rec.709",
-              "Leica Pure, L-Log to Rec.709": "Leica Pure, L-Log do Rec.709",
               "Alignment data is unavailable for this look; manual EV offset only.": "Dane dopasowania są niedostępne dla tego profilu; dostępna tylko ręczna korekta EV.",
-              "Color Profiles": "Profile kolorów",
-              "Adobe Color": "Kolory Adobe",
-              "Black Point": "Punkt czerni",
-              "White Point": "Punkt bieli",
-              "Toe": "Próg cieni (Toe)",
-              "Shoulder": "Próg świateł (Shoulder)",
-              "Mid Grey": "Szarość średnia",
-              "Midtones": "Półtony",
-              "Highlights": "Światła",
-              "Match 18% middle grey output to stock": "Dopasuj 18% szarości średniej do fabrycznego",
-              "Match 18% grey output to stock Master look": "Dopasuj 18% szarości do fabrycznego wyglądu Master",
-              "Match 90% diffuse white output to stock": "Dopasuj 90% rozproszonej bieli do fabrycznego",
-              "Match average highlight luminance to stock": "Dopasuj średnią luminancję świateł do fabrycznego",
-              "Match average midtone luminance to stock": "Dopasuj średnią luminancję półtonów do fabrycznego",
               "Beauty": "Uroda (Beauty)",
               "Analog": "Analogowy",
               "Analog Bold": "Analogowy mocny",
@@ -502,10 +459,6 @@ jobs:
               "Optical Vignette": "Winieta optyczna",
               "Optical Vignette Simulation": "Symulacja winiety optycznej",
               "Disables optical vignette simulation; keeps Master Mode's default vignette": "Wyłącza symulację winiety optycznej; zachowuje domyślną winietę trybu Master",
-              "Each color engine page controls its own optical vignette toggle and luminance compensation": "Każda strona silnika kolorów steruje własnym przełącznikiem winiety optycznej i kompensacją luminancji",
-              "Applies optical vignette across all Master color engines and disables stock vignette": "Stosuje winietę optyczną we wszystkich silnikach kolorów Master i wyłącza fabryczną winietę",
-              "Disables optical vignette simulation and keeps Master Mode's stock vignette": "Wyłącza symulację winiety optycznej i zachowuje fabryczną winietę trybu Master",
-              "Degree of corner darkening": "Stopień przyciemnienia narożników",
               "Per Engine": "Według silnika",
               "Vignette Style": "Styl winiety",
               "Global Luminance Compensation": "Globalna kompensacja luminancji",
@@ -661,7 +614,16 @@ jobs:
               "Black & White": "Czarno-biały",
               "Vivid Gray": "Odcienie szarości",
 
-              # Profile kolorów, filtry optyczne, winieta i nowości 3.8.3
+              # Profile kolorów, Adobe, filtry optyczne, ziarno, winieta i banery
+              "Color Profiles": "Profile kolorów",
+              "Adobe Color": "Kolory Adobe",
+              "Black Point": "Punkt czerni",
+              "White Point": "Punkt bieli",
+              "Toe": "Próg cieni (Toe)",
+              "Shoulder": "Próg świateł (Shoulder)",
+              "Mid Grey": "Szarość średnia",
+              "Midtones": "Półtony",
+              "Highlights": "Światła",
               "Filter Model": "Model filtra",
               "Color Channel": "Kanał koloru",
               "CC Density": "Gęstość CC",
@@ -669,14 +631,51 @@ jobs:
               "Cyan": "Cyjan",
               "Magenta": "Magenta",
               "Yellow": "Żółty",
+              "Grain Size": "Rozmiar ziarna",
+              "Grain Type": "Typ ziarna",
+              "Grain Amount": "Ilość ziarna",
+              "Roughness": "Chropowatość",
+              "Color Grain": "Ziarno kolorowe",
               "Physical": "Fizyczna",
               "Flavor": "Stylizowana",
               "Strength": "Siła",
               "Shape": "Kształt",
               "Wide": "Szeroki",
               "Medium Tele": "Średnie tele",
+              "OPPO is not the active Master engine": "Silnik OPPO nie jest aktywnym silnikiem Master",
+              "Tone Mapping is not the active Master engine": "Mapowanie tonalne nie jest aktywnym silnikiem Master",
+              "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
+              "Film is not the active Master engine": "Symulacja kliszy nie jest aktywnym silnikiem Master",
+              "Digital Camera is not the active Master engine": "Aparat cyfrowy nie jest aktywnym silnikiem Master",
+              "Digital Cameras is not the active Master engine": "Aparaty cyfrowe nie są aktywnym silnikiem Master",
+              "LUT is not the active Master engine": "LUT nie jest aktywnym silnikiem Master",
+              "Custom LUT is not the active Master engine": "Własny LUT nie jest aktywnym silnikiem Master",
+              "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
+              "Master Color Engine": "Mistrzowski silnik kolorów",
               "Fotufilm": "Photofilm",
-              # Komplet brakujących opisów filtrów optycznych i ziarna z build-3.4.3-pl.yml
+              "Video": "Wideo",
+              "O-Log2 as APV": "O-Log2 jako APV",
+              "APV codec for O-Log2": "Kodek APV dla O-Log2",
+              "Extra Softening": "Dodatkowe zmiękczenie",
+
+              # Nowości z OmniCam Opus 3.8.3 EEA Plus
+              "Nikon Cloud is not the active Master engine": "Nikon Cloud nie jest aktywnym silnikiem Master",
+              "Per-Mode Aspect Ratio Memory": "Pamięć proporcji obrazu dla trybu",
+              "8-frame Pre-NPU RAW merge across all lenses, 1.0 s shutter ceiling & relaxed indoor QBC": "8-klatkowe łączenie RAW przed NPU na wszystkich obiektywach, migawka do 1,0 s i złagodzone QBC w pomieszczeniach",
+              "Packs 5 temporally closest RAW frames (1 Base + 4 Refs) with noise-based motion rejection and removes synthetic grain & AI repainting": "Łączy 5 najbliższych czasowo klatek RAW (1 baza + 4 ref.) z odrzucaniem ruchu na podstawie szumu oraz usuwa ziarno i przemalowywanie AI",
+              "APV failed. O-Log2 records H.265 until the camera restarts.": "Błąd kodeka APV. O-Log2 nagrywa w H.265 do momentu restartu aparatu.",
+              "APV files are large: about 3 GB per minute in 4K at 30 fps": "Pliki APV są duże: około 3 GB na minutę w 4K przy 30 kl./s",
+              "Tap + in the top right to import Nikon NP3 recipes": "Stuknij + w prawym górnym rogu, aby zaimportować receptury Nikon NP3",
+              "Select a Nikon Flexible Color NP3 recipe": "Wybierz recepturę Nikon Flexible Color NP3",
+              "Import NP3": "Importuj NP3",
+              "Leica Pure, L-Log to Rec.709": "Leica Pure, L-Log do Rec.709",
+              # Brakujące opisy filtrów szklanych, ziarna, winiety i Nikon Cloud
+              "Built-in": "Wbudowane",
+              "Adjustments": "Dostosowanie",
+              "Each color engine page controls its own optical vignette toggle and luminance compensation": "Każda strona silnika kolorów steruje własnym przełącznikiem winiety optycznej i kompensacją luminancji",
+              "Applies optical vignette across all Master color engines and disables stock vignette": "Stosuje winietę optyczną we wszystkich silnikach kolorów Master i wyłącza fabryczną winietę",
+              "Disables optical vignette simulation and keeps Master Mode's stock vignette": "Wyłącza symulację winiety optycznej i zachowuje fabryczną winietę trybu Master",
+              "Degree of corner darkening": "Stopień przyciemnienia narożników",
               "81A · Light Warming": "81A · Lekko ocieplający",
               "81B · Medium Warming": "81B · Średnio ocieplający",
               "81C · Strong Warming": "81C · Mocno ocieplający",
@@ -748,6 +747,168 @@ jobs:
               "Save as Pro Preset": "Zapisz jako preset Pro",
               "Clear Pro Params": "Wyczyść parametry Pro",
               "About Grain & Halation": "O ziarnie i halacji",
+              # Pełne przywrócenie brakujących opisów z 3.4.3 + wszystkie poprawki ze zrzutów 3.8.3
+              "Match 18% middle grey output to stock": "Dopasuj 18% szarości średniej do fabrycznego",
+              "Match 90% diffuse white output to stock": "Dopasuj 90% rozproszonej bieli do fabrycznego",
+              "Match average highlight luminance to stock": "Dopasuj średnią luminancję świateł do fabrycznego",
+              "Match average midtone luminance to stock": "Dopasuj średnią luminancję półtonów do fabrycznego",
+              "Match 18% grey output to stock Master look": "Dopasuj 18% szarości do fabrycznego wyglądu Master",
+              "81 (+9 mired Subtle Warm)": "81 (+9 mired Subtelne ciepło)",
+              "81A (+18 mired Warm)": "81A (+18 mired Ciepły)",
+              "81B (+27 mired Warm)": "81B (+27 mired Ciepły)",
+              "81C (+35 mired Warmer)": "81C (+35 mired Cieplejszy)",
+              "81EF (+53 mired Deep Warm)": "81EF (+53 mired Głębokie ciepło)",
+              "82 (-10 mired Subtle Cool)": "82 (-10 mired Subtelny chłód)",
+              "82A (-21 mired Cool)": "82A (-21 mired Chłodny)",
+              "82B (-32 mired Cooler)": "82B (-32 mired Chłodniejszy)",
+              "82C (-45 mired Deep Cool)": "82C (+45 mired Głęboki chłód)",
+              "85B (5500K→3200K)": "85B (5500K→3200K — dzienne na żarowe)",
+              "#8 Yellow (K2)": "#8 Żółty (K2)",
+              "#12 Minus Blue": "#12 Minus niebieski",
+              "#15 Deep Yellow (G)": "#15 Głęboki żółty (G)",
+              "#16 Yellow-Orange": "#16 Żółto-pomarańczowy",
+              "#21 Orange": "#21 Pomarańczowy",
+              "#23A Light Red": "#23A Jasnoczerwony",
+              "#25 Red (A)": "#25 Czerwony (A)",
+              "#29 Deep Red (F)": "#29 Głęboki czerwony (F)",
+              "#70 Dark Red": "#70 Ciemnoczerwony",
+              "#11 Yellow-Green (X1)": "#11 Żółto-zielony (X1)",
+              "#47 Tricolor Blue": "#47 Trójbarwny niebieski",
+              "#47B Deep Blue": "#47B Głęboki niebieski",
+              "#58 Tricolor Green": "#58 Trójbarwny zielony",
+              "#61 Deep Green": "#61 Głęboki zielony",
+              "Didymium Enhancer": "Wzmocnienie Didymium",
+              "Gentle cyan-cutting warm filter that restores natural warmth to skin on overcast days": "Delikatny filtr ocieplający redukujący cyjan, przywracający naturalne ciepło skóry w pochmurne dni",
+              "Classic B&W standard: gently darkens blue skies, separates clouds, and lightens skin": "Klasyczny standard czarno-biały: delikatnie przyciemnia błękit nieba, uwydatnia chmury i rozjaśnia skórę",
+              "Absorbs UV and faint violet haze for slightly cleaner highlights": "Pochłania promieniowanie UV i delikatną fioletową mgiełkę, zapewniając czystsze światła",
+              "Optical color compensating density 05 (Red)": "Optyczna gęstość kompensacji barwnej 05 (Czerwony)",
+              "Converts daylight to 3200K for tungsten stocks (500T / 800T), or adds deep amber warmth": "Konwertuje światło dzienne do 3200K dla klisz żarowych (500T / 800T) lub dodaje głębokie bursztynowe ciepło",
+              "85 (5500K→3400K)": "85 (5500K→3400K — dzienne na żarowe Typu A)",
+              "85C (5500K→3800K)": "85C (5500K→3800K — umiarkowane bursztynowe)",
+              "80A (3200K→5500K)": "80A (3200K→5500K — żarowe na dzienne)",
+              "80B (3400K→5500K)": "80B (3400K→5500K — studyjne na dzienne)",
+              "80C (3800K→5500K)": "80C (3800K→5500K — błysk/mieszane na dzienne)",
+              "80D (4200K→5500K)": "80D (4200K→5500K — poranne/zachód na dzienne)",
+              "Strong amber conversion filter for Type A tungsten film in daylight or rich golden warmth": "Silny bursztynowy filtr konwersyjny dla kliszy żarowej Typu A w świetle dziennym lub bogate złote ciepło",
+              "Moderate amber conversion filter, gentler than 85": "Umiarkowany bursztynowy filtr konwersyjny, łagodniejszy niż 85",
+              "Strong blue conversion filter: removes heavy yellow cast when shooting daylight film under tungsten": "Silny niebieski filtr konwersyjny: usuwa mocny żółty zafarb przy fotografowaniu kliszą dzienną w świetle żarowym",
+              "Medium blue conversion filter: balances photoflood studio lighting to standard daylight": "Średni niebieski filtr konwersyjny: równoważy studyjne światło żarowe do standardowego światła dziennego",
+              "Light blue conversion filter: subtle cooling balance for flash or warm mixed lighting": "Jasnoniebieski filtr konwersyjny: subtelna równowaga chłodząca dla lampy błyskowej lub ciepłego światła mieszanego",
+              "Subtle blue conversion filter: tames early morning or sunset warmth": "Subtelny niebieski filtr konwersyjny: łagodzi ciepło wczesnego poranka lub zachodu słońca",
+              "Subtle cooling filter: cuts yellow cast for cleaner whites and cooler shadows": "Subtelny filtr ochładzający: redukuje żółty zafarb, zapewniając czystsze biele i chłodniejsze cienie",
+              "Classic portrait warming filter: softens overcast cyan cast and flatters skin tones": "Klasyczny portretowy filtr ocieplający: łagodzi pochmurny cyjanowy zafarb i korzystnie oddaje odcienie skóry",
+              "Medium warming filter: adds sunny golden warmth": "Średni filtr ocieplający: dodaje słonecznego, złotego ciepła",
+              "Distinct warming filter: cuts cyan and boosts warmth for rainy days or backlit portraits": "Wyraźny filtr ocieplający: redukuje cyjan i podbija ciepło w deszczowe dni lub przy portretach pod światło",
+              "Deep warming filter: rich golden-hour amber tone": "Głęboki filtr ocieplający: bogaty bursztynowy odcień złotej godziny",
+              "Classic cooling filter: reduces morning or incandescent yellow warmth": "Klasyczny filtr ochładzający: redukuje poranne lub żarowe żółte ciepło",
+              "Medium cooling balance filter: restores crisp neutral-cool tonality": "Średni filtr równowagi chłodzącej: przywraca czystą, neutralno-chłodną tonację",
+              "Strong cooling filter: recovers clean cool blues under warm artificial lighting": "Silny filtr ochładzający: odzyskuje czyste, chłodne błękity w ciepłym sztucznym oświetleniu",
+              "Minus-blue cut filter: cuts haze in aerial/landscape shots and boosts B&W contrast": "Filtr odcinający niebieski: redukuje zamglenie na zdjęciach lotniczych/krajobrazowych i podbija kontrast B&W",
+              "Deep yellow filter: strongly darkens clear skies and shadow blues for bold depth": "Głęboki filtr żółty: mocno przyciemnia czyste niebo i błękity w cieniach, nadając głębię",
+              "Yellow-orange filter: deepens skies further while brightening warm brick and skin tones": "Filtr żółto-pomarańczowy: jeszcze mocniej pogłębia niebo, rozjaśniając ciepłą cegłę i odcienie skóry",
+              "Classic B&W landscape filter: dramatic dark skies and smooth skin rendering": "Klasyczny krajobrazowy filtr B&W: dramatyczne ciemne niebo i gładkie oddanie skóry",
+              "Crisp dramatic B&W contrast with smooth wood and skin texture": "Wyrazisty, dramatyczny kontrast B&W z gładką fakturą drewna i skóry",
+              "Iconic high-contrast B&W: near-black skies with stark white clouds": "Kultowy wysokokontrastowy B&W: niemal czarne niebo z ostro odciętymi białymi chmurami",
+              "Extreme B&W contrast: ink-black skies and intense cloud/architectural separation": "Ekstremalny kontrast B&W: atramentowo czarne niebo i silna separacja chmur oraz architektury",
+              "Portrait & foliage favorite: brightens lush greens while softening ruddy skin tones": "Ulubiony do portretów i zieleni: rozjaśnia soczystą zieleń, łagodząc zaczerwienione odcienie skóry",
+              "Blue-violet pass filter: brightens skies and atmospheric haze while darkening warm tones": "Filtr niebiesko-fioletowy: rozjaśnia niebo i mgiełkę atmosferyczną, przyciemniając ciepłe tony",
+              "Narrowband deep-blue filter: evokes early orthochromatic / color-blind vintage plates": "Wąskopasmowy głębokoniebieski filtr: oddaje klimat dawnych płyt ortochromatycznych",
+              "Narrowband tricolor green filter: strongly brightens foliage and darkens reds/oranges": "Wąskopasmowy trójbarwny zielony filtr: mocno rozjaśnia zieleń, przyciemniając czerwienie i pomarańcze",
+              "Deep narrowband green filter: intense foliage tonal separation for experimental B&W": "Głęboki wąskopasmowy zielony filtr: intensywna separacja tonalna zieleni do eksperymentalnego B&W",
+              "Narrowband deep-red pass (>660 nm): dramatic infrared-like dark-sky look": "Wąskopasmowy głębokoczerwony filtr (>660 nm): dramatyczny efekt ciemnego nieba jak w podczerwieni",
+              "415 nm UV-haze cut filter: clears distant blue haze with a hint of warmth": "Filtr odcinający UV 415 nm: usuwa odległą niebieską mgiełkę z nutą ciepła",
+              "Selective 578 nm sodium-yellow absorption: boosts autumn red/orange and foliage separation": "Selektywna absorpcja żółci sodowej 578 nm: podbija jesienne czerwienie/pomarańcze i separację liści",
+              "Optical color compensating density 05 (Magenta)": "Optyczna gęstość kompensacji barwnej 05 (Magenta)",
+              "Optical color compensating density 05 (Yellow)": "Optyczna gęstość kompensacji barwnej 05 (Żółty)",
+              "Optical color compensating density 05 (Cyan)": "Optyczna gęstość kompensacji barwnej 05 (Cyjan)",
+              "Optical color compensating density 05 (Green)": "Optyczna gęstość kompensacji barwnej 05 (Zielony)",
+              "Optical color compensating density 05 (Blue)": "Optyczna gęstość kompensacji barwnej 05 (Niebieski)",
+              "18×24 mm: coarser grain, wider halation": "18×24 mm: grubsze ziarno, szersza halacja",
+              "36×24 mm: classic 135 full frame": "36×24 mm: klasyczna pełna klatka 135",
+              "56×56 mm: finer grain": "56×56 mm: drobniejsze ziarno",
+              "56×70 mm: very fine grain": "56×70 mm: bardzo drobne ziarno",
+              "102×127 mm: ultra-fine grain, minimal halation": "102×127 mm: ultradrobne ziarno, minimalna halacja",
+              "Triggers only on compact high-contrast highlights, strictly suppressing diffuse bright surfaces": "Działa tylko na zwartych, wysokokontrastowych światłach, ściśle tłumiąc rozproszone jasne powierzchnie",
+              "Responds generously to direct lamps, warm neon, specular highlights, and backlit interiors": "Silnie reaguje na bezpośrednie lampy, ciepłe neony, odblaski i podświetlone wnętrza",
+              "Subtle silver halide grain texture": "Subtelna faktura ziarna halogenków srebra",
+              "Pronounced silver halide grain texture": "Wyraźna faktura ziarna halogenków srebra",
+              "Coarse, prominent film grain": "Grube, wyraźne ziarno kliszy",
+              "Fine, even grain structure": "Drobna, równomierna struktura ziarna",
+              "Phocus Amount (0–100)": "Ilość Phocus (0–100)",
+              "Phocus Size, controls harmonic scale and highlight spread (1–100)": "Rozmiar Phocus — skala harmoniczna i rozkład świateł (1–100)",
+              "Phocus Roughness, USM edge micro-sharpness on grain (0–100)": "Chropowatość Phocus — mikroostrość krawędzi USM na ziarnie (0–100)",
+              "Phocus Color Grain, chroma noise saturation on grain (0–100)": "Ziarno kolorowe Phocus — nasycenie szumu barwnego na ziarnie (0–100)",
+              "Phocus Color, 0 = pure monochrome silver, > 0 adds YCoCg chroma grain": "Ziarno kolorowe Phocus — 0 = czyste monochromatyczne srebro, > 0 dodaje ziarno chromatyczne YCoCg",
+              "Use custom grain parameters below": "Użyj własnych parametrów ziarna poniżej",
+              "Highlight-weighted fine smooth texture · Amount 40 · Size 10 · Roughness 5": "Drobna, gładka tekstura ważona światłami · Ilość 40 · Rozmiar 10 · Chropowatość 5",
+              "Flat T-grain emulsion texture · Amount 39 · Size 77 · Roughness 29": "Płaska tekstura emulsji T-grain · Ilość 39 · Rozmiar 77 · Chropowatość 29",
+              "Medium-speed standard grain · Amount 60 · Size 40 · Roughness 15": "Standardowe ziarno średniej czułości · Ilość 60 · Rozmiar 40 · Chropowatość 15",
+              "High-speed silver halide grain · Amount 100 · Size 50 · Roughness 30": "Ziarno halogenków srebra wysokiej czułości · Ilość 100 · Rozmiar 50 · Chropowatość 30",
+              "Soft artistic coarse grain · Amount 80 · Size 80 · Roughness 80 · Color 15": "Miękkie, artystyczne grube ziarno · Ilość 80 · Rozmiar 80 · Chropowatość 80 · Kolor 15",
+              "Medium-speed slide subtle chroma grain · Amount 70 · Size 60 · Color 15": "Slajd średniej czułości z subtelnym ziarnem barwnym · Ilość 70 · Rozmiar 60 · Kolor 15",
+              "High-speed slide vivid chroma grain · Amount 100 · Size 75 · Roughness 50 · Color 15": "Slajd wysokiej czułości z żywym ziarnem barwnym · Ilość 100 · Rozmiar 75 · Chropowatość 50 · Kolor 15",
+              "Coarse vivid color grain · Amount 100 · Size 75 · Roughness 100 · Color 25": "Grube, żywe ziarno barwne · Ilość 100 · Rozmiar 75 · Chropowatość 100 · Kolor 25",
+              "Highlight Bias (Type 0)": "Priorytet świateł (Typ 0)",
+              "Standard (Type 1)": "Standardowy (Typ 1)",
+              "Artistic Soft (Type 2)": "Artystyczny miękki (Typ 2)",
+              "Linear amplitude with strong highlight roll-off (Fine Texture / Rough Color / Tabular)": "Liniowa amplituda z łagodnym przejściem świateł (Drobna tekstura / Szorstki kolor / Tabularne)",
+              "4-octave harmonics with gentle shadow response (Medium / High ISO / Slide)": "4-oktawowe harmoniczne z łagodną reakcją w cieniach (Średnie / Wysokie ISO / Slajd)",
+              "3-octave uniform coarse grain (Artistic)": "3-oktawowe równomierne grube ziarno (Artystyczne)",
+              "Computed from the active lens focal length; vignette falloff changes naturally per lens": "Obliczana na podstawie ogniskowej aktywnego obiektywu; spadek winiety zmienia się naturalnie dla każdego obiektywu",
+              "Fixed shape and intensity regardless of lens, like subtle residual vignette after lens correction": "Stały kształt i intensywność niezależnie od obiektywu, jak subtelna winieta szczątkowa po korekcji obiektywu",
+              "Wide begins gradual falloff from mid-frame; Medium Tele darkens only the outer corners": "Szeroki rozpoczyna łagodny spadek od połowy kadru; Średnie tele przyciemnia tylko zewnętrzne narożniki",
+              "Compensates overall cos⁴θ falloff in linear space for the active focal length and format without altering center-to-corner falloff or EV display": "Kompensuje ogólny spadek cos⁴θ w przestrzeni liniowej dla aktywnej ogniskowej i formatu bez zmiany spadku od środka do narożników oraz wskazania EV",
+              "Not mounted — ensure the module is enabled and reboot": "Niezamontowany — włącz moduł w KernelSU i uruchom ponownie telefon",
+              "Immersive Mode": "Tryb immersyjny",
+              "Filter cards in Master mode follow the active color engine. Engines with their own cards open them with the filter button, not with a swipe up": "Karty filtrów w trybie Master podążają za aktywnym silnikiem kolorów. Silniki z własnymi kartami otwiera się przyciskiem filtra, a nie przesunięciem w górę",
+              "Photo Processing": "Przetwarzanie zdjęć",
+              "Faster Processing": "Szybsze przetwarzanie",
+              "Default CCD color": "Domyślny kolor CCD",
+              "Preserves warm daylight": "Zachowuje ciepłe światło dzienne",
+              "Cloudy": "Pochmurno",
+              "Slightly warm rendering": "Lekko ciepłe oddanie barw",
+              "Shade": "Cień",
+              "Removes cool blue cast": "Usuwa chłodny niebieski zafarb",
+              "Tames warm tungsten yellow": "Łagodzi ciepłą żółć światła żarowego",
+              "Fluorescent": "Świetlówka",
+              "Fluorescent Warm": "Świetlówka ciepła",
+              "Fluorescent Cool": "Świetlówka zimna",
+              "Reduces green cast": "Redukuje zielony zafarb",
+              "Strongly reduces green cast": "Silnie redukuje zielony zafarb",
+              "Flash": "Lampa błyskowa",
+              "Electronic flash balance": "Balans elektronicznej lampy błyskowej",
+              "Approx. ": "Ok. ",
+              "No grain": "Brak ziarna",
+              "No halation": "Brak halacji",
+              "Printer Light · Red": "Światło powiększalnika · Czerwony",
+              "Printer Light · Green": "Światło powiększalnika · Zielony",
+              "Printer Light · Blue": "Światło powiększalnika · Niebieski",
+              "Cinema printer red light trim (base 25): higher shifts cyan, lower shifts red": "Korekcja światła czerwonego kopii kinowej (baza 25): wyżej przesuwa w cyjan, niżej w czerwień",
+              "Cinema printer green light trim (base 25): higher shifts magenta, lower shifts green": "Korekcja światła zielonego kopii kinowej (baza 25): wyżej przesuwa w magentę, niżej w zieleń",
+              "Cinema printer blue light trim (base 25): higher shifts yellow, lower shifts blue": "Korekcja światła niebieskiego kopii kinowej (baza 25): wyżej przesuwa w żółty, niżej w błękit",
+              "Color Film Simulations": "Kolory symulacji kliszy",
+              "B&W & Monochrome": "Czarno-białe i monochromatyczne",
+              # Zrzuty: Nazwy profili LeicaLooks, Nikon Cloud i Ricoh w trybie immersyjnym (Full PL)
+              "Brass": "Mosiądz",
+              "Chrome": "Chrom",
+              "Cine": "Kinowy (Cine)",
+              "Contemporary": "Współczesny",
+              "Eternal": "Wieczny",
+              "Silver": "Srebro",
+              "Spectra": "Spektrum",
+              "Teal": "Turkusowy",
+              "Mono Blue": "Mono Niebieski",
+              "Deep Tone Monochrome": "Monochromatyczny głębokie tony",
+              "Flat Monochrome": "Monochromatyczny płaski",
+              "Flexible Color": "Elastyczny kolor",
+              "Charcoal": "Węgiel drzewny",
+              "Graphite": "Grafit",
+              "Binary": "Binarny",
+              "Carbon": "Karbon",
+              "Positive": "Pozytyw",
+              "Negative": "Negatyw",
+              "Cinema (Green)": "Kinowy (Zielony)",
+              "Cinema (Yellow)": "Kinowy (Żółty)",
           }
 
           def escape_smali(s):
@@ -796,7 +957,7 @@ jobs:
                       f.write(new_txt)
                   patched_smali += 1
 
-          print(f"[OS 2.300 Full PL] Spolszczono {patched_smali} plikow smali.")
+          print(f"[Hybrid 3.8.3 Full PL] Spolszczono {patched_smali} plikow smali.")
 
           unsigned = "unsigned_pl.apk"
           aligned = "aligned_pl.apk"
@@ -809,11 +970,12 @@ jobs:
               "--out", signed, aligned
           ], check=True)
 
-          # Czysta paczka 3.8.3 pod 17.0.2.300 (bez ingerencji w sensory /odm)
-          mod_dir = "mod_383_2300_pl"
-          shutil.copytree("orig_unpacked", mod_dir)
+          # Składanie hybrydowego modułu KSU 3.8.3 z warstwą systemową 17.0.1.200 z 3.4.3
+          mod_dir = "mod_hybrid_383_pl"
+          shutil.copytree("unp_383", mod_dir)
 
-          target_apk = os.path.join(mod_dir, rel_apk_path)
+          # 1. Podmiana APK na spolszczone i przeliczenie SHA-256 w omnicam-apk.properties
+          target_apk = os.path.join(mod_dir, apk_filename)
           shutil.copy2(signed, target_apk)
           new_sha256 = hashlib.sha256(open(target_apk, "rb").read()).hexdigest()
           prop_path = os.path.join(mod_dir, "omnicam-apk.properties")
@@ -823,21 +985,35 @@ jobs:
               open(prop_path, "w", encoding="utf-8").write(prop_txt)
               print("Zaktualizowano SHA-256 w omnicam-apk.properties:", new_sha256)
 
+          # 2. Podmiana binarek sensorow (isp/*.bin) na te z 3.4.3 (17.0.1.200)
+          isp_343 = glob.glob("unp_343/payload/isp/*.bin")
+          odm_cam_383 = os.path.join(mod_dir, "system/odm/lib64/camera")
+          if isp_343 and os.path.isdir(odm_cam_383):
+              for b in isp_343:
+                  shutil.copy2(b, os.path.join(odm_cam_383, os.path.basename(b)))
+              print(f"Podmieniono {len(isp_343)} plikow sensorow/tuning z bazy 17.0.1.200 (3.4.3).")
+
+          # 3. Oznaczenie wersji w module.prop
+          mprop = os.path.join(mod_dir, "module.prop")
+          if os.path.exists(mprop):
+              mp_txt = open(mprop, "r", encoding="utf-8").read()
+              mp_txt = mp_txt.replace("17.0.2.300", "17.0.1.200 (Hybrid Full PL)")
+              open(mprop, "w", encoding="utf-8").write(mp_txt)
+
           os.makedirs("out_zips", exist_ok=True)
-          out_zip = "out_zips/OmniCam-Opus-3.8.3-17.0.2.300-PL-KSU.zip"
+          out_zip = "out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU.zip"
           with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
               for root, _, files in os.walk(mod_dir):
                   for fn in files:
                       full = os.path.join(root, fn)
                       arc = os.path.relpath(full, mod_dir)
                       zf.write(full, arc)
-          print("Gotowy modul Full PL KSU pod 17.0.2.300:", out_zip)
+          print("Gotowy modul hybrydowy Full PL KSU:", out_zip)
           EOF
 
-      - name: Upload 3.8.3 (OS 2.300) Full PL KSU module
+      - name: Upload Hybrid 3.8.3 Full PL KSU module
         uses: actions/upload-artifact@v4
         with:
-          name: OmniCam-Opus-3.8.3-17.0.2.300-PL-KSU
-          path: out_zips/OmniCam-Opus-3.8.3-17.0.2.300-PL-KSU.zip
-
+          name: OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU
+          path: out_zips/OmniCam-Opus-3.8.3-Hybrid-17.0.1.200-PL-KSU.zip
 
