@@ -826,6 +826,9 @@ jobs:
               "Cinema printer red light trim (base 25): higher shifts cyan, lower shifts red": "Korekcja światła czerwonego kopii kinowej (baza 25): wyżej przesuwa w cyjan, niżej w czerwień",
               "Cinema printer green light trim (base 25): higher shifts magenta, lower shifts green": "Korekcja światła zielonego kopii kinowej (baza 25): wyżej przesuwa w magentę, niżej w zieleń",
               "Cinema printer blue light trim (base 25): higher shifts yellow, lower shifts blue": "Korekcja światła niebieskiego kopii kinowej (baza 25): wyżej przesuwa w żółty, niżej w błękit",
+              # Zrzut: Nagłówki sekcji w X100VI
+              "Color Film Simulations": "Kolory symulacji kliszy",
+              "B&W & Monochrome": "Czarno-białe i monochromatyczne",
           })
 
           for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth"]:
