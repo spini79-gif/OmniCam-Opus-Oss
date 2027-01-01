@@ -888,6 +888,27 @@ jobs:
               "Cinema printer blue light trim (base 25): higher shifts yellow, lower shifts blue": "Korekcja światła niebieskiego kopii kinowej (baza 25): wyżej przesuwa w żółty, niżej w błękit",
               "Color Film Simulations": "Kolory symulacji kliszy",
               "B&W & Monochrome": "Czarno-białe i monochromatyczne",
+              # Zrzuty: Nazwy profili LeicaLooks, Nikon Cloud i Ricoh w trybie immersyjnym (Full PL)
+              "Brass": "Mosiądz",
+              "Chrome": "Chrom",
+              "Cine": "Kinowy (Cine)",
+              "Contemporary": "Współczesny",
+              "Eternal": "Wieczny",
+              "Silver": "Srebro",
+              "Spectra": "Spektrum",
+              "Teal": "Turkusowy",
+              "Mono Blue": "Mono Niebieski",
+              "Deep Tone Monochrome": "Monochromatyczny głębokie tony",
+              "Flat Monochrome": "Monochromatyczny płaski",
+              "Flexible Color": "Elastyczny kolor",
+              "Charcoal": "Węgiel drzewny",
+              "Graphite": "Grafit",
+              "Binary": "Binarny",
+              "Carbon": "Karbon",
+              "Positive": "Pozytyw",
+              "Negative": "Negatyw",
+              "Cinema (Green)": "Kinowy (Zielony)",
+              "Cinema (Yellow)": "Kinowy (Żółty)",
           }
 
           def escape_smali(s):
