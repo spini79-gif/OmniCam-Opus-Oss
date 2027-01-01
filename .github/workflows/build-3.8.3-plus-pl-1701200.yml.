@@ -1,4 +1,4 @@
-name: Build OmniCam Opus 3.8.3 Hybrid PL (EN Filters) for 17.0.1.200
+name: Build OmniCam Opus 3.8.3 Hybrid PL (17.0.1.200 Plus)
 
 on:
   workflow_dispatch:
