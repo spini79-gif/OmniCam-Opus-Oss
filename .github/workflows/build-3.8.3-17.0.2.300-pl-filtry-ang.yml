@@ -570,4 +570,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: OmniCam-Opus-3.8.3-17.0.2.300-PL-Filtry-ANG-KSU
+          path: out_zips/OmniCam-Opus-3.8.3-17.0.2.300-PL-Filtry-ANG-KSU.zip
+          
       
