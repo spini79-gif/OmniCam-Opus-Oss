@@ -1,0 +1,50 @@
+name: Check 3.8.3 vs 3.4.3 Symbols & Hooks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y openjdk-17-jdk unzip binutils
+          mkdir -p tools_bin
+          gh release download --repo iBotPeaches/Apktool --pattern "apktool_*.jar" --dir tools_bin
+          mv tools_bin/apktool_*.jar tools_bin/apktool.jar
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download 3.4.3 and 3.8.3 releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p z343 z383 u343 u383
+          gh release download v3.4.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir z343
+          gh release download v3.8.3-orig --repo "${{ github.repository }}" --pattern "*.zip" --dir z383
+          unzip -q z343/*.zip -d u343
+          unzip -q z383/*.zip -d u383
+
+      - name: Inspect .so libraries and smali hook checks
+        run: |
+          APK343=$(find u343 -name "*.apk" | head -n 1)
+          APK383=$(find u383 -name "*.apk" | head -n 1)
+          java -jar tools_bin/apktool.jar d -f "$APK343" -o d343
+          java -jar tools_bin/apktool.jar d -f "$APK383" -o d383
+
+          echo "=== 1. PLIKI .SO W 3.4.3 vs 3.8.3 ==="
+          find d343/lib d383/lib -type f 2>/dev/null
+
+          echo "=== 2. GDZIE W SMALI 3.8.3 JEST 'unresolved' LUB 'incompatible' ==="
+          grep -rnE "unresolved|incompatible" d383/smali*/ 2>/dev/null | head -n 40
+
+          echo "=== 3. SYMBOLE / STRINGI W BIBLIOTEKACH .SO 3.8.3 ==="
+          for so in $(find d383/lib -name "*.so" 2>/dev/null); do
+            echo "--- $so ---"
+            strings "$so" | grep -E "unresolved|incompatible|oplus|coloros|gallery|Master|Nikon|Leica|dlsym" | head -n 60
+          done
