@@ -647,8 +647,7 @@ jobs:
               "Absorbs UV and faint violet haze for slightly cleaner highlights": "Pochłania promieniowanie UV i delikatną fioletową mgiełkę, zapewniając czystsze światła",
               "Optical color compensating density 05 (Red)": "Optyczna gęstość kompensacji barwnej 05 (Czerwony)",
               "Converts daylight to 3200K for tungsten stocks (500T / 800T), or adds deep amber warmth": "Konwertuje światło dzienne do 3200K dla klisz żarowych (500T / 800T) lub dodaje głębokie bursztynowe ciepło",
-              # Uzupełnienie opisów filtrów, formatu klatki, ziarna Phocus i X100VI (serie 1-5)
-                        # Uzupelnienie opisow filtrow, formatu klatki, ziarna Phocus i X100VI (serie 1-5)
+                        # Uzupełnienie opisów filtrów, formatu klatki, ziarna Phocus i X100VI (serie 1-5)
               "85 (5500K→3400K)": "85 (5500K→3400K — dzienne na żarowe Typu A)",
               "85C (5500K→3800K)": "85C (5500K→3800K — umiarkowane bursztynowe)",
               "80A (3200K→5500K)": "80A (3200K→5500K — żarowe na dzienne)",
@@ -723,7 +722,7 @@ jobs:
               "Linear amplitude with strong highlight roll-off (Fine Texture / Rough Color / Tabular)": "Liniowa amplituda z łagodnym przejściem świateł (Drobna tekstura / Szorstki kolor / Tabularne)",
               "4-octave harmonics with gentle shadow response (Medium / High ISO / Slide)": "4-oktawowe harmoniczne z łagodną reakcją w cieniach (Średnie / Wysokie ISO / Slajd)",
               "3-octave uniform coarse grain (Artistic)": "3-oktawowe równomierne grube ziarno (Artystyczne)",
-                        # Finalne uzupelnienie: Winieta optyczna, CC05B oraz Szorstki kolor (X2D)
+              # Finalne uzupełnienie: Winieta optyczna, CC05B oraz Szorstki kolor (X2D)
               "Optical color compensating density 05 (Blue)": "Optyczna gęstość kompensacji barwnej 05 (Niebieski)",
               "Coarse vivid color grain · Amount 100 · Size 75 · Roughness 100 · Color 25": "Grube, żywe ziarno barwne · Ilość 100 · Rozmiar 75 · Chropowatość 100 · Kolor 25",
               "Physical": "Fizyczna",
@@ -740,15 +739,15 @@ jobs:
               "Degree of corner darkening": "Stopień przyciemnienia narożników",
               "Wide begins gradual falloff from mid-frame; Medium Tele darkens only the outer corners": "Szeroki rozpoczyna łagodny spadek od połowy kadru; Średnie tele przyciemnia tylko zewnętrzne narożniki",
               "Compensates overall cos⁴θ falloff in linear space for the active focal length and format without altering center-to-corner falloff or EV display": "Kompensuje ogólny spadek cos⁴θ w przestrzeni liniowej dla aktywnej ogniskowej i formatu bez zmiany spadku od środka do narożników oraz wskazania EV",
-                        # Ostatnie 3 screeny: banery aktywacji Master Engine oraz opis Jasnosci w LOG
+              # Ostatnie 3 screeny: banery aktywacji Master Engine oraz opis Jasności w LOG
               "OPPO is not the active Master engine": "Silnik OPPO nie jest aktywnym silnikiem Master",
               "Tone Mapping is not the active Master engine": "Mapowanie tonalne nie jest aktywnym silnikiem Master",
               "LOG is not currently active in Master Engine": "LOG nie jest obecnie aktywny w silniku Master",
               "Fit: aligns middle grey to phone display (~0.7 EV brighter than vendor LUT); Native: vendor LUT as published.": "Dopasowany (Fit): dopasowuje szarość średnią do ekranu telefonu (~0,7 EV jaśniej niż LUT producenta); Natywny (Native): fabryczny LUT producenta bez zmian.",
-                        "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
-                        "Master Color Engine": "Mistrzowski silnik kolorów",
+              "No display LUT applied; outputs pure Log encoding": "Brak podglądowego LUT; wyjście w czystym kodowaniu Log",
+              "Master Color Engine": "Mistrzowski silnik kolorów",
               "Fotufilm": "Photofilm",
-                        # Nowe funkcje z OmniCam Opus 3.4.3 EEA Plus
+              # Nowe funkcje z OmniCam Opus 3.4.3 EEA Plus
               "O-Log2 as APV": "O-Log2 jako APV",
               "Record O-Log2 video using the APV codec in 4K and Open Gate up to 60 fps": "Nagrywaj wideo O-Log2 za pomocą kodeka APV w 4K i Open Gate do 60 kl./s",
               "Open Gate 60 fps": "Open Gate 60 kl./s",
@@ -759,18 +758,18 @@ jobs:
               "Slow motion 1080p 480 fps": "Zwolnione tempo 1080p 480 kl./s",
               "Slow Motion": "Zwolnione tempo",
               "Unsupported .cube file": "Nieobsługiwany plik .cube",
-                        # Doprecyzowane opisy z 3.4.3 EEA Plus (Video APV, Open Gate 60fps, Kompozycja AI, LSPosed)
+              # Doprecyzowane opisy z 3.4.3 EEA Plus (Video APV, Open Gate 60fps, Kompozycja AI, LSPosed)
               "Video": "Wideo",
               "Enables the 10× periscope sensor (4096×3072 12-bit DCG @ 24/30/60fps) in Open Gate SDR, HDR & O-Log2": "Włącza sensor peryskopowy 10× (4096×3072 12-bit DCG przy 24/30/60 kl./s) w Open Gate SDR, HDR i O-Log2",
               "APV codec for O-Log2": "Kodek APV dla O-Log2",
               "Records Pro Video O-Log2 as APV 4:2:2 10-bit instead of H.265, in 4K & Open Gate up to 60fps. Files are large: about 3 GB per minute in 4K30 and 9 GB in Open Gate 60. High bitrate in Camera adds 40%": "Nagrywa Pro Video O-Log2 jako APV 4:2:2 10-bit zamiast H.265 w 4K i Open Gate do 60 kl./s. Pliki są duże: ok. 3 GB/min w 4K30 i 9 GB/min w Open Gate 60. Wysoki bitrate w Aparacie dodaje 40%",
               "Framing suggestions from OPPO's cloud, with gyroscope guidance. Each suggestion sends a viewfinder picture to OPPO": "Sugestie kadrowania z chmury OPPO ze wskazówkami żyroskopu. Każda sugestia wysyła obraz z wizjera do OPPO",
               "Requires 'System Framework' checked in LSPosed. Restart the phone after changing": "Wymaga zaznaczenia 'System Framework' w LSPosed. Uruchom ponownie telefon po zmianie",
-                        # Brakujace opisy z 3.4.3 EEA Plus (Tryby aparatu -> Zdjecia)
+              # Brakujące opisy z 3.4.3 EEA Plus (Tryby aparatu -> Zdjęcia)
               "Prevents flat blown-out sun discs and synthetic edge halos": "Zapobiega płaskim, prześwietlonym tarczom słońca oraz sztucznym obwódkom na krawędziach",
               "Extra Softening": "Dodatkowe zmiękczenie",
               "Applies to standard Photo mode only": "Dotyczy wyłącznie standardowego trybu Zdjęcia",
-
+              
           }
                     # Dopisanie nowosci z 3.8.3 + pozostawienie angielskich profili Nikon/Sony/OM
           for _k in ["Portrait", "Rich Tone Portrait", "Landscape", "Flat", "Monochrome", "Dream", "Morning", "Sunday", "Bleach", "Blue", "Denim", "Dramatic", "Melancholic", "Pink", "Pure", "Red", "Silence", "Somber", "Toy"]:
