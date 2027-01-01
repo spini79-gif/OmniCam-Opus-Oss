@@ -800,7 +800,36 @@ jobs:
               "Filter cards in Master mode follow the active color engine. Engines with their own cards open them with the filter button, not with a swipe up": "Karty filtrów w trybie Master podążają za aktywnym silnikiem kolorów. Silniki z własnymi kartami otwiera się przyciskiem filtra, a nie przesunięciem w górę",
               "Photo Processing": "Przetwarzanie zdjęć",
               "Faster Processing": "Szybsze przetwarzanie",
+              # Zrzuty: Leica M9 i M240-P
+              "Default CCD color": "Domyślny kolor CCD",
+              "Preserves warm daylight": "Zachowuje ciepłe światło dzienne",
+              "Cloudy": "Pochmurno",
+              "Slightly warm rendering": "Lekko ciepłe oddanie barw",
+              "Shade": "Cień",
+              "Removes cool blue cast": "Usuwa chłodny niebieski zafarb",
+              "Tames warm tungsten yellow": "Łagodzi ciepłą żółć światła żarowego",
+              "Fluorescent": "Świetlówka",
+              "Fluorescent Warm": "Świetlówka ciepła",
+              "Fluorescent Cool": "Świetlówka zimna",
+              "Reduces green cast": "Redukuje zielony zafarb",
+              "Strongly reduces green cast": "Silnie redukuje zielony zafarb",
+              "Flash": "Lampa błyskowa",
+              "Electronic flash balance": "Balans elektronicznej lampy błyskowej",
+              "Approx. ": "Ok. ",
+
+              # Zrzuty: Symulacja kliszy (Ziarno, Halacja i Printer Light)
+              "No grain": "Brak ziarna",
+              "No halation": "Brak halacji",
+              "Printer Light · Red": "Światło powiększalnika · Czerwony",
+              "Printer Light · Green": "Światło powiększalnika · Zielony",
+              "Printer Light · Blue": "Światło powiększalnika · Niebieski",
+              "Cinema printer red light trim (base 25): higher shifts cyan, lower shifts red": "Korekcja światła czerwonego kopii kinowej (baza 25): wyżej przesuwa w cyjan, niżej w czerwień",
+              "Cinema printer green light trim (base 25): higher shifts magenta, lower shifts green": "Korekcja światła zielonego kopii kinowej (baza 25): wyżej przesuwa w magentę, niżej w zieleń",
+              "Cinema printer blue light trim (base 25): higher shifts yellow, lower shifts blue": "Korekcja światła niebieskiego kopii kinowej (baza 25): wyżej przesuwa w żółty, niżej w błękit",
           })
+
+          for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth"]:
+              translations.pop(_k, None)
 
           def escape_smali(s):
               out = []
