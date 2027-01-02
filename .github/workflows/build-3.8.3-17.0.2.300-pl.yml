@@ -912,6 +912,7 @@ jobs:
               "Negative": "Negatyw",
               "Cinema (Green)": "Kinowy (Zielony)",
               "Cinema (Yellow)": "Kinowy (Żółty)",
+              "Applies optical vignette in linear light while disabling stock vignette; style is configured below": "Stosuje winietę optyczną w świetle liniowym, wyłączając fabryczną winietę; styl konfiguruje się poniżej",
           }
 
           def escape_smali(s):
