@@ -831,6 +831,7 @@ jobs:
               # Zrzut: Nagłówki sekcji w X100VI
               "Color Film Simulations": "Kolory symulacji kliszy",
               "B&W & Monochrome": "Czarno-białe i monochromatyczne",
+              "Applies optical vignette in linear light while disabling stock vignette; style is configured below": "Stosuje winietę optyczną w świetle liniowym, wyłączając fabryczną winietę; styl konfiguruje się poniżej",
           })
 
           for _k in ["Warm Gold", "Sunset Red", "Cinema", "FOV Classic Blue", "FOV Classic Yellow", "Forest Green", "Powder Blue", "Teal and Orange", "Smooth", "Analog", "Analog Bold", "City", "Pastel", "Teal & Orange", "Beauty", "Vibrant", "B&W"]:
